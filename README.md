@@ -1,0 +1,91 @@
+# GP Sénégal ↔ Maroc : application web (PWA)
+
+Application de mise en relation entre voyageurs en avion (Dakar ↔ Casablanca) et personnes qui ont un colis à envoyer, facturé au kilo. Elle s'installe sur le téléphone comme une appli.
+
+Tout ce qui suit fonctionne avec les plans gratuits de GitHub, Supabase et Vercel. Il n'y a aucun paiement à faire.
+
+## Ce qui est inclus
+
+| Page | Rôle |
+| --- | --- |
+| `/` | Recherche d'un voyageur par sens, date et poids |
+| `/trajets` et `/trajets/[id]` | Résultats, fiche voyageur, demande d'envoi avec prix calculé |
+| `/publier` | Publier un trajet (réservé aux voyageurs vérifiés) |
+| `/connexion` | Inscription, connexion, état de la vérification |
+| `/verification` | Envoi de la pièce d'identité, du selfie et du billet d'avion |
+| `/mes-colis` et `/mes-colis/[id]` | Suivi, acceptation, messagerie, code de livraison, avis, signalement |
+| `/admin` | Validation des identités et signalements (administrateurs seulement) |
+
+Le fichier `supabase/schema.sql` crée la base de données avec les règles de sécurité : chaque utilisateur ne voit que ses propres demandes et messages, le code de livraison n'est visible que par l'expéditeur, et les prix sont calculés côté serveur, pas dans le navigateur.
+
+## Ce qui n'est PAS encore inclus
+
+- **Le paiement en ligne et le séquestre.** Aujourd'hui, une demande est envoyée au voyageur sans paiement : l'argent n'est ni encaissé ni bloqué. Tant que ce n'est pas branché, ne présentez pas l'appli comme « paiement sécurisé ». Le choix du prestataire (Wave, Orange Money, CMI, un agrégateur panafricain…) dépend du pays d'immatriculation de votre structure.
+- Les e-mails de notification et les notifications push.
+- L'arabe, le wolof et l'anglais : l'interface est en français.
+- Le texte juridique : conditions générales, politique de confidentialité et mentions légales sont à rédiger avec un professionnel avant l'ouverture au public.
+
+## Mise en ligne, étape par étape
+
+### 1. Créer la base de données (Supabase, gratuit)
+
+1. Créez un compte sur supabase.com, puis un nouveau projet (choisissez une région proche, par exemple Paris).
+2. Dans **Storage**, créez un bucket **privé** nommé `identity` (laissez « Public bucket » décoché).
+3. Dans **SQL Editor**, ouvrez une nouvelle requête, collez tout le contenu de `supabase/schema.sql`, puis cliquez sur **Run**.
+4. Dans **Authentication > Providers > Email**, vous pouvez laisser la confirmation par e-mail activée (recommandé).
+5. Dans **Project Settings > API**, notez l'URL du projet et la clé publique `anon`. Ne copiez jamais la clé `service_role` dans l'application.
+
+### 2. Tester sur votre ordinateur (facultatif)
+
+```bash
+npm install
+cp .env.example .env.local     # puis remplissez les deux valeurs
+npm run dev
+```
+
+Ouvrez http://localhost:3000.
+
+### 3. Mettre en ligne (Vercel, gratuit)
+
+1. Envoyez ce dossier sur GitHub (compte gratuit, dépôt **privé**).
+2. Sur vercel.com, choisissez **Add New > Project**, sélectionnez le dépôt.
+3. Dans **Environment Variables**, ajoutez `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. Cliquez sur **Deploy**. Vous obtenez une adresse du type `nom-du-projet.vercel.app`.
+5. Dans Supabase, **Authentication > URL Configuration**, mettez cette adresse dans **Site URL**.
+
+### 4. Créer le premier administrateur
+
+1. Sur le site, créez votre compte et connectez-vous.
+2. Dans Supabase > SQL Editor, exécutez (avec votre adresse) :
+
+```sql
+update profiles set role = 'admin'
+where id = (select id from auth.users where email = 'vous@exemple.com');
+```
+
+3. Rechargez la page « Compte » : le bouton « Espace administration » apparaît.
+
+### 5. Installer sur le téléphone
+
+- Android (Chrome) : menu ⋮ puis « Installer l'application ».
+- iPhone (Safari) : bouton Partager puis « Sur l'écran d'accueil ».
+
+## Limites du plan gratuit à surveiller
+
+- Supabase gratuit : un projet inactif pendant environ une semaine peut être mis en pause (réactivable en un clic) ; la base et le stockage ont des plafonds. Vérifiez les limites actuelles sur la page des tarifs avant de lancer.
+- Vercel gratuit est prévu pour un usage non commercial. Dès que le site encaisse des commissions, le plan payant de Vercel ou un autre hébergeur peut devenir obligatoire : relisez leurs conditions.
+- Le nom de domaine personnalisé coûte environ 10 à 15 € par an : facultatif au départ.
+
+## Avant d'ouvrir au public
+
+- [ ] Faire relire le fonctionnement par un juriste (statut d'intermédiaire, conditions générales, données personnelles au Sénégal et au Maroc).
+- [ ] Choisir le prestataire de paiement et brancher le séquestre.
+- [ ] Faire passer 10 à 20 vraies livraisons en test fermé.
+- [ ] Une fois le paiement branché, dans `supabase/schema.sql`, retirer `'accepted'` de la fonction `confirm_delivery` : la livraison ne doit pouvoir être confirmée qu'après paiement.
+- [ ] Avant la mise en production, désactiver les inscriptions sans confirmation d'e-mail si vous les aviez ouvertes pour les tests.
+
+## Notes techniques
+
+- Next.js (App Router) et React, TypeScript, Supabase (PostgreSQL, authentification, stockage, accès par ligne).
+- Les pages interrogent Supabase depuis le navigateur ; la sécurité repose sur les règles d'accès par ligne du fichier SQL. Ne les désactivez jamais.
+- Le schéma a été exécuté et testé sur PostgreSQL 16 avec un simulateur des fonctions Supabase (`auth.uid()`, rôles, stockage). Il n'a pas été exécuté sur Supabase lui-même : lisez les messages d'erreur du SQL Editor au premier lancement.
