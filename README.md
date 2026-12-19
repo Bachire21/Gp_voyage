@@ -74,6 +74,25 @@ where id = (select id from auth.users where email = 'vous@exemple.com');
 - Android (Chrome) : menu ⋮ puis « Installer l'application ».
 - iPhone (Safari) : bouton Partager puis « Sur l'écran d'accueil ».
 
+## Activer « Continuer avec Google » (gratuit)
+
+Le code est prêt : il manque seulement la configuration chez Google et Supabase. **Aucune clé ne se met dans le code ni dans Vercel.** L'identifiant et le secret Google se saisissent uniquement dans Supabase.
+
+1. Dans Supabase, exécutez `supabase/003_google.sql` (SQL Editor). Il peut être relancé sans risque.
+2. Allez sur <https://console.cloud.google.com>, créez un projet (par exemple « GP Voyage »).
+3. **APIs & Services → OAuth consent screen** : type **External**, nom de l'application, e-mail d'assistance, e-mail de contact. Portées : `openid`, `email`, `profile` (aucune vérification Google n'est nécessaire pour ces portées). Cliquez ensuite sur **Publish app** : en mode « Testing », seuls 100 comptes de test peuvent se connecter.
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID** : type **Web application**.
+   - *Authorized JavaScript origins* : l'adresse de votre site (`https://gpvoyage-ten.vercel.app`).
+   - *Authorized redirect URIs* : `https://zjlqrwxesubglbidiunb.supabase.co/auth/v1/callback`
+   - Google affiche alors un **Client ID** et un **Client secret** : conservez-les, sans les partager.
+5. Dans Supabase : **Authentication → Sign In / Providers → Google** : activez, collez le Client ID et le Client secret, enregistrez.
+6. Supabase : **Authentication → URL Configuration** : *Site URL* = l'adresse de votre site ; *Redirect URLs* : ajoutez `https://gpvoyage-ten.vercel.app/**` (et `http://localhost:3000/**` pour les essais locaux).
+7. Testez avec un vrai compte Google (voir la liste ci-dessous).
+
+**Comptes existants :** Supabase relie automatiquement une connexion Google à un compte déjà créé avec la même adresse e-mail (un seul utilisateur, pas de doublon). Laissez la confirmation d'e-mail activée. Testez ce cas à la main : créez un compte par e-mail, confirmez-le, puis connectez-vous avec Google sur la même adresse et vérifiez qu'il n'y a qu'un utilisateur dans **Authentication → Users**.
+
+**Règles appliquées côté serveur :** tout compte créé par Google est un compte Client avec le rôle utilisateur. Le rôle GP ne s'obtient qu'après vérification d'identité, et le rôle administrateur uniquement par la commande SQL du paragraphe « Premier administrateur ».
+
 ## Limites du plan gratuit à surveiller
 
 - Supabase gratuit : un projet inactif pendant environ une semaine peut être mis en pause (réactivable en un clic) ; la base et le stockage ont des plafonds. Vérifiez les limites actuelles sur la page des tarifs avant de lancer.

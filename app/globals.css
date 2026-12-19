@@ -262,3 +262,12 @@ input[data-invalid="true"], input[aria-invalid="true"] { border-color: var(--ale
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* ---------- Google ---------- */
+.btn.google { gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #cfd7d2; font-weight: 600; }
+.btn.google:hover { background: #f8faf9; }
+.google-block { gap: 8px; }
+.google-note { margin: 0; font-size: 12px; text-align: center; }
+.google-note a { color: var(--green); text-decoration: underline; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }

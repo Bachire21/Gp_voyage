@@ -10,6 +10,7 @@ import { emailOk } from "@/lib/validation";
 import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
 import AvatarPicker from "@/components/AvatarPicker";
+import GoogleButton from "@/components/GoogleButton";
 
 export default function Connexion() {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function Connexion() {
   const [accountType, setAccountType] = useState<string>("client");
   const [isAdmin, setIsAdmin] = useState(false);
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const [avatarExt, setAvatarExt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoMsg, setPhotoMsg] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export default function Connexion() {
       setUser(data.user.email ?? "");
       const { data: p } = await supabase()
         .from("profiles")
-        .select("verification, role, account_type, avatar_path")
+        .select("verification, role, account_type, avatar_path, avatar_url")
         .eq("id", data.user.id)
         .single();
       if (p) {
@@ -42,6 +44,7 @@ export default function Connexion() {
         setIsAdmin(p.role === "admin");
         setAccountType(p.account_type ?? "client");
         setAvatarPath(p.avatar_path ?? null);
+        setAvatarExt(p.avatar_url ?? null);
       }
       return p;
     }
@@ -95,10 +98,13 @@ export default function Connexion() {
     setPhotoBusy(true);
     setPhotoMsg(null);
     try {
-      if (blob) setAvatarPath(await saveAvatar(supabase(), uid, blob, avatarPath));
-      else if (avatarPath) {
+      if (blob) {
+        setAvatarPath(await saveAvatar(supabase(), uid, blob, avatarPath));
+        setAvatarExt(null);
+      } else if (avatarPath || avatarExt) {
         await removeAvatar(supabase(), uid, avatarPath);
         setAvatarPath(null);
+        setAvatarExt(null);
       }
     } catch {
       setPhotoMsg("La photo n'a pas pu être enregistrée. Réessayez.");
@@ -111,7 +117,7 @@ export default function Connexion() {
       <main className="stack">
         <h1>Mon compte</h1>
         <div className="card stack">
-          <AvatarPicker value={null} onChange={changePhoto} existingUrl={avatarUrl(supabase(), avatarPath)} busy={photoBusy} />
+          <AvatarPicker value={null} onChange={changePhoto} existingUrl={avatarUrl(supabase(), avatarPath, avatarExt)} busy={photoBusy} />
           {photoMsg && <div className="error" role="alert">{photoMsg}</div>}
           <span className="muted">{user}</span>
           {accountType === "client" && !isAdmin && <span className="badge">Compte Client</span>}
@@ -136,6 +142,8 @@ export default function Connexion() {
   return (
     <main className="stack">
       <h1>Connexion</h1>
+      <GoogleButton />
+      <div className="or" role="separator"><span>ou avec votre e-mail</span></div>
       <form className="card stack" onSubmit={submit} noValidate>
         <FormField id="email" label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} error={errs.email} />
         <PasswordField id="password" label="Mot de passe" autoComplete="current-password" value={password} onChange={setPassword} error={errs.password} />

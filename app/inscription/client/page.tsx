@@ -13,6 +13,7 @@ import {
 import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
 import AvatarPicker from "@/components/AvatarPicker";
+import GoogleButton from "@/components/GoogleButton";
 
 type Values = {
   first: string; last: string; email: string; phone: string; country: Country; city: string;
@@ -173,6 +174,9 @@ export default function InscriptionClient() {
         <h1>Compte Client</h1>
         <p className="muted">Envoyez ou recevez des colis grâce aux voyageurs GP entre le Maroc et le Sénégal.</p>
       </div>
+
+      <GoogleButton />
+      <div className="or" role="separator"><span>ou avec votre e-mail</span></div>
 
       <form ref={formRef} onSubmit={submit} noValidate className="stack form-card card">
         <h2>Photo de profil <span className="muted">(facultative)</span></h2>
