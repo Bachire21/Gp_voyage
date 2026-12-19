@@ -354,6 +354,19 @@ grant execute on function create_request(uuid, numeric, text, numeric) to authen
 grant execute on function respond_request(uuid, boolean) to authenticated;
 grant execute on function confirm_delivery(uuid, text) to authenticated;
 
+-- ---------- Réglages du site (personnalisables par l'administrateur) ----------
+-- Contenu de la bannière d'accueil : { "title": "...", "subtitle": "...", "image_url": "https://..." }
+create table if not exists site_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_by uuid references profiles (id),
+  updated_at timestamptz not null default now()
+);
+alter table site_settings enable row level security;
+create policy settings_read on site_settings for select to anon, authenticated using (true);
+create policy settings_admin_write on site_settings for all to authenticated
+  using (is_admin()) with check (is_admin());
+
 -- ---------- Stockage privé des documents d'identité ----------
 -- 1) Dans Supabase > Storage, créer un bucket PRIVÉ nommé « identity ».
 -- 2) Puis exécuter ces règles : chaque utilisateur n'écrit et ne lit que son dossier (nommé avec son id).

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, ChevronRight, Search, User as UserIcon } from "lucide-react";
+import { Bell, ChevronRight, Plane, Search, User as UserIcon } from "lucide-react";
+import HeroBanner from "@/components/HeroBanner";
+import { FlagMA, FlagSN } from "@/components/Flags";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
 
@@ -92,10 +94,10 @@ export default function Header() {
       <header className="app-header">
         <div className="topbar">
           <Link href="/" className="brand" aria-label="GP VOYAGE, Maroc et Sénégal, accueil">
-            <span className="brand-mark" aria-hidden="true">GP</span>
+            <span className="brand-mark" aria-hidden="true"><Plane size={26} /></span>
             <span className="brand-text">
               <span className="brand-name">GP VOYAGE</span>
-              <span className="brand-sub">Maroc ↔ Sénégal</span>
+              <span className="brand-sub">Maroc ↔ Sénégal <FlagMA /><FlagSN /></span>
             </span>
           </Link>
           <div className="header-actions">
@@ -120,10 +122,7 @@ export default function Header() {
             </Link>
           </div>
         </div>
-        <div className="welcome">
-          <h1>Bienvenue sur GP Voyage</h1>
-          <p>Découvrez les annonces des voyageurs et trouvez un GP pour votre colis.</p>
-        </div>
+        <HeroBanner />
       </header>
 
       {open && (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Package, Search } from "lucide-react";
+import { ChevronRight, Package, Search } from "lucide-react";
 import { useAuthGate } from "@/components/AuthGate";
 
 export default function QuickAccess() {
@@ -17,19 +17,21 @@ export default function QuickAccess() {
 
   return (
     <section className="qa-grid" aria-label="Accès rapides">
-      <Link href="/trajets" className="qa-card primary">
-        <span className="qa-icon" aria-hidden="true"><Search size={24} /></span>
-        <span>
+      <Link href="/trajets" className="qa-card">
+        <span className="qa-top">
+          <span className="qa-icon" aria-hidden="true"><Search size={22} /></span>
           <span className="qa-title">Trouver un GP</span>
-          <span className="qa-sub">Rechercher un voyageur</span>
+          <ChevronRight size={18} className="qa-chev" aria-hidden="true" />
         </span>
+        <span className="qa-sub">Rechercher un voyageur</span>
       </Link>
       <button type="button" className="qa-card" onClick={sendParcel}>
-        <span className="qa-icon" aria-hidden="true"><Package size={24} /></span>
-        <span>
+        <span className="qa-top">
+          <span className="qa-icon" aria-hidden="true"><Package size={22} /></span>
           <span className="qa-title">Envoyer un colis</span>
-          <span className="qa-sub">Faire une demande d&apos;expédition</span>
+          <ChevronRight size={18} className="qa-chev" aria-hidden="true" />
         </span>
+        <span className="qa-sub">Faire une demande d&apos;expédition</span>
       </button>
     </section>
   );
