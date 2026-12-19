@@ -31,6 +31,13 @@ export default function Connexion() {
 
   useEffect(() => {
     refresh();
+    // Le lien « Créer un compte » de la fenêtre de connexion ouvre directement l'inscription.
+    const applyHash = () => {
+      if (window.location.hash === "#inscription") setMode("signup");
+    };
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
   }, []);
 
   async function submit(e: React.FormEvent) {

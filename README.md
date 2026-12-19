@@ -11,6 +11,7 @@ Tout ce qui suit fonctionne avec les plans gratuits de GitHub, Supabase et Verce
 | `/` | Recherche d'un voyageur par sens, date et poids |
 | `/trajets` et `/trajets/[id]` | Résultats, fiche voyageur, demande d'envoi avec prix calculé |
 | `/publier` | Publier un trajet (réservé aux voyageurs vérifiés) |
+| `/messages` | Liste de vos conversations (une par demande de colis) |
 | `/connexion` | Inscription, connexion, état de la vérification |
 | `/verification` | Envoi de la pièce d'identité, du selfie et du billet d'avion |
 | `/mes-colis` et `/mes-colis/[id]` | Suivi, acceptation, messagerie, code de livraison, avis, signalement |

@@ -22,6 +22,7 @@ function Results() {
   const sens = params.get("sens") ?? "Dakar-Casablanca";
   const date = params.get("date");
   const kg = params.get("kg");
+  const mode = params.get("mode");
   const [from, to] = sens.split("-");
   const [trips, setTrips] = useState<TripRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,9 +46,31 @@ function Results() {
 
   return (
     <main className="stack">
+      <h1>Trouver un GP</h1>
+      {mode === "envoi" && <div className="ok">Choisissez un voyageur pour lui envoyer votre demande de colis.</div>}
+
+      <form method="get" className="card filters" key={params.toString()}>
+        {mode && <input type="hidden" name="mode" value={mode} />}
+        <label className="field full">
+          Sens du trajet
+          <select name="sens" defaultValue={sens}>
+            <option value="Dakar-Casablanca">Dakar → Casablanca</option>
+            <option value="Casablanca-Dakar">Casablanca → Dakar</option>
+          </select>
+        </label>
+        <label className="field">
+          À partir du
+          <input type="date" name="date" defaultValue={date ?? ""} />
+        </label>
+        <label className="field">
+          Poids (kg)
+          <input type="number" name="kg" min="1" step="0.5" placeholder="Ex. 8" defaultValue={kg ?? ""} />
+        </label>
+        <button className="btn full" type="submit">Rechercher</button>
+      </form>
+
       <div>
-        <Link href="/" className="muted">← Modifier la recherche</Link>
-        <h1>{from} → {to}</h1>
+        <h2>{from} → {to}</h2>
         <span className="muted">{trips ? `${trips.length} voyageur(s) disponible(s)` : "Chargement…"}</span>
       </div>
       {error && <div className="error">{error}</div>}

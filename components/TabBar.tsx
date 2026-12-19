@@ -1,12 +1,74 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { House, MessageCircle, Package, Search, User } from "lucide-react";
+import { useAuthGate } from "@/components/AuthGate";
+
+type Tab = {
+  href: string;
+  label: string;
+  Icon: typeof House;
+  active: (p: string) => boolean;
+  /** Message affiché dans la fenêtre de connexion si le visiteur n'est pas connecté. */
+  needsLogin?: string;
+};
+
+const TABS: Tab[] = [
+  { href: "/", label: "Accueil", Icon: House, active: (p) => p === "/" },
+  { href: "/trajets", label: "Recherche", Icon: Search, active: (p) => p.startsWith("/trajets") },
+  {
+    href: "/mes-colis",
+    label: "Mes colis",
+    Icon: Package,
+    active: (p) => p.startsWith("/mes-colis"),
+    needsLogin: "Connectez-vous pour consulter et gérer vos colis.",
+  },
+  {
+    href: "/messages",
+    label: "Messages",
+    Icon: MessageCircle,
+    active: (p) => p.startsWith("/messages"),
+    needsLogin: "Connectez-vous pour accéder à vos conversations.",
+  },
+  {
+    href: "/connexion",
+    label: "Profil",
+    Icon: User,
+    active: (p) => p.startsWith("/connexion") || p.startsWith("/verification") || p.startsWith("/admin"),
+  },
+];
 
 export default function TabBar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { guard } = useAuthGate();
+
+  async function onProtected(e: React.MouseEvent, tab: Tab) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    if (await guard(tab.needsLogin!)) router.push(tab.href);
+  }
+
   return (
     <nav className="tabbar" aria-label="Navigation principale">
-      <Link href="/">Accueil</Link>
-      <Link href="/publier">Je voyage</Link>
-      <Link href="/mes-colis">Mes colis</Link>
-      <Link href="/connexion">Compte</Link>
+      <div className="tabbar-inner">
+        {TABS.map((tab) => {
+          const current = tab.active(pathname);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className="tab"
+              aria-current={current ? "page" : undefined}
+              onClick={tab.needsLogin ? (e) => onProtected(e, tab) : undefined}
+            >
+              <tab.Icon size={24} strokeWidth={current ? 2.4 : 1.9} aria-hidden="true" />
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }
