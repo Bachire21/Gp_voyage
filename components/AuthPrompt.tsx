@@ -42,7 +42,7 @@ export default function AuthPrompt({ reason, onClose }: { reason: string; onClos
             <LogIn size={20} aria-hidden="true" style={{ marginRight: 8 }} />
             Se connecter
           </Link>
-          <Link href="/connexion#inscription" className="btn secondary" onClick={onClose}>
+          <Link href="/inscription" className="btn secondary" onClick={onClose}>
             <UserPlus size={20} aria-hidden="true" style={{ marginRight: 8 }} />
             Créer un compte
           </Link>

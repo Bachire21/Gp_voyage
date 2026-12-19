@@ -35,7 +35,7 @@ const TABS: Tab[] = [
     href: "/connexion",
     label: "Profil",
     Icon: User,
-    active: (p) => p.startsWith("/connexion") || p.startsWith("/verification") || p.startsWith("/admin"),
+    active: (p) => p.startsWith("/connexion") || p.startsWith("/inscription") || p.startsWith("/verification") || p.startsWith("/admin"),
   },
 ];
 
