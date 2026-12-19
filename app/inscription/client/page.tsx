@@ -114,7 +114,7 @@ export default function InscriptionClient() {
       } else if (m.includes("rate") || m.includes("too many")) {
         setServerError("Trop de tentatives. Patientez quelques minutes avant de réessayer.");
       } else {
-        setServerError("Inscription impossible pour le moment. Vérifiez vos informations et réessayez.");
+        setServerError(`Inscription impossible pour le moment. Détail technique : ${res.error.message}`);
       }
       return;
     }
