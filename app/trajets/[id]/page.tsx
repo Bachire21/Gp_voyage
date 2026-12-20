@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { dateFr, money } from "@/lib/format";
+import { createRequest, estimate } from "@/lib/requests";
 
 type Trip = {
   id: string;
@@ -45,8 +46,7 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
   if (!trip) return <main>{error ? <div className="error">{error}</div> : "Chargement…"}</main>;
 
   const w = Number(weight) || 0;
-  const transport = Math.round(w * Number(trip.price_per_kg) * 100) / 100;
-  const fee = Math.round(transport * 0.1 * 100) / 100;
+  const { transport, fee } = estimate(w, trip.price_per_kg);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -57,15 +57,12 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
       return;
     }
     setBusy(true);
-    const { data, error } = await supabase().rpc("create_request", {
-      p_trip: id,
-      p_weight: w,
-      p_description: description,
-      p_declared: Number(declared) || 0,
-    });
+    try {
+      router.push(`/mes-colis/${await createRequest(id, w, description, Number(declared) || 0)}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Envoi impossible.");
+    }
     setBusy(false);
-    if (error) setError(error.message);
-    else router.push(`/mes-colis/${data}`);
   }
 
   return (

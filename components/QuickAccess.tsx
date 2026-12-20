@@ -11,7 +11,7 @@ export default function QuickAccess() {
 
   async function sendParcel() {
     if (await guard("Connectez-vous ou créez un compte pour envoyer un colis.")) {
-      router.push("/trajets?mode=envoi");
+      router.push("/envoyer");
     }
   }
 

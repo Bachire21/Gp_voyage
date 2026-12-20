@@ -6,7 +6,7 @@ export const metadata = { title: "Aide et assistance · GP VOYAGE" };
 const FAQ: { q: string; a: string }[] = [
   {
     q: "Comment envoyer un colis ?",
-    a: "Ouvrez « Trouver un GP », choisissez le sens du trajet, la date et le poids, puis sélectionnez un voyageur. Envoyez-lui votre demande avec le poids et la description du colis. Il peut l'accepter ou la refuser. Vous suivez ensuite la demande dans « Mes colis » et vous pouvez échanger avec lui par messages.",
+    a: "Touchez « Envoyer un colis » sur l'accueil : décrivez votre colis (sens, poids, contenu, valeur déclarée), choisissez un voyageur compatible, puis envoyez la demande. Vous pouvez aussi parcourir les voyageurs avec « Trouver un GP » et leur envoyer une demande depuis leur fiche. Le voyageur accepte ou refuse. Vous suivez ensuite la demande dans « Mes colis » et vous échangez avec lui par messages.",
   },
   {
     q: "À quoi sert le code de livraison ?",

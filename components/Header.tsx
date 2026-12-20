@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, ChevronRight, Plane, Search, User as UserIcon } from "lucide-react";
+import { Bell, ChevronRight, Plane, User as UserIcon } from "lucide-react";
 import HeroBanner from "@/components/HeroBanner";
 import { FlagMA, FlagSN } from "@/components/Flags";
 import { Notif, NotifPrefs, fetchNotifs } from "@/lib/notifications";
@@ -69,9 +69,6 @@ export default function Header() {
             </span>
           </Link>
           <div className="header-actions">
-            <Link href="/trajets" className="icon-btn" aria-label="Rechercher un voyageur">
-              <Search size={22} aria-hidden="true" />
-            </Link>
             <button
               type="button"
               className="icon-btn"
