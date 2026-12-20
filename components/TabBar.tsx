@@ -32,17 +32,20 @@ const TABS: Tab[] = [
     needsLogin: "Connectez-vous pour accéder à vos conversations.",
   },
   {
-    href: "/connexion",
+    href: "/profil",
     label: "Profil",
     Icon: User,
-    active: (p) => p.startsWith("/connexion") || p.startsWith("/inscription") || p.startsWith("/verification") || p.startsWith("/admin"),
+    active: (p) =>
+      ["/profil", "/connexion", "/inscription", "/verification", "/admin", "/parametres", "/reservations", "/historique", "/notifications", "/aide", "/a-propos"].some(
+        (x) => p.startsWith(x)
+      ),
   },
 ];
 
 export default function TabBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { guard } = useAuthGate();
+  const { guard, user } = useAuthGate();
 
   async function onProtected(e: React.MouseEvent, tab: Tab) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -58,7 +61,7 @@ export default function TabBar() {
           return (
             <Link
               key={tab.href}
-              href={tab.href}
+              href={tab.href === "/profil" && !user ? "/connexion" : tab.href}
               className="tab"
               aria-current={current ? "page" : undefined}
               onClick={tab.needsLogin ? (e) => onProtected(e, tab) : undefined}

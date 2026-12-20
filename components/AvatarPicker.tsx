@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, Trash2, User as UserIcon } from "lucide-react";
-import { compressImage } from "@/lib/image";
+import { validateImage } from "@/lib/image";
+import CropDialog from "@/components/CropDialog";
 
 type Props = {
   value: Blob | null;
@@ -17,6 +18,7 @@ export default function AvatarPicker({ value, onChange, existingUrl, busy }: Pro
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [canCapture, setCanCapture] = useState(false);
+  const [cropFile, setCropFile] = useState<File | null>(null);
 
   useEffect(() => {
     // Le bouton « Prendre une photo » n'est proposé que sur un appareil tactile (téléphone, tablette).
@@ -37,7 +39,8 @@ export default function AvatarPicker({ value, onChange, existingUrl, busy }: Pro
     if (!file) return;
     setError(null);
     try {
-      onChange(await compressImage(file));
+      validateImage(file);
+      setCropFile(file);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Photo invalide.");
     }
@@ -73,6 +76,16 @@ export default function AvatarPicker({ value, onChange, existingUrl, busy }: Pro
       <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp" capture="user" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
       {error && <span className="ff-err" role="alert">{error}</span>}
+      {cropFile && (
+        <CropDialog
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onConfirm={(blob) => {
+            setCropFile(null);
+            onChange(blob);
+          }}
+        />
+      )}
     </div>
   );
 }

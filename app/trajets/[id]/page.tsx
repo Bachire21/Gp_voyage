@@ -75,7 +75,7 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
 
       <section className="card stack">
         <div className="row">
-          <strong>{trip.profiles?.full_name}</strong>
+          <Link href={`/profil/${trip.traveler_id}`} className="inline-link"><strong>{trip.profiles?.full_name}</strong></Link>
           {trip.profiles?.verification === "approved" && <span className="badge">Identité vérifiée</span>}
         </div>
         <span className="muted">

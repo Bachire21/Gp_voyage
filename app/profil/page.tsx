@@ -1,0 +1,155 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  BadgeCheck, Bell, CalendarCheck, ChevronRight, CircleHelp, History, Info, LogOut, Package,
+  PencilLine, Settings, ShieldCheck, Star, UserRound,
+} from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { useMyProfile } from "@/lib/useMyProfile";
+import Avatar from "@/components/Avatar";
+import ConfirmDialog from "@/components/ConfirmDialog";
+
+type Review = { id: string; rating: number; comment: string | null; created_at: string; author: { full_name: string } | null };
+
+const monthYear = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+export default function Profil() {
+  const { user, profile, error, loading } = useMyProfile();
+  const [stats, setStats] = useState<{ sent: number; delivered: number } | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [confirmOut, setConfirmOut] = useState(false);
+  const [outBusy, setOutBusy] = useState(false);
+
+  const uid = user?.id;
+  useEffect(() => {
+    if (!uid) return;
+    (async () => {
+      const sb = supabase();
+      const [all, done, rev] = await Promise.all([
+        sb.from("shipment_requests").select("id", { count: "exact", head: true }).eq("sender_id", uid),
+        sb.from("shipment_requests").select("id", { count: "exact", head: true }).eq("sender_id", uid).in("status", ["delivered", "closed"]),
+        sb.from("reviews").select("id, rating, comment, created_at, author:profiles!author_id(full_name)").eq("target_id", uid).order("created_at", { ascending: false }).limit(5),
+      ]);
+      if (!all.error && !done.error && all.count !== null && done.count !== null) setStats({ sent: all.count, delivered: done.count });
+      if (!rev.error) setReviews((rev.data as unknown as Review[]) ?? []);
+    })();
+  }, [uid]);
+
+  async function logout() {
+    setOutBusy(true);
+    await supabase().auth.signOut();
+    window.location.assign("/");
+  }
+
+  if (loading) return <main className="muted">Chargement…</main>;
+  if (error || !profile) return <main><div className="error" role="alert">{error ?? "Profil introuvable."}</div></main>;
+
+  const isGp = profile.account_type === "gp";
+  const isAdmin = profile.role === "admin";
+
+  return (
+    <main className="stack">
+      <section className="card profile-card">
+        <Avatar path={profile.avatar_path} external={profile.avatar_url} size={96} name={profile.full_name} />
+        <h1 className="profile-name">{profile.full_name}</h1>
+        {isAdmin ? (
+          <span className="badge">Administrateur</span>
+        ) : isGp ? (
+          <span className={profile.verification === "approved" ? "badge" : "notice"}>
+            {profile.verification === "approved" && <><BadgeCheck size={14} aria-hidden="true" /> GP vérifié</>}
+            {profile.verification === "pending" && "Vérification en cours"}
+            {profile.verification === "rejected" && "Vérification refusée"}
+            {profile.verification === "none" && "Identité non vérifiée"}
+          </span>
+        ) : (
+          <span className="badge">Compte Client</span>
+        )}
+        {profile.bio ? (
+          <p className="profile-bio">{profile.bio}</p>
+        ) : (
+          <Link href="/profil/modifier" className="inline-link">Ajouter une présentation</Link>
+        )}
+        <span className="muted">Membre depuis {monthYear(profile.created_at)}</span>
+        <div className="profile-actions">
+          <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;Modifier mon profil</Link>
+          <Link href={`/profil/${profile.id}`} className="btn secondary">Voir mon profil public</Link>
+        </div>
+      </section>
+
+      {!isGp && (
+        <section className="stats" aria-label="Mes chiffres">
+          <div className="card stat"><strong>{stats?.sent ?? "–"}</strong><span className="muted">Colis envoyés</span></div>
+          <div className="card stat"><strong>{stats?.delivered ?? "–"}</strong><span className="muted">Colis livrés</span></div>
+          <div className="card stat">
+            <strong>{profile.rating_avg ? Number(profile.rating_avg).toFixed(1) : "–"}</strong>
+            <span className="muted">{profile.deliveries_count > 0 ? `${profile.deliveries_count} avis` : "Aucun avis"}</span>
+          </div>
+        </section>
+      )}
+
+      {reviews.length > 0 && (
+        <section className="stack">
+          <h2>Avis reçus</h2>
+          {reviews.map((r) => (
+            <div key={r.id} className="card stack">
+              <div className="row">
+                <strong>{r.author?.full_name ?? "Utilisateur"}</strong>
+                <span className="stars" aria-label={`${r.rating} sur 5`}><Star size={16} aria-hidden="true" fill="currentColor" /> {r.rating}/5</span>
+              </div>
+              {r.comment && <span>{r.comment}</span>}
+            </div>
+          ))}
+        </section>
+      )}
+
+      {isGp && (
+        <div className="notice">
+          Votre profil professionnel (couverture, services, publications) est en cours de développement.
+          {profile.verification !== "approved" && profile.verification !== "pending" && (
+            <> En attendant, <Link href="/verification" className="inline-link">envoyez vos documents de vérification</Link>.</>
+          )}
+        </div>
+      )}
+
+      <nav className="menu card" aria-label="Menu du profil">
+        <MenuItem href="/profil/modifier" Icon={UserRound} label="Modifier mes informations" />
+        <MenuItem href="/mes-colis" Icon={Package} label="Mes colis" />
+        <MenuItem href="/reservations" Icon={CalendarCheck} label="Mes réservations" />
+        <MenuItem href="/historique" Icon={History} label="Mon historique" />
+        <MenuItem href="/notifications" Icon={Bell} label="Notifications" />
+        <MenuItem href="/parametres" Icon={Settings} label="Paramètres" />
+        <MenuItem href="/parametres#securite" Icon={ShieldCheck} label="Sécurité et confidentialité" />
+        <MenuItem href="/aide" Icon={CircleHelp} label="Aide et assistance" />
+        <MenuItem href="/a-propos" Icon={Info} label="À propos de GP Voyage" />
+        {isAdmin && <MenuItem href="/admin" Icon={ShieldCheck} label="Espace administration" />}
+        <button type="button" className="menu-item danger" onClick={() => setConfirmOut(true)}>
+          <LogOut size={22} aria-hidden="true" />
+          <span>Déconnexion</span>
+        </button>
+      </nav>
+
+      {confirmOut && (
+        <ConfirmDialog
+          title="Se déconnecter ?"
+          text="Vous devrez saisir à nouveau votre mot de passe pour revenir."
+          confirmLabel="Me déconnecter"
+          busy={outBusy}
+          onConfirm={logout}
+          onCancel={() => setConfirmOut(false)}
+        />
+      )}
+    </main>
+  );
+}
+
+function MenuItem({ href, Icon, label }: { href: string; Icon: typeof Bell; label: string }) {
+  return (
+    <Link href={href} className="menu-item">
+      <Icon size={22} aria-hidden="true" />
+      <span>{label}</span>
+      <ChevronRight size={18} aria-hidden="true" className="menu-chev" />
+    </Link>
+  );
+}

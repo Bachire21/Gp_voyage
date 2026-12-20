@@ -5,11 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { avatarUrl, removeAvatar, saveAvatar } from "@/lib/avatar";
 import { emailOk } from "@/lib/validation";
 import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
-import AvatarPicker from "@/components/AvatarPicker";
 import GoogleButton from "@/components/GoogleButton";
 
 export default function Connexion() {
@@ -18,38 +16,17 @@ export default function Connexion() {
   const [password, setPassword] = useState("");
   const [errs, setErrs] = useState<{ email?: string; password?: string }>({});
   const [msg, setMsg] = useState<{ type: "error" | "ok"; text: string } | null>(null);
-  const [uid, setUid] = useState<string | null>(null);
   const [user, setUser] = useState<string | null>(null);
-  const [verification, setVerification] = useState<string>("none");
-  const [accountType, setAccountType] = useState<string>("client");
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [avatarPath, setAvatarPath] = useState<string | null>(null);
-  const [avatarExt, setAvatarExt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [photoBusy, setPhotoBusy] = useState(false);
-  const [photoMsg, setPhotoMsg] = useState<string | null>(null);
 
   async function refresh() {
     const { data } = await supabase().auth.getUser();
     if (data.user) {
-      setUid(data.user.id);
       setUser(data.user.email ?? "");
-      const { data: p } = await supabase()
-        .from("profiles")
-        .select("verification, role, account_type, avatar_path, avatar_url")
-        .eq("id", data.user.id)
-        .single();
-      if (p) {
-        setVerification(p.verification);
-        setIsAdmin(p.role === "admin");
-        setAccountType(p.account_type ?? "client");
-        setAvatarPath(p.avatar_path ?? null);
-        setAvatarExt(p.avatar_url ?? null);
-      }
+      const { data: p } = await supabase().from("profiles").select("role").eq("id", data.user.id).single();
       return p;
     }
     setUser(null);
-    setUid(null);
     return null;
   }
 
@@ -87,56 +64,9 @@ export default function Connexion() {
     router.push(p?.role === "admin" ? "/admin" : "/");
   }
 
-  async function logout() {
-    await supabase().auth.signOut();
-    setUser(null);
-    setUid(null);
-  }
-
-  async function changePhoto(blob: Blob | null) {
-    if (!uid) return;
-    setPhotoBusy(true);
-    setPhotoMsg(null);
-    try {
-      if (blob) {
-        setAvatarPath(await saveAvatar(supabase(), uid, blob, avatarPath));
-        setAvatarExt(null);
-      } else if (avatarPath || avatarExt) {
-        await removeAvatar(supabase(), uid, avatarPath);
-        setAvatarPath(null);
-        setAvatarExt(null);
-      }
-    } catch {
-      setPhotoMsg("La photo n'a pas pu être enregistrée. Réessayez.");
-    }
-    setPhotoBusy(false);
-  }
-
   if (user) {
-    return (
-      <main className="stack">
-        <h1>Mon compte</h1>
-        <div className="card stack">
-          <AvatarPicker value={null} onChange={changePhoto} existingUrl={avatarUrl(supabase(), avatarPath, avatarExt)} busy={photoBusy} />
-          {photoMsg && <div className="error" role="alert">{photoMsg}</div>}
-          <span className="muted">{user}</span>
-          {accountType === "client" && !isAdmin && <span className="badge">Compte Client</span>}
-          {accountType === "gp" && (
-            <span className={verification === "approved" ? "badge" : "notice"}>
-              {verification === "approved" && "GP vérifié"}
-              {verification === "pending" && "Vérification en cours"}
-              {verification === "rejected" && "Vérification refusée, merci de renvoyer vos documents"}
-              {verification === "none" && "Identité non vérifiée"}
-            </span>
-          )}
-          {accountType === "gp" && verification !== "approved" && verification !== "pending" && (
-            <Link href="/verification" className="btn">Vérifier mon identité</Link>
-          )}
-        </div>
-        {isAdmin && <Link href="/admin" className="btn secondary">Espace administration</Link>}
-        <button className="btn secondary" onClick={logout}>Se déconnecter</button>
-      </main>
-    );
+    router.replace("/profil");
+    return <main className="muted">Redirection…</main>;
   }
 
   return (

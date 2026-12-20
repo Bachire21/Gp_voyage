@@ -5,43 +5,14 @@ import Link from "next/link";
 import { Bell, ChevronRight, Plane, Search, User as UserIcon } from "lucide-react";
 import HeroBanner from "@/components/HeroBanner";
 import { FlagMA, FlagSN } from "@/components/Flags";
-import { supabase } from "@/lib/supabase";
+import { Notif, NotifPrefs, fetchNotifs } from "@/lib/notifications";
 import { useAuthGate } from "@/components/AuthGate";
-
-type RequestRow = {
-  id: string;
-  status: string;
-  weight_kg: number;
-  sender_id: string;
-  trips: { from_city: string; to_city: string; traveler_id: string } | null;
-};
-
-type Notif = { id: string; href: string; title: string; detail: string; actionable: boolean };
-
-const SENDER_TEXT: Record<string, string> = {
-  accepted: "Votre demande a été acceptée",
-  refused: "Votre demande a été refusée",
-  delivered: "Votre colis a été livré",
-};
-
-function buildNotifs(rows: RequestRow[], uid: string): Notif[] {
-  const out: Notif[] = [];
-  for (const r of rows) {
-    const route = r.trips ? `${r.trips.from_city} → ${r.trips.to_city}` : "Colis";
-    const detail = `${route} · ${r.weight_kg} kg`;
-    if (r.trips?.traveler_id === uid && r.status === "pending") {
-      out.push({ id: r.id, href: `/mes-colis/${r.id}`, title: "Nouvelle demande à traiter", detail, actionable: true });
-    } else if (r.sender_id === uid && SENDER_TEXT[r.status]) {
-      out.push({ id: r.id, href: `/mes-colis/${r.id}`, title: SENDER_TEXT[r.status], detail, actionable: false });
-    }
-  }
-  return out.slice(0, 10);
-}
 
 export default function Header() {
   const { user, guard } = useAuthGate();
   const [open, setOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notif[] | null>(null);
+  const [prefs, setPrefs] = useState<NotifPrefs | null>(null);
   const [failed, setFailed] = useState(false);
 
   const uid = user?.id ?? null;
@@ -51,17 +22,14 @@ export default function Header() {
       setNotifs(null);
       return;
     }
-    const { data, error } = await supabase()
-      .from("shipment_requests")
-      .select("id, status, weight_kg, sender_id, trips(from_city, to_city, traveler_id)")
-      .order("created_at", { ascending: false })
-      .limit(30);
-    if (error) {
+    try {
+      const r = await fetchNotifs(uid);
+      setFailed(false);
+      setNotifs(r.notifs);
+      setPrefs(r.prefs);
+    } catch {
       setFailed(true);
-      return;
     }
-    setFailed(false);
-    setNotifs(buildNotifs((data as unknown as RequestRow[]) ?? [], uid));
   }, [uid]);
 
   useEffect(() => {
@@ -87,7 +55,7 @@ export default function Header() {
     load();
   }
 
-  const toHandle = notifs?.filter((n) => n.actionable).length ?? 0;
+  const toHandle = prefs?.enabled === false ? 0 : notifs?.filter((n) => n.actionable).length ?? 0;
 
   return (
     <>
@@ -117,7 +85,7 @@ export default function Header() {
                 <span className="icon-badge" aria-hidden="true">{toHandle > 9 ? "9+" : toHandle}</span>
               )}
             </button>
-            <Link href="/connexion" className="icon-btn" aria-label={user ? "Mon profil" : "Profil : se connecter"}>
+            <Link href={user ? "/profil" : "/connexion"} className="icon-btn" aria-label={user ? "Mon profil" : "Profil : se connecter"}>
               <UserIcon size={22} aria-hidden="true" />
             </Link>
           </div>
@@ -132,11 +100,14 @@ export default function Header() {
             <div className="notif-head">Notifications</div>
             {failed && <div className="notif-empty">Impossible de charger les notifications pour le moment.</div>}
             {!failed && notifs === null && <div className="notif-empty">Chargement…</div>}
-            {!failed && notifs?.length === 0 && (
+            {!failed && prefs?.enabled === false && (
+              <div className="notif-empty">Les notifications sont désactivées. <Link href="/parametres#notifications" onClick={() => setOpen(false)} className="inline-link">Modifier</Link></div>
+            )}
+            {!failed && prefs?.enabled !== false && notifs?.length === 0 && (
               <div className="notif-empty">Aucune notification pour le moment.</div>
             )}
             {!failed &&
-              notifs?.map((n) => (
+              prefs?.enabled !== false && notifs?.map((n) => (
                 <Link key={n.id} href={n.href} className="notif-item" onClick={() => setOpen(false)}>
                   <span className="notif-dot" data-on={n.actionable} aria-hidden="true" />
                   <span className="notif-body">
@@ -146,6 +117,9 @@ export default function Header() {
                   <ChevronRight size={18} aria-hidden="true" />
                 </Link>
               ))}
+            {!failed && prefs?.enabled !== false && (
+              <Link href="/notifications" className="notif-all" onClick={() => setOpen(false)}>Voir toutes les notifications</Link>
+            )}
           </div>
         </>
       )}
