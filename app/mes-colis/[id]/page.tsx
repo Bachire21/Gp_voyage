@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
+import StatusTimeline from "@/components/StatusTimeline";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
 
 type Req = {
   id: string;
@@ -34,6 +37,10 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   const [reviewed, setReviewed] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [showReport, setShowReport] = useState(false);
+  const [history, setHistory] = useState<HistoryRow[]>([]);
+  const [note, setNote] = useState("");
+  const [askCancel, setAskCancel] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState<{ type: "error" | "ok"; text: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -55,6 +62,11 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     setMsgs((m as Msg[]) ?? []);
     const { data: r } = await supabase().from("reviews").select("id").eq("request_id", id).eq("author_id", u.user.id);
     setReviewed((r?.length ?? 0) > 0);
+    try {
+      setHistory(await fetchHistory(id));
+    } catch {
+      /* l'historique reste celui déjà chargé */
+    }
   }, [id, router]);
 
   useEffect(() => {
@@ -88,12 +100,38 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   }
 
   async function confirm() {
-    const { error } = await supabase().rpc("confirm_delivery", { p_request: id, p_code: codeInput });
+    setBusy(true);
+    const { data, error } = await supabase().rpc("confirm_delivery", { p_request: id, p_code: codeInput.trim() });
+    setBusy(false);
+    if (error) setInfo({ type: "error", text: error.message });
+    else if (data === "ok") {
+      setInfo({ type: "ok", text: "Livraison confirmée. Merci !" });
+      setCodeInput("");
+    } else if (data === "locked") setInfo({ type: "error", text: "Trop d'essais. Réessayez dans 15 minutes." });
+    else setInfo({ type: "error", text: "Code incorrect. Vérifiez-le avec le destinataire." });
+    load();
+  }
+
+  async function advance(to: string) {
+    setBusy(true);
+    const { error } = await supabase().rpc("advance_request", { p_request: id, p_to: to, p_note: note.trim() || null });
+    setBusy(false);
     if (error) setInfo({ type: "error", text: error.message });
     else {
-      setInfo({ type: "ok", text: "Livraison confirmée. Merci !" });
-      load();
+      setNote("");
+      setInfo({ type: "ok", text: "Étape enregistrée. Le client est prévenu." });
     }
+    load();
+  }
+
+  async function cancel() {
+    setAskCancel(false);
+    setBusy(true);
+    const { error } = await supabase().rpc("cancel_request", { p_request: id, p_note: null });
+    setBusy(false);
+    if (error) setInfo({ type: "error", text: error.message });
+    else setInfo({ type: "ok", text: "La demande est annulée." });
+    load();
   }
 
   async function review(e: React.FormEvent) {
@@ -114,17 +152,18 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
 
   async function report(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase().from("reports").insert({ request_id: id, author_id: uid, reason: reportReason });
+    const { error } = await supabase().rpc("report_incident", { p_request: id, p_reason: reportReason });
     if (error) setInfo({ type: "error", text: error.message });
     else {
-      setInfo({ type: "ok", text: "Signalement envoyé. L'équipe GP l'examine sous 24 heures." });
+      setInfo({ type: "ok", text: "Signalement envoyé. L'autre personne est prévenue." });
       setShowReport(false);
+      load();
     }
   }
 
   return (
     <main className="stack">
-      <Link href="/mes-colis" className="muted">← Mes colis</Link>
+      <Link href="/mes-colis" className="back">← Mes colis</Link>
       <h1>{req.trips.from_city} → {req.trips.to_city}</h1>
 
       <section className="card stack">
@@ -134,7 +173,20 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         <div className="row"><span className="muted">Total</span><span className="price">{money(total, req.currency)}</span></div>
       </section>
 
-      {info && <div className={info.type}>{info.text}</div>}
+      {info && <div className={info.type} role={info.type === "error" ? "alert" : "status"}>{info.text}</div>}
+
+      <StatusTimeline status={req.status} history={history} />
+
+      {isTraveler && nextAction(req.status) && (
+        <div className="card stack">
+          <h2>Étape suivante</h2>
+          <label className="field">
+            Note pour le client (facultatif)
+            <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
+          </label>
+          <button className="btn" disabled={busy} onClick={() => advance(nextAction(req.status)!.to)}>{nextAction(req.status)!.label}</button>
+        </div>
+      )}
 
       {isTraveler && req.status === "pending" && (
         <div className="card stack">
@@ -145,7 +197,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         </div>
       )}
 
-      {!isTraveler && code && ["accepted", "paid", "handed_over"].includes(req.status) && (
+      {!isTraveler && code && ["accepted", "paid", "handed_over", "picked_up", "in_transit", "arrived"].includes(req.status) && (
         <div className="card stack">
           <h2>Code de livraison</h2>
           <div className="code" aria-label={`Code ${code.split("").join(" ")}`}>{code}</div>
@@ -153,15 +205,30 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         </div>
       )}
 
-      {isTraveler && ["accepted", "paid", "handed_over"].includes(req.status) && (
+      {isTraveler && req.status === "arrived" && (
         <div className="card stack">
           <h2>Confirmer la livraison</h2>
           <label className="field">
             Code donné par le destinataire
-            <input inputMode="numeric" maxLength={4} value={codeInput} onChange={(e) => setCodeInput(e.target.value)} />
+            <input inputMode="numeric" maxLength={6} value={codeInput} onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ""))} />
           </label>
-          <button className="btn" onClick={confirm} disabled={codeInput.length !== 4}>Confirmer</button>
+          <button className="btn" onClick={confirm} disabled={busy || codeInput.length < 4}>Confirmer</button>
+          <span className="muted">Le code est vérifié par le serveur. Après 5 essais incorrects, la saisie est bloquée 15 minutes.</span>
         </div>
+      )}
+
+      {["pending", "accepted", "paid"].includes(req.status) && (
+        <button className="btn secondary" disabled={busy} onClick={() => setAskCancel(true)}>Annuler la demande</button>
+      )}
+      {askCancel && (
+        <ConfirmDialog
+          title="Annuler cette demande ?"
+          text="L'autre personne sera prévenue. Cette action est définitive."
+          confirmLabel="Oui, annuler"
+          danger
+          onConfirm={cancel}
+          onCancel={() => setAskCancel(false)}
+        />
       )}
 
       {["delivered", "closed"].includes(req.status) && !reviewed && (

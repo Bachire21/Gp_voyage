@@ -346,3 +346,18 @@ input[data-invalid="true"], input[aria-invalid="true"] { border-color: var(--ale
 .steps li[data-state="current"] .steps-dot, .steps li[data-state="done"] .steps-dot { background: var(--green); color: #fff; }
 button.card.pick { width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 button.card.pick:hover { box-shadow: 0 2px 4px rgba(16, 42, 32, 0.08), 0 8px 20px rgba(16, 42, 32, 0.1); }
+
+/* Suivi du colis */
+.tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.tl li { display: flex; gap: 12px; align-items: flex-start; position: relative; padding-bottom: 14px; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.tl li[data-state="done"]:not(:last-child)::before { background: var(--green); }
+.tl-dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: var(--line); color: var(--muted); }
+.tl li[data-state="done"] .tl-dot, .tl li[data-state="current"] .tl-dot { background: var(--green); color: #fff; }
+.tl-body { display: flex; flex-direction: column; padding-top: 3px; }
+.tl-label { font-weight: 600; }
+.tl li[data-state="todo"] .tl-label { color: var(--muted); font-weight: 500; }
+.tl-date { font-size: 13px; color: var(--muted); }
+.tl-hist { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }

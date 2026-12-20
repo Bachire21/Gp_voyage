@@ -22,9 +22,12 @@ export const STATUS_LABEL: Record<string, string> = {
   cancelled: "Annulée",
   paid: "Payée, fonds bloqués",
   handed_over: "Colis remis au voyageur",
+  picked_up: "Colis récupéré par le GP",
+  in_transit: "En cours de transport",
+  arrived: "Arrivé à destination",
   delivered: "Livrée",
   closed: "Clôturée",
-  disputed: "Litige en cours",
+  disputed: "Incident signalé",
 };
 
 export function ago(iso: string) {

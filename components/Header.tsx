@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Bell, ChevronRight, Plane, User as UserIcon } from "lucide-react";
 import HeroBanner from "@/components/HeroBanner";
 import { FlagMA, FlagSN } from "@/components/Flags";
-import { Notif, NotifPrefs, fetchNotifs } from "@/lib/notifications";
+import { Notif, NotifPrefs, fetchNotifs, markRead } from "@/lib/notifications";
 import { useAuthGate } from "@/components/AuthGate";
 
 export default function Header() {
@@ -75,7 +75,7 @@ export default function Header() {
               onClick={toggleBell}
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-label={toHandle > 0 ? `Notifications, ${toHandle} à traiter` : "Notifications"}
+              aria-label={toHandle > 0 ? `Notifications, ${toHandle} non lue${toHandle > 1 ? "s" : ""}` : "Notifications"}
             >
               <Bell size={22} aria-hidden="true" />
               {toHandle > 0 && (
@@ -105,7 +105,7 @@ export default function Header() {
             )}
             {!failed &&
               prefs?.enabled !== false && notifs?.map((n) => (
-                <Link key={n.id} href={n.href} className="notif-item" onClick={() => setOpen(false)}>
+                <Link key={n.id} href={n.href} className="notif-item" onClick={() => { setOpen(false); if (n.actionable) { markRead([n.id]).then(load); } }}>
                   <span className="notif-dot" data-on={n.actionable} aria-hidden="true" />
                   <span className="notif-body">
                     <span className="notif-title">{n.title}</span>

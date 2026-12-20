@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useAuthGate } from "@/components/AuthGate";
-import { Notif, NotifPrefs, fetchNotifs } from "@/lib/notifications";
+import { Notif, NotifPrefs, fetchNotifs, markRead } from "@/lib/notifications";
 
 export default function Notifications() {
   const router = useRouter();
@@ -20,7 +20,12 @@ export default function Notifications() {
       router.replace("/connexion");
       return;
     }
-    fetchNotifs(uid).then(setData).catch(() => setFailed(true));
+    fetchNotifs(uid)
+      .then((d) => {
+        setData(d);
+        markRead(d.notifs.filter((n) => n.actionable).map((n) => n.id));
+      })
+      .catch(() => setFailed(true));
   }, [ready, uid, router]);
 
   return (
@@ -47,7 +52,7 @@ export default function Notifications() {
           ))}
         </div>
       )}
-      <p className="muted">Ces notifications s&apos;affichent dans l&apos;application. Les e-mails et notifications sur le téléphone ne sont pas encore disponibles.</p>
+      <p className="muted">Chaque notification correspond à un événement réel de vos colis. Les e-mails et notifications sur le téléphone ne sont pas encore disponibles.</p>
     </main>
   );
 }
