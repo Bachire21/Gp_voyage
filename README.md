@@ -37,6 +37,7 @@ Le fichier `supabase/schema.sql` crée la base de données avec les règles de s
 5. Dans **SQL Editor**, exécutez ensuite `supabase/002_inscription.sql` (inscription Client / GP). Il peut aussi être lancé seul sur une base déjà créée, et relancé sans risque.
 5b. Exécutez ensuite `supabase/003_google.sql` (connexion Google) puis `supabase/004_profils.sql` (profils, paramètres, profil public). Ils se relancent sans risque.
 5c. Exécutez enfin `supabase/005_transport.sql` (suivi du colis : statuts récupéré / en transport / arrivé, historique, notifications réelles, annulation, incident, code de livraison à 6 chiffres limité à 5 essais). Il se relance sans risque.
+5d. Exécutez `supabase/006_demande.sql` (demande complète : type, quantité, adresses, date souhaitée, destinataire protégé, photos dans le bucket privé `parcel-photos` créé par le script). Il se relance sans risque.
 6. **Authentication → Providers → Email** : fixez la longueur minimale du mot de passe à 8 et activez les caractères requis (minuscule, majuscule, chiffre). Le formulaire les vérifie déjà, mais le serveur doit les imposer aussi.
 4. Dans **Authentication > Providers > Email**, vous pouvez laisser la confirmation par e-mail activée (recommandé).
 5. Dans **Project Settings > API**, notez l'URL du projet et la clé publique `anon`. Ne copiez jamais la clé `service_role` dans l'application.

@@ -8,6 +8,7 @@ import { STATUS_LABEL, dateFr, money } from "@/lib/format";
 import StatusTimeline from "@/components/StatusTimeline";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
+import { parcelTypeLabel } from "@/lib/requests";
 
 type Req = {
   id: string;
@@ -19,8 +20,14 @@ type Req = {
   service_fee: number;
   currency: string;
   sender_id: string;
+  parcel_type: string | null;
+  quantity: number;
+  dimensions: string | null;
+  instructions: string | null;
+  desired_date: string | null;
   trips: { from_city: string; to_city: string; flight_date: string; traveler_id: string; profiles: { full_name: string } | null };
 };
+type Contacts = { pickup_address: string; delivery_address: string; recipient_first_name: string; recipient_last_name: string; recipient_phone: string; recipient_note: string | null };
 type Msg = { id: string; author_id: string; body: string; created_at: string };
 
 export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
@@ -37,6 +44,8 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   const [reviewed, setReviewed] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [showReport, setShowReport] = useState(false);
+  const [contacts, setContacts] = useState<Contacts | null>(null);
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [note, setNote] = useState("");
   const [askCancel, setAskCancel] = useState(false);
@@ -52,7 +61,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     setUid(u.user.id);
     const { data } = await supabase()
       .from("shipment_requests")
-      .select("id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, trips(from_city, to_city, flight_date, traveler_id, profiles(full_name))")
+      .select("id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, parcel_type, quantity, dimensions, instructions, desired_date, trips(from_city, to_city, flight_date, traveler_id, profiles(full_name))")
       .eq("id", id)
       .single();
     setReq(data as unknown as Req);
@@ -62,12 +71,28 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     setMsgs((m as Msg[]) ?? []);
     const { data: r } = await supabase().from("reviews").select("id").eq("request_id", id).eq("author_id", u.user.id);
     setReviewed((r?.length ?? 0) > 0);
+    const { data: ct } = await supabase()
+      .from("request_contacts")
+      .select("pickup_address, delivery_address, recipient_first_name, recipient_last_name, recipient_phone, recipient_note")
+      .eq("request_id", id)
+      .maybeSingle();
+    setContacts((ct as Contacts) ?? null);
     try {
       setHistory(await fetchHistory(id));
     } catch {
       /* l'historique reste celui déjà chargé */
     }
   }, [id, router]);
+
+  useEffect(() => {
+    (async () => {
+      const { data: ph } = await supabase().from("request_photos").select("path").eq("request_id", id).order("created_at");
+      const paths = (ph ?? []).map((x: { path: string }) => x.path);
+      if (paths.length === 0) return;
+      const { data: signed } = await supabase().storage.from("parcel-photos").createSignedUrls(paths, 600);
+      setPhotoUrls((signed ?? []).map((x: { signedUrl: string }) => x.signedUrl).filter(Boolean) as string[]);
+    })();
+  }, [id]);
 
   useEffect(() => {
     load();
@@ -171,6 +196,43 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         <div className="row"><span className="muted">Vol</span><span>{dateFr(req.trips.flight_date)}</span></div>
         <div className="row"><span className="muted">Colis</span><span>{req.weight_kg} kg · {req.description}</span></div>
         <div className="row"><span className="muted">Total</span><span className="price">{money(total, req.currency)}</span></div>
+      </section>
+
+      <section className="card stack">
+        <h2>Détails du colis</h2>
+        <div className="row"><span className="muted">Type</span><span>{parcelTypeLabel(req.parcel_type)} · {req.quantity} ×</span></div>
+        {req.dimensions && <div className="row"><span className="muted">Dimensions</span><span>{req.dimensions}</span></div>}
+        {req.instructions && <div className="row"><span className="muted">Instructions</span><span>{req.instructions}</span></div>}
+        {req.desired_date && <div className="row"><span className="muted">Date souhaitée</span><span>{dateFr(req.desired_date)}</span></div>}
+        {photoUrls.length > 0 && (
+          <div className="photos">
+            {photoUrls.map((u, i) => (
+              <a className="photo" key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label={`Photo ${i + 1} du colis`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={u} alt={`Photo ${i + 1} du colis`} />
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="card stack">
+        <h2>Récupération et livraison</h2>
+        {contacts ? (
+          <div className="contact-grid">
+            <div className="row"><span className="muted">Récupération</span><span>{contacts.pickup_address}</span></div>
+            <div className="row"><span className="muted">Livraison</span><span>{contacts.delivery_address}</span></div>
+            <div className="row"><span className="muted">Destinataire</span><span>{contacts.recipient_first_name} {contacts.recipient_last_name}</span></div>
+            <div className="row"><span className="muted">Téléphone</span><a className="inline-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} href={`tel:${contacts.recipient_phone}`}>{contacts.recipient_phone}</a></div>
+            {contacts.recipient_note && <div className="row"><span className="muted">Précisions</span><span>{contacts.recipient_note}</span></div>}
+          </div>
+        ) : (
+          <span className="muted">
+            {isTraveler && req.status === "pending"
+              ? "Les adresses et les coordonnées du destinataire sont visibles après votre acceptation."
+              : "Ces informations ne sont plus affichées pour cette demande."}
+          </span>
+        )}
       </section>
 
       {info && <div className={info.type} role={info.type === "error" ? "alert" : "status"}>{info.text}</div>}

@@ -33,3 +33,15 @@ export async function searchTrips({ from, to, date, kg }: TripCriteria): Promise
   if (error) throw new Error(error.message);
   return (data as unknown as TripRow[]) ?? [];
 }
+
+// Un trajet ouvert précis (parcours « Envoyer un colis avec ce GP »).
+export async function getTrip(id: string): Promise<TripRow | null> {
+  const { data, error } = await supabase()
+    .from("trips")
+    .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, profiles(full_name, verification, rating_avg, deliveries_count)")
+    .eq("id", id)
+    .eq("status", "open")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as unknown as TripRow) ?? null;
+}

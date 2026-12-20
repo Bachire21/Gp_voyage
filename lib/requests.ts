@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { compressImage } from "@/lib/image";
 
 // Estimation affichée avant l'envoi. Le prix réellement enregistré est recalculé par le serveur.
 export function estimate(weightKg: number, pricePerKg: number) {
@@ -7,14 +8,68 @@ export function estimate(weightKg: number, pricePerKg: number) {
   return { transport, fee, total: transport + fee };
 }
 
-// Unique chemin de création d'une demande de colis (utilisé par la fiche d'un trajet et par « Envoyer un colis »).
-export async function createRequest(tripId: string, weight: number, description: string, declared: number): Promise<string> {
+export const PARCEL_TYPES: [string, string][] = [
+  ["vetements", "Vêtements"],
+  ["alimentaire", "Alimentaire"],
+  ["electronique", "Électronique"],
+  ["cosmetique", "Cosmétiques"],
+  ["documents", "Documents"],
+  ["autre", "Autre"],
+];
+export const parcelTypeLabel = (k: string | null) => PARCEL_TYPES.find(([v]) => v === k)?.[1] ?? "—";
+
+export type ParcelInput = {
+  weight: number;
+  description: string;
+  declared: number;
+  parcelType: string;
+  quantity: number;
+  dimensions: string;
+  instructions: string;
+  desiredDate: string;
+  pickupAddress: string;
+  deliveryAddress: string;
+  recipientFirst: string;
+  recipientLast: string;
+  recipientPhone: string; // déjà normalisé (+212… / +221…)
+  recipientNote: string;
+};
+
+// Unique chemin de création d'une demande : toutes les règles sont revérifiées par le serveur.
+export async function createRequest(tripId: string, p: ParcelInput): Promise<string> {
   const { data, error } = await supabase().rpc("create_request", {
     p_trip: tripId,
-    p_weight: weight,
-    p_description: description,
-    p_declared: declared,
+    p_weight: p.weight,
+    p_description: p.description,
+    p_declared: p.declared,
+    p_details: { parcel_type: p.parcelType, quantity: p.quantity, dimensions: p.dimensions, instructions: p.instructions, desired_date: p.desiredDate },
+    p_contact: {
+      pickup_address: p.pickupAddress,
+      delivery_address: p.deliveryAddress,
+      recipient_first_name: p.recipientFirst,
+      recipient_last_name: p.recipientLast,
+      recipient_phone: p.recipientPhone,
+      recipient_note: p.recipientNote,
+    },
   });
   if (error) throw new Error(error.message);
   return data as string;
+}
+
+// Envoie les photos dans le bucket privé puis les rattache à la demande. Retourne le nombre d'échecs.
+export async function uploadPhotos(requestId: string, files: File[]): Promise<number> {
+  let failed = 0;
+  for (const f of files) {
+    try {
+      const blob = await compressImage(f, 1280);
+      const path = `${requestId}/${crypto.randomUUID()}.jpg`;
+      const up = await supabase().storage.from("parcel-photos").upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const { error } = await supabase().rpc("attach_photo", { p_request: requestId, p_path: path });
+      if (error) throw error;
+    } catch {
+      failed++;
+    }
+  }
+  return failed;
 }
