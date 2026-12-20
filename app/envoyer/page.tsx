@@ -9,7 +9,7 @@ import FormField from "@/components/FormField";
 import TripCard from "@/components/TripCard";
 import { dateFr, money } from "@/lib/format";
 import { validateImage } from "@/lib/image";
-import { PARCEL_TYPES, ParcelInput, createRequest, estimate, parcelTypeLabel, uploadPhotos } from "@/lib/requests";
+import { PARCEL_TYPES, ParcelInput, createOpenRequest, createRequest, estimate, parcelTypeLabel, uploadPhotos } from "@/lib/requests";
 import { DIRECTIONS, TripRow, getTrip, searchTrips } from "@/lib/trips";
 import { Country, DIAL, nameError, normalizePhone, phoneOk } from "@/lib/validation";
 
@@ -50,6 +50,7 @@ function Wizard() {
   const [trips, setTrips] = useState<TripRow[] | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<TripRow | null>(null);
+  const [openMode, setOpenMode] = useState(false);
   const [tripError, setTripError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -169,7 +170,7 @@ function Wizard() {
   }
 
   async function send() {
-    if (!chosen) return;
+    if (!chosen && !openMode) return;
     setBusy(true);
     setSendError(null);
     const input: ParcelInput = {
@@ -190,7 +191,7 @@ function Wizard() {
     };
     let id: string;
     try {
-      id = await createRequest(chosen.id, input);
+      id = openMode ? await createOpenRequest(from, to, input) : await createRequest(chosen!.id, input);
     } catch (err) {
       setSendError(err instanceof Error ? err.message : "Envoi impossible. Réessayez.");
       setBusy(false);
@@ -350,12 +351,36 @@ function Wizard() {
           {trips
             ?.filter((t) => !desiredDate || desiredDate <= t.flight_date)
             .map((t) => (
-              <TripCard key={t.id} trip={t} onSelect={() => { setChosen(t); setSendError(null); setStep("envoi"); }} />
+              <TripCard key={t.id} trip={t} onSelect={() => { setChosen(t); setOpenMode(false); setSendError(null); setStep("envoi"); }} />
             ))}
+          <div className="card stack">
+            <h2>Aucun GP ne vous convient ?</h2>
+            <span className="muted">Publiez votre demande : les GP compatibles (même sens, kilos et date) vous proposeront un tarif, et vous choisirez.</span>
+            <button type="button" className="btn secondary" onClick={() => { setOpenMode(true); setChosen(null); setSendError(null); setStep("envoi"); }}>Publier ma demande</button>
+          </div>
         </section>
       )}
 
-      {step === "envoi" && chosen && est && (
+      {step === "envoi" && openMode && (
+        <section className="card stack">
+          <h2>Récapitulatif de votre demande</h2>
+          <div className="kv"><span className="muted">Trajet</span><span>{from} → {to}</span></div>
+          <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × · {w} kg · {description.trim()}</span></div>
+          <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), "EUR")}</span></div>
+          <div className="kv"><span className="muted">Récupération</span><span>{pickupAddress.trim()}</span></div>
+          <div className="kv"><span className="muted">Livraison</span><span>{deliveryAddress.trim()}</span></div>
+          {desiredDate && <div className="kv"><span className="muted">Date souhaitée</span><span>{dateFr(desiredDate)}</span></div>}
+          <div className="kv"><span className="muted">Destinataire</span><span>{rFirst.trim()} {rLast.trim()} · {phoneNorm}</span></div>
+          {photos.length > 0 && <div className="kv"><span className="muted">Photos</span><span>{photos.length}</span></div>}
+          <div className="notice">Le prix n&apos;est pas encore connu : il sera fixé par la proposition que vous choisirez. Rien n&apos;est engagé avant votre choix.</div>
+          {sendError && <div className="error" role="alert">{sendError}</div>}
+          <button className="btn" onClick={send} disabled={busy}>
+            {busy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Publication…</> : "Publier ma demande"}
+          </button>
+        </section>
+      )}
+
+      {step === "envoi" && !openMode && chosen && est && (
         <section className="card stack">
           <h2>Récapitulatif</h2>
           <div className="kv"><span className="muted">Voyageur</span><strong>{chosen.profiles?.full_name ?? "Voyageur"}</strong></div>

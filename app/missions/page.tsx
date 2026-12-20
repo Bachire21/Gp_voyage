@@ -20,10 +20,22 @@ type Mission = {
   sender: { full_name: string } | null;
   trips: { id: string; from_city: string; to_city: string; flight_date: string; kg_left: number; traveler_id: string };
 };
+type OpenReq = {
+  id: string;
+  status: string;
+  weight_kg: number;
+  parcel_type: string | null;
+  from_city: string;
+  to_city: string;
+  desired_date: string | null;
+  sender: { full_name: string } | null;
+  proposals: { traveler_id: string; status: string }[];
+};
 type MyTrip = { id: string; from_city: string; to_city: string; flight_date: string; kg_total: number; kg_left: number; status: string };
 
 const TABS = [
   { key: "todo", label: "À traiter", statuses: ["pending"] },
+  { key: "open", label: "Ouvertes", statuses: ["awaiting_gp", "proposals_received"] },
   { key: "active", label: "En cours", statuses: ["accepted", "paid", "handed_over", "picked_up", "in_transit", "arrived", "disputed"] },
   { key: "done", label: "Terminées", statuses: ["delivered", "closed", "refused", "cancelled"] },
 ] as const;
@@ -36,6 +48,7 @@ export default function Missions() {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("todo");
   const [missions, setMissions] = useState<Mission[] | null>(null);
   const [trips, setTrips] = useState<MyTrip[]>([]);
+  const [opens, setOpens] = useState<OpenReq[]>([]);
   const [failed, setFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [info, setInfo] = useState<{ type: "error" | "ok"; text: string } | null>(null);
@@ -44,21 +57,30 @@ export default function Missions() {
   const load = useCallback(async () => {
     if (!uid) return;
     const sb = supabase();
-    const [m, t] = await Promise.all([
+    const [m, t, o] = await Promise.all([
       sb
         .from("shipment_requests")
         .select("id, status, weight_kg, parcel_type, transport_price, currency, created_at, sender:profiles!sender_id(full_name), trips!inner(id, from_city, to_city, flight_date, kg_left, traveler_id)")
         .eq("trips.traveler_id", uid)
         .order("created_at", { ascending: false }),
       sb.from("trips").select("id, from_city, to_city, flight_date, kg_total, kg_left, status").eq("traveler_id", uid).order("flight_date", { ascending: false }),
+      // Demandes ouvertes : la base ne renvoie que celles compatibles avec mes trajets (sens, date, kilos).
+      sb
+        .from("shipment_requests")
+        .select("id, status, weight_kg, parcel_type, from_city, to_city, desired_date, sender:profiles!sender_id(full_name), proposals(traveler_id, status)")
+        .eq("mode", "open")
+        .in("status", ["awaiting_gp", "proposals_received"])
+        .neq("sender_id", uid)
+        .order("created_at", { ascending: false }),
     ]);
-    if (m.error || t.error) {
+    if (m.error || t.error || o.error) {
       setFailed(true);
       return;
     }
     setFailed(false);
     setMissions((m.data as unknown as Mission[]) ?? []);
     setTrips((t.data as MyTrip[]) ?? []);
+    setOpens((o.data as unknown as OpenReq[]) ?? []);
   }, [uid]);
 
   useEffect(() => {
@@ -82,10 +104,10 @@ export default function Missions() {
 
   if (!ready || !user) return <main className="muted">Chargement…</main>;
 
-  const counts = Object.fromEntries(TABS.map((t) => [t.key, missions?.filter((m) => (t.statuses as readonly string[]).includes(m.status)).length ?? 0]));
+  const counts = Object.fromEntries(TABS.map((t) => [t.key, t.key === "open" ? opens.length : missions?.filter((m) => (t.statuses as readonly string[]).includes(m.status)).length ?? 0]));
   const list = missions?.filter((m) => (TABS.find((t) => t.key === tab)!.statuses as readonly string[]).includes(m.status)) ?? [];
   const kgLeft = trips.filter((t) => t.status === "open").reduce((a, t) => a + Number(t.kg_left), 0);
-  const empty = missions?.length === 0 && trips.length === 0;
+  const empty = missions?.length === 0 && trips.length === 0 && opens.length === 0;
 
   return (
     <main className="stack">
@@ -119,12 +141,34 @@ export default function Missions() {
             ))}
           </div>
 
-          {list.length === 0 && (
+          {tab === "open" && (
+            <>
+              <span className="muted">Demandes publiées par des clients, compatibles avec vos trajets. Proposez votre tarif : le client choisit.</span>
+              {opens.length === 0 && <div className="notice">Aucune demande ouverte compatible avec vos trajets pour le moment.</div>}
+              {opens.map((o) => {
+                const mine = o.proposals?.find((p) => p.traveler_id === uid && p.status === "pending");
+                return (
+                  <article key={o.id} className="card stack">
+                    <Link href={`/mes-colis/${o.id}`} className="mission-link">
+                      <span className="mission-main">
+                        <strong>{o.from_city} → {o.to_city}</strong>
+                        <span className="muted">{o.sender?.full_name ?? "Client"} · {parcelTypeLabel(o.parcel_type)} · {o.weight_kg} kg</span>
+                        {o.desired_date && <span className="muted">Souhaité avant le {dateFr(o.desired_date)}</span>}
+                        <span className="badge-soft">{mine ? "Proposition envoyée" : STATUS_LABEL[o.status]}</span>
+                      </span>
+                      <ChevronRight size={18} aria-hidden="true" />
+                    </Link>
+                  </article>
+                );
+              })}
+            </>
+          )}
+          {tab !== "open" && list.length === 0 && (
             <div className="notice">
               {tab === "todo" ? "Aucune demande à traiter pour le moment." : tab === "active" ? "Aucune mission en cours." : "Aucune mission terminée."}
             </div>
           )}
-          {list.map((m) => {
+          {tab !== "open" && list.map((m) => {
             const tooHeavy = m.status === "pending" && Number(m.weight_kg) > Number(m.trips.kg_left);
             return (
               <article key={m.id} className="card stack">

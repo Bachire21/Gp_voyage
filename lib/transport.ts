@@ -11,7 +11,7 @@ export const STEPS: { key: string; label: string }[] = [
 ];
 
 // Statuts anciens ou équivalents ramenés sur une étape du parcours.
-const EQUIV: Record<string, string> = { paid: "accepted", handed_over: "picked_up", closed: "delivered" };
+const EQUIV: Record<string, string> = { paid: "accepted", handed_over: "picked_up", closed: "delivered", awaiting_gp: "pending", proposals_received: "pending" };
 
 export function stepIndex(status: string): number {
   return STEPS.findIndex((s) => s.key === (EQUIV[status] ?? status));

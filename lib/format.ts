@@ -17,6 +17,8 @@ export function dateFr(d: string) {
 
 export const STATUS_LABEL: Record<string, string> = {
   pending: "En attente de réponse",
+  awaiting_gp: "En attente d'un GP",
+  proposals_received: "Propositions reçues",
   accepted: "Acceptée",
   refused: "Refusée",
   cancelled: "Annulée",

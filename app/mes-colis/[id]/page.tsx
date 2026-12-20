@@ -8,7 +8,7 @@ import { STATUS_LABEL, dateFr, money } from "@/lib/format";
 import StatusTimeline from "@/components/StatusTimeline";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
-import { parcelTypeLabel } from "@/lib/requests";
+import { estimate, parcelTypeLabel } from "@/lib/requests";
 
 type Req = {
   id: string;
@@ -16,17 +16,31 @@ type Req = {
   weight_kg: number;
   description: string;
   declared_value_eur: number;
-  transport_price: number;
-  service_fee: number;
-  currency: string;
+  transport_price: number | null;
+  service_fee: number | null;
+  currency: string | null;
   sender_id: string;
+  from_city: string;
+  to_city: string;
+  mode: string;
   parcel_type: string | null;
   quantity: number;
   dimensions: string | null;
   instructions: string | null;
   desired_date: string | null;
-  trips: { from_city: string; to_city: string; flight_date: string; traveler_id: string; profiles: { full_name: string } | null };
+  trips: { flight_date: string; traveler_id: string; profiles: { full_name: string } | null } | null;
 };
+type Proposal = {
+  id: string;
+  status: string;
+  price_per_kg: number;
+  message: string | null;
+  traveler_id: string;
+  trips: { flight_date: string; currency: string } | null;
+  profiles: { full_name: string; rating_avg: number | null; deliveries_count: number } | null;
+};
+type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string };
+const OPEN = ["awaiting_gp", "proposals_received"];
 type Contacts = { pickup_address: string; delivery_address: string; recipient_first_name: string; recipient_last_name: string; recipient_phone: string; recipient_note: string | null };
 type Msg = { id: string; author_id: string; body: string; created_at: string };
 
@@ -49,6 +63,12 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [note, setNote] = useState("");
   const [askCancel, setAskCancel] = useState(false);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [myTrips, setMyTrips] = useState<MyTrip[]>([]);
+  const [propTrip, setPropTrip] = useState("");
+  const [propPrice, setPropPrice] = useState("");
+  const [propMsg, setPropMsg] = useState("");
+  const [choosing, setChoosing] = useState<Proposal | null>(null);
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState<{ type: "error" | "ok"; text: string } | null>(null);
 
@@ -61,10 +81,33 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     setUid(u.user.id);
     const { data } = await supabase()
       .from("shipment_requests")
-      .select("id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, parcel_type, quantity, dimensions, instructions, desired_date, trips(from_city, to_city, flight_date, traveler_id, profiles(full_name))")
+      .select("id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, parcel_type, quantity, dimensions, instructions, desired_date, trips(flight_date, traveler_id, profiles(full_name))")
       .eq("id", id)
       .single();
-    setReq(data && (data as unknown as Req).trips ? (data as unknown as Req) : null);
+    const row = data && (data as unknown as Req).id ? (data as unknown as Req) : null;
+    setReq(row);
+    if (row && row.mode === "open") {
+      const sb = supabase();
+      const { data: pr } = await sb
+        .from("proposals")
+        .select("id, status, price_per_kg, message, traveler_id, trips(flight_date, currency), profiles!traveler_id(full_name, rating_avg, deliveries_count)")
+        .eq("request_id", id)
+        .order("created_at");
+      setProposals((pr as unknown as Proposal[]) ?? []);
+      if (row.sender_id !== u.user.id && OPEN.includes(row.status)) {
+        const { data: mt } = await sb
+          .from("trips")
+          .select("id, flight_date, kg_left, price_per_kg, currency")
+          .eq("traveler_id", u.user.id)
+          .eq("status", "open")
+          .eq("from_city", row.from_city)
+          .eq("to_city", row.to_city)
+          .gte("kg_left", row.weight_kg)
+          .gte("flight_date", new Date().toISOString().slice(0, 10))
+          .order("flight_date");
+        setMyTrips(((mt as MyTrip[]) ?? []).filter((t) => !row.desired_date || row.desired_date <= t.flight_date));
+      }
+    }
     const { data: c } = await supabase().from("delivery_codes").select("code").eq("request_id", id).maybeSingle();
     setCode(c?.code ?? null);
     const { data: m } = await supabase().from("messages").select("id, author_id, body, created_at").eq("request_id", id).order("created_at");
@@ -102,10 +145,17 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
 
   if (!req || !uid) return <main>Chargement…</main>;
 
-  const isTraveler = req.trips.traveler_id === uid;
-  const otherName = isTraveler ? "l'expéditeur" : req.trips.profiles?.full_name ?? "le voyageur";
-  const otherId = isTraveler ? req.sender_id : req.trips.traveler_id;
-  const total = Number(req.transport_price) + Number(req.service_fee);
+  const isSender = req.sender_id === uid;
+  const isTraveler = req.trips?.traveler_id === uid;
+  const isOutsider = !isSender && !isTraveler; // GP qui consulte une demande ouverte
+  const isOpen = OPEN.includes(req.status);
+  const otherName = isTraveler ? "l'expéditeur" : req.trips?.profiles?.full_name ?? "le voyageur";
+  const otherId = isTraveler ? req.sender_id : req.trips?.traveler_id ?? "";
+  const total = req.transport_price !== null ? Number(req.transport_price) + Number(req.service_fee) : null;
+  const pending = proposals.filter((p) => p.status === "pending");
+  const mine = proposals.find((p) => p.traveler_id === uid);
+  const selTrip = myTrips.find((t) => t.id === (propTrip || myTrips[0]?.id));
+  const priceNum = Number(propPrice || selTrip?.price_per_kg || 0);
 
   async function sendMsg(e: React.FormEvent) {
     e.preventDefault();
@@ -149,6 +199,41 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     load();
   }
 
+  async function choose() {
+    if (!choosing) return;
+    const pid = choosing.id;
+    setChoosing(null);
+    setBusy(true);
+    const { error } = await supabase().rpc("choose_proposal", { p_proposal: pid });
+    setBusy(false);
+    if (error) setInfo({ type: "error", text: error.message });
+    else setInfo({ type: "ok", text: "GP sélectionné. Les autres propositions sont refusées et le GP est prévenu." });
+    load();
+  }
+
+  async function sendProposal(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selTrip || !(priceNum > 0)) return;
+    setBusy(true);
+    const { error } = await supabase().rpc("propose", { p_request: id, p_trip: selTrip.id, p_price: priceNum, p_message: propMsg.trim() || null });
+    setBusy(false);
+    if (error) setInfo({ type: "error", text: error.message });
+    else {
+      setInfo({ type: "ok", text: "Proposition envoyée. Le client est prévenu." });
+      setPropMsg("");
+    }
+    load();
+  }
+
+  async function withdraw(pid: string) {
+    setBusy(true);
+    const { error } = await supabase().rpc("withdraw_proposal", { p_proposal: pid });
+    setBusy(false);
+    if (error) setInfo({ type: "error", text: error.message });
+    else setInfo({ type: "ok", text: "Proposition retirée." });
+    load();
+  }
+
   async function cancel() {
     setAskCancel(false);
     setBusy(true);
@@ -189,14 +274,91 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="stack">
       <Link href="/mes-colis" className="back">← Mes colis</Link>
-      <h1>{req.trips.from_city} → {req.trips.to_city}</h1>
+      <h1>{req.from_city} → {req.to_city}</h1>
 
       <section className="card stack">
         <div className="row"><span className="muted">Statut</span><strong>{STATUS_LABEL[req.status] ?? req.status}</strong></div>
-        <div className="row"><span className="muted">Vol</span><span>{dateFr(req.trips.flight_date)}</span></div>
+        <div className="row"><span className="muted">Vol</span><span>{req.trips ? dateFr(req.trips.flight_date) : "Selon le GP choisi"}</span></div>
         <div className="row"><span className="muted">Colis</span><span>{req.weight_kg} kg · {req.description}</span></div>
-        <div className="row"><span className="muted">Total</span><span className="price">{money(total, req.currency)}</span></div>
+        <div className="row"><span className="muted">Total</span>{total !== null && req.currency ? <span className="price">{money(total, req.currency)}</span> : <span className="muted">À définir selon la proposition choisie</span>}</div>
       </section>
+
+      {info && <div className={info.type} role={info.type === "error" ? "alert" : "status"}>{info.text}</div>}
+
+      <StatusTimeline status={req.status} history={history} />
+
+      {isSender && req.mode === "open" && isOpen && (
+        <section className="card stack">
+          <h2>Propositions des GP</h2>
+          {pending.length === 0 && <div className="notice">Aucune proposition pour le moment. Les GP compatibles ont été prévenus.</div>}
+          {pending.map((p) => {
+            const est = estimate(req.weight_kg, p.price_per_kg);
+            const cur = p.trips?.currency ?? "EUR";
+            return (
+              <div key={p.id} className="card stack" style={{ marginBottom: 0 }}>
+                <div className="row">
+                  <Link href={`/profil/${p.traveler_id}`} className="inline-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}><strong>{p.profiles?.full_name ?? "GP"}</strong></Link>
+                  <span className="muted">{p.profiles?.rating_avg ? `${p.profiles.rating_avg} sur 5` : "Nouveau voyageur"}</span>
+                </div>
+                {p.trips && <span className="muted">Vol le {dateFr(p.trips.flight_date)} · {money(p.price_per_kg, cur)} / kg</span>}
+                {p.message && <span>« {p.message} »</span>}
+                <div className="row"><span className="muted">Transport + frais (10 %)</span><span className="price">{money(est.total, cur)}</span></div>
+                <button className="btn" disabled={busy} onClick={() => setChoosing(p)}>Choisir ce GP</button>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      {isOutsider && req.mode === "open" && (
+        <section className="card stack">
+          <h2>Votre proposition</h2>
+          {mine && mine.status === "pending" && isOpen && (
+            <>
+              <div className="row"><span className="muted">Tarif proposé</span><strong>{money(mine.price_per_kg, mine.trips?.currency ?? "EUR")} / kg</strong></div>
+              {mine.message && <span className="muted">« {mine.message} »</span>}
+              <span className="muted">En attente du choix du client.</span>
+              <button className="btn secondary" disabled={busy} onClick={() => withdraw(mine.id)}>Retirer ma proposition</button>
+            </>
+          )}
+          {mine && mine.status === "accepted" && <div className="notice">Votre proposition a été retenue.</div>}
+          {mine && mine.status === "declined" && <div className="notice">Une autre proposition a été retenue ou la demande a été annulée.</div>}
+          {isOpen && !(mine && mine.status === "pending") && myTrips.length === 0 && (
+            <div className="notice">Aucun de vos trajets n&apos;est compatible avec cette demande (sens, date, kilos disponibles).</div>
+          )}
+          {isOpen && !(mine && mine.status === "pending") && myTrips.length > 0 && (
+            <form className="stack" onSubmit={sendProposal}>
+              <label className="field">
+                Trajet proposé
+                <select value={selTrip?.id ?? ""} onChange={(e) => { setPropTrip(e.target.value); setPropPrice(""); }}>
+                  {myTrips.map((t) => <option key={t.id} value={t.id}>Vol le {dateFr(t.flight_date)} · {t.kg_left} kg disponibles</option>)}
+                </select>
+              </label>
+              <label className="field">
+                Tarif par kilo ({selTrip?.currency})
+                <input type="number" inputMode="decimal" min="0.5" step="0.5" value={propPrice || selTrip?.price_per_kg || ""} onChange={(e) => setPropPrice(e.target.value)} />
+              </label>
+              <label className="field">
+                Message pour le client (facultatif)
+                <textarea maxLength={300} value={propMsg} onChange={(e) => setPropMsg(e.target.value)} />
+              </label>
+              {selTrip && priceNum > 0 && <div className="row"><span className="muted">Total pour le client (10 % de frais inclus)</span><span className="price">{money(estimate(req.weight_kg, priceNum).total, selTrip.currency)}</span></div>}
+              <button className="btn" disabled={busy || !(priceNum > 0)}>Envoyer ma proposition</button>
+              <span className="muted">Le client choisit une seule proposition. Les coordonnées du destinataire sont visibles après sa sélection.</span>
+            </form>
+          )}
+        </section>
+      )}
+
+      {choosing && (
+        <ConfirmDialog
+          title="Choisir ce GP ?"
+          text={`Tarif final : ${money(estimate(req.weight_kg, choosing.price_per_kg).total, choosing.trips?.currency ?? "EUR")} (frais de service inclus). ${choosing.profiles?.full_name ?? "Ce GP"} est sélectionné et les autres propositions sont refusées.`}
+          confirmLabel="Oui, choisir"
+          onConfirm={choose}
+          onCancel={() => setChoosing(null)}
+        />
+      )}
 
       <section className="card stack">
         <h2>Détails du colis</h2>
@@ -228,16 +390,14 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
           </div>
         ) : (
           <span className="muted">
-            {isTraveler && req.status === "pending"
+            {isOutsider
+              ? "Les adresses et les coordonnées du destinataire sont visibles par le GP sélectionné."
+              : isTraveler && req.status === "pending"
               ? "Les adresses et les coordonnées du destinataire sont visibles après votre acceptation."
               : "Ces informations ne sont plus affichées pour cette demande."}
           </span>
         )}
       </section>
-
-      {info && <div className={info.type} role={info.type === "error" ? "alert" : "status"}>{info.text}</div>}
-
-      <StatusTimeline status={req.status} history={history} />
 
       {isTraveler && nextAction(req.status) && (
         <div className="card stack">
@@ -279,7 +439,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         </div>
       )}
 
-      {["pending", "accepted", "paid"].includes(req.status) && (
+      {((["pending", "accepted", "paid"].includes(req.status) && (isSender || isTraveler)) || (isOpen && isSender)) && (
         <button className="btn secondary" disabled={busy} onClick={() => setAskCancel(true)}>Annuler la demande</button>
       )}
       {askCancel && (
@@ -293,7 +453,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         />
       )}
 
-      {["delivered", "closed"].includes(req.status) && !reviewed && (
+      {["delivered", "closed"].includes(req.status) && !reviewed && otherId && (
         <form className="card stack" onSubmit={review}>
           <h2>Laisser un avis sur {otherName}</h2>
           <label className="field">
@@ -310,6 +470,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         </form>
       )}
 
+      {req.trips && (isSender || isTraveler) && (
       <section className="card stack">
         <h2>Messages</h2>
         <div className="notice">Gardez vos échanges et vos paiements sur GP. Ne payez jamais en dehors de la plateforme.</div>
@@ -324,8 +485,9 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
           <button className="btn" style={{ width: 110 }}>Envoyer</button>
         </form>
       </section>
+      )}
 
-      {!showReport ? (
+      {isOutsider ? null : !showReport ? (
         <button className="btn secondary" style={{ color: "var(--alert)", borderColor: "var(--alert)" }} onClick={() => setShowReport(true)}>
           Signaler un problème
         </button>

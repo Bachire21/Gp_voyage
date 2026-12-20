@@ -10,11 +10,14 @@ type Req = {
   id: string;
   status: string;
   weight_kg: number;
-  transport_price: number;
-  service_fee: number;
-  currency: string;
+  transport_price: number | null;
+  service_fee: number | null;
+  currency: string | null;
   sender_id: string;
-  trips: { from_city: string; to_city: string; flight_date: string; traveler_id: string };
+  from_city: string;
+  to_city: string;
+  mode: string;
+  trips: { flight_date: string; traveler_id: string } | null;
 };
 
 type MyTrip = { id: string; from_city: string; to_city: string; flight_date: string; kg_left: number; status: string };
@@ -35,7 +38,7 @@ export default function MesColis() {
       setUid(u.user.id);
       const { data } = await supabase()
         .from("shipment_requests")
-        .select("id, status, weight_kg, transport_price, service_fee, currency, sender_id, trips(from_city, to_city, flight_date, traveler_id)")
+        .select("id, status, weight_kg, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, trips(flight_date, traveler_id)")
         .order("created_at", { ascending: false });
       setReqs((data as unknown as Req[]) ?? []);
       const { data: t } = await supabase()
@@ -73,13 +76,13 @@ export default function MesColis() {
       {reqs.map((r) => (
         <Link key={r.id} href={`/mes-colis/${r.id}`} className="card stack">
           <div className="row">
-            <strong>{r.trips.from_city} → {r.trips.to_city}</strong>
-            <span className="badge">{r.sender_id === uid ? "J'envoie" : "Je transporte"}</span>
+            <strong>{r.from_city} → {r.to_city}</strong>
+            <span className="badge">{r.sender_id === uid ? (r.mode === "open" && !r.trips ? "Demande ouverte" : "J'envoie") : r.trips?.traveler_id === uid ? "Je transporte" : "J'ai proposé"}</span>
           </div>
-          <span className="muted">{dateFr(r.trips.flight_date)} · {r.weight_kg} kg</span>
+          <span className="muted">{r.trips ? dateFr(r.trips.flight_date) : "Date selon le GP choisi"} · {r.weight_kg} kg</span>
           <div className="row">
             <span>{STATUS_LABEL[r.status] ?? r.status}</span>
-            <strong>{money(Number(r.transport_price) + Number(r.service_fee), r.currency)}</strong>
+            <strong>{r.transport_price !== null && r.currency ? money(Number(r.transport_price) + Number(r.service_fee), r.currency) : "Prix à définir"}</strong>
           </div>
         </Link>
       ))}

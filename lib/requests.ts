@@ -35,6 +35,26 @@ export type ParcelInput = {
   recipientNote: string;
 };
 
+const detailsOf = (p: ParcelInput) => ({ parcel_type: p.parcelType, quantity: p.quantity, dimensions: p.dimensions, instructions: p.instructions, desired_date: p.desiredDate });
+const contactOf = (p: ParcelInput) => ({
+  pickup_address: p.pickupAddress,
+  delivery_address: p.deliveryAddress,
+  recipient_first_name: p.recipientFirst,
+  recipient_last_name: p.recipientLast,
+  recipient_phone: p.recipientPhone,
+  recipient_note: p.recipientNote,
+});
+
+// Mode B : demande ouverte, sans GP choisi. Les GP compatibles proposent ensuite un tarif.
+export async function createOpenRequest(from: string, to: string, p: ParcelInput): Promise<string> {
+  const { data, error } = await supabase().rpc("create_open_request", {
+    p_from: from, p_to: to, p_weight: p.weight, p_description: p.description, p_declared: p.declared,
+    p_details: detailsOf(p), p_contact: contactOf(p),
+  });
+  if (error) throw new Error(error.message);
+  return data as string;
+}
+
 // Unique chemin de création d'une demande : toutes les règles sont revérifiées par le serveur.
 export async function createRequest(tripId: string, p: ParcelInput): Promise<string> {
   const { data, error } = await supabase().rpc("create_request", {
@@ -42,15 +62,8 @@ export async function createRequest(tripId: string, p: ParcelInput): Promise<str
     p_weight: p.weight,
     p_description: p.description,
     p_declared: p.declared,
-    p_details: { parcel_type: p.parcelType, quantity: p.quantity, dimensions: p.dimensions, instructions: p.instructions, desired_date: p.desiredDate },
-    p_contact: {
-      pickup_address: p.pickupAddress,
-      delivery_address: p.deliveryAddress,
-      recipient_first_name: p.recipientFirst,
-      recipient_last_name: p.recipientLast,
-      recipient_phone: p.recipientPhone,
-      recipient_note: p.recipientNote,
-    },
+    p_details: detailsOf(p),
+    p_contact: contactOf(p),
   });
   if (error) throw new Error(error.message);
   return data as string;
