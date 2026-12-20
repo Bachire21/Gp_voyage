@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck, Bell, CalendarCheck, ChevronRight, CircleHelp, History, Info, LogOut, Package,
-  PencilLine, Settings, ShieldCheck, Star, UserRound,
+  PencilLine, Plane, Settings, ShieldCheck, Star, UserRound,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useMyProfile } from "@/lib/useMyProfile";
@@ -18,6 +18,7 @@ const monthYear = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { m
 export default function Profil() {
   const { user, profile, error, loading } = useMyProfile();
   const [stats, setStats] = useState<{ sent: number; delivered: number } | null>(null);
+  const [hasTrips, setHasTrips] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [confirmOut, setConfirmOut] = useState(false);
   const [outBusy, setOutBusy] = useState(false);
@@ -27,6 +28,10 @@ export default function Profil() {
     if (!uid) return;
     (async () => {
       const sb = supabase();
+      void (async () => {
+        const tr = await sb.from("trips").select("id", { count: "exact", head: true }).eq("traveler_id", uid);
+        if (!tr.error && (tr.count ?? 0) > 0) setHasTrips(true);
+      })();
       const [all, done, rev] = await Promise.all([
         sb.from("shipment_requests").select("id", { count: "exact", head: true }).eq("sender_id", uid),
         sb.from("shipment_requests").select("id", { count: "exact", head: true }).eq("sender_id", uid).in("status", ["delivered", "closed"]),
@@ -116,6 +121,7 @@ export default function Profil() {
       <nav className="menu card" aria-label="Menu du profil">
         <MenuItem href="/profil/modifier" Icon={UserRound} label="Modifier mes informations" />
         <MenuItem href="/mes-colis" Icon={Package} label="Mes colis" />
+        {(isGp || hasTrips) && <MenuItem href="/missions" Icon={Plane} label="Mes missions GP" />}
         <MenuItem href="/reservations" Icon={CalendarCheck} label="Mes réservations" />
         <MenuItem href="/historique" Icon={History} label="Mon historique" />
         <MenuItem href="/notifications" Icon={Bell} label="Notifications" />

@@ -1,0 +1,168 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ChevronRight } from "lucide-react";
+import { useAuthGate } from "@/components/AuthGate";
+import { supabase } from "@/lib/supabase";
+import { STATUS_LABEL, dateFr, money } from "@/lib/format";
+import { parcelTypeLabel } from "@/lib/requests";
+
+type Mission = {
+  id: string;
+  status: string;
+  weight_kg: number;
+  parcel_type: string | null;
+  transport_price: number;
+  currency: string;
+  created_at: string;
+  sender: { full_name: string } | null;
+  trips: { id: string; from_city: string; to_city: string; flight_date: string; kg_left: number; traveler_id: string };
+};
+type MyTrip = { id: string; from_city: string; to_city: string; flight_date: string; kg_total: number; kg_left: number; status: string };
+
+const TABS = [
+  { key: "todo", label: "À traiter", statuses: ["pending"] },
+  { key: "active", label: "En cours", statuses: ["accepted", "paid", "handed_over", "picked_up", "in_transit", "arrived", "disputed"] },
+  { key: "done", label: "Terminées", statuses: ["delivered", "closed", "refused", "cancelled"] },
+] as const;
+const TRIP_LABEL: Record<string, string> = { open: "Ouvert", closed: "Complet ou fermé", cancelled: "Annulé" };
+
+// Espace Travailleur GP : les demandes reçues sur MES trajets, à traiter, en cours et terminées.
+export default function Missions() {
+  const router = useRouter();
+  const { user, ready } = useAuthGate();
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("todo");
+  const [missions, setMissions] = useState<Mission[] | null>(null);
+  const [trips, setTrips] = useState<MyTrip[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [info, setInfo] = useState<{ type: "error" | "ok"; text: string } | null>(null);
+
+  const uid = user?.id;
+  const load = useCallback(async () => {
+    if (!uid) return;
+    const sb = supabase();
+    const [m, t] = await Promise.all([
+      sb
+        .from("shipment_requests")
+        .select("id, status, weight_kg, parcel_type, transport_price, currency, created_at, sender:profiles!sender_id(full_name), trips!inner(id, from_city, to_city, flight_date, kg_left, traveler_id)")
+        .eq("trips.traveler_id", uid)
+        .order("created_at", { ascending: false }),
+      sb.from("trips").select("id, from_city, to_city, flight_date, kg_total, kg_left, status").eq("traveler_id", uid).order("flight_date", { ascending: false }),
+    ]);
+    if (m.error || t.error) {
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
+    setMissions((m.data as unknown as Mission[]) ?? []);
+    setTrips((t.data as MyTrip[]) ?? []);
+  }, [uid]);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!uid) {
+      router.replace("/connexion");
+      return;
+    }
+    load();
+  }, [ready, uid, router, load]);
+
+  async function respond(id: string, accept: boolean) {
+    setBusyId(id);
+    setInfo(null);
+    const { error } = await supabase().rpc("respond_request", { p_request: id, p_accept: accept });
+    setBusyId(null);
+    if (error) setInfo({ type: "error", text: error.message });
+    else setInfo({ type: "ok", text: accept ? "Demande acceptée. Le client est prévenu." : "Demande refusée. Le client est prévenu." });
+    load();
+  }
+
+  if (!ready || !user) return <main className="muted">Chargement…</main>;
+
+  const counts = Object.fromEntries(TABS.map((t) => [t.key, missions?.filter((m) => (t.statuses as readonly string[]).includes(m.status)).length ?? 0]));
+  const list = missions?.filter((m) => (TABS.find((t) => t.key === tab)!.statuses as readonly string[]).includes(m.status)) ?? [];
+  const kgLeft = trips.filter((t) => t.status === "open").reduce((a, t) => a + Number(t.kg_left), 0);
+  const empty = missions?.length === 0 && trips.length === 0;
+
+  return (
+    <main className="stack">
+      <Link href="/profil" className="back"><ArrowLeft size={20} aria-hidden="true" /> Retour</Link>
+      <h1>Mes missions</h1>
+      {failed && <div className="error" role="alert">Impossible de charger vos missions pour le moment.</div>}
+      {!failed && missions === null && <span className="muted">Chargement…</span>}
+
+      {empty && (
+        <div className="notice">
+          Cet espace est réservé aux voyageurs GP. Vous n&apos;avez pas encore publié de trajet.{" "}
+          <Link href="/publier" className="inline-link">Publier un trajet</Link> (un compte GP validé est nécessaire).
+        </div>
+      )}
+
+      {missions && !empty && (
+        <>
+          <section className="stats" aria-label="Mes chiffres">
+            <div className="card stat"><strong>{counts.todo}</strong><span className="muted">À traiter</span></div>
+            <div className="card stat"><strong>{counts.active}</strong><span className="muted">En cours</span></div>
+            <div className="card stat"><strong>{kgLeft}</strong><span className="muted">kg disponibles</span></div>
+          </section>
+
+          {info && <div className={info.type} role={info.type === "error" ? "alert" : "status"}>{info.text}</div>}
+
+          <div className="seg" role="tablist" aria-label="Filtrer les missions">
+            {TABS.map((t) => (
+              <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>
+                {t.label}{counts[t.key] > 0 ? ` (${counts[t.key]})` : ""}
+              </button>
+            ))}
+          </div>
+
+          {list.length === 0 && (
+            <div className="notice">
+              {tab === "todo" ? "Aucune demande à traiter pour le moment." : tab === "active" ? "Aucune mission en cours." : "Aucune mission terminée."}
+            </div>
+          )}
+          {list.map((m) => {
+            const tooHeavy = m.status === "pending" && Number(m.weight_kg) > Number(m.trips.kg_left);
+            return (
+              <article key={m.id} className="card stack">
+                <Link href={`/mes-colis/${m.id}`} className="mission-link">
+                  <span className="mission-main">
+                    <strong>{m.trips.from_city} → {m.trips.to_city}</strong>
+                    <span className="muted">{dateFr(m.trips.flight_date)}</span>
+                    <span className="muted">
+                      {m.sender?.full_name ?? "Client"} · {parcelTypeLabel(m.parcel_type)} · {m.weight_kg} kg · {money(m.transport_price, m.currency)}
+                    </span>
+                    <span className="badge-soft">{STATUS_LABEL[m.status] ?? m.status}</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </Link>
+                {m.status === "pending" && (
+                  <>
+                    {tooHeavy && <div className="notice">Il ne vous reste que {m.trips.kg_left} kg sur ce trajet : cette demande ne peut plus être acceptée.</div>}
+                    <div className="row" style={{ gap: 10 }}>
+                      <button className="btn" disabled={busyId === m.id || tooHeavy} onClick={() => respond(m.id, true)}>Accepter</button>
+                      <button className="btn secondary" disabled={busyId === m.id} onClick={() => respond(m.id, false)}>Refuser</button>
+                    </div>
+                  </>
+                )}
+              </article>
+            );
+          })}
+
+          <h2>Mes trajets</h2>
+          {trips.length === 0 && <div className="notice">Vous n&apos;avez pas encore publié de trajet.</div>}
+          {trips.map((t) => (
+            <div key={t.id} className="card stack">
+              <div className="row"><strong>{t.from_city} → {t.to_city}</strong><span className="badge-soft">{TRIP_LABEL[t.status] ?? t.status}</span></div>
+              <span className="muted">{dateFr(t.flight_date)} · {t.kg_left} kg restants sur {t.kg_total}</span>
+            </div>
+          ))}
+          <Link href="/publier" className="btn secondary">Publier un trajet</Link>
+        </>
+      )}
+    </main>
+  );
+}
