@@ -5,14 +5,10 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useMyProfile } from "@/lib/useMyProfile";
+import { docExt } from "@/lib/validation";
 import { GP_STATUS_LABEL, GpStatus } from "@/lib/admin";
 
 type Dossier = { kind: string; business_name: string | null; company_name: string | null; manager_email: string | null; bio_pro: string; status: GpStatus; admin_message: string | null };
-
-function ext(f: File): string {
-  const e = (f.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  return e && e.length <= 5 ? e : f.type === "application/pdf" ? "pdf" : "jpg";
-}
 
 // Dossier du candidat GP : dépôt, suivi du statut, réponse aux demandes d'informations.
 export default function DossierGp() {
@@ -68,7 +64,7 @@ export default function DossierGp() {
     try {
       const up = async (f: File | null, label: string) => {
         if (!f) return null;
-        const path = `${uid}/${stamp}-${label}.${ext(f)}`;
+        const path = `${uid}/${stamp}-${label}.${docExt(f)}`;
         const { error } = await sb.storage.from("identity").upload(path, f, { upsert: false });
         if (error) throw new Error(`Envoi du document impossible : ${error.message}`);
         return path;

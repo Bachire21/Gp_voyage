@@ -44,3 +44,16 @@ export function passwordStrength(p: string): { score: number; label: string } {
 }
 
 export const passwordOk = (p: string) => Object.values(passwordChecks(p)).every(Boolean);
+
+// Extension sûre pour un nom de fichier du stockage privé (lettres/chiffres seulement).
+export function docExt(f: File): string {
+  const e = (f.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return e && e.length <= 5 ? e : f.type === "application/pdf" ? "pdf" : "jpg";
+}
+export const DOC_MAX = 8 * 1024 * 1024;
+export function docError(f: File | null, required: boolean, label: string): string | null {
+  if (!f) return required ? `${label} obligatoire.` : null;
+  if (f.size > DOC_MAX) return `${label} : 8 Mo maximum.`;
+  if (!(f.type.startsWith("image/") || f.type === "application/pdf")) return `${label} : image ou PDF uniquement.`;
+  return null;
+}

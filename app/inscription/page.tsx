@@ -19,14 +19,15 @@ export default function Inscription() {
         <ChevronRight size={20} aria-hidden="true" className="choice-chev" />
       </Link>
 
-      <div className="card choice" aria-disabled="true">
+      <Link href="/inscription/gp" className="card choice">
         <span className="choice-icon" aria-hidden="true"><Plane size={26} /></span>
         <span className="choice-body">
           <strong>Devenir Voyageur GP</strong>
           <span className="muted">Vous voyagez entre le Maroc et le Sénégal et souhaitez proposer vos services ? Rejoignez les voyageurs GP.</span>
-          <span className="btn choice-btn secondary" aria-disabled="true">Devenir GP, bientôt disponible</span>
+          <span className="btn choice-btn">Devenir Voyageur GP</span>
         </span>
-      </div>
+        <ChevronRight size={20} aria-hidden="true" className="choice-chev" />
+      </Link>
 
       <Link href="/connexion" className="text-link">J&apos;ai déjà un compte : me connecter</Link>
     </main>

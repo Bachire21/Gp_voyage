@@ -416,3 +416,8 @@ details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: 
 .dl dt { color: var(--muted); }
 .dl dd { margin: 0; overflow-wrap: anywhere; }
 ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+
+/* Progression de l'inscription GP */
+.steps { display: flex; gap: 6px; margin-top: 10px; }
+.step { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.step.on { background: var(--green); }
