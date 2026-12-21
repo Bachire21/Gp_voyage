@@ -29,17 +29,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [open, setOpen] = useState(false);
 
   const uid = user?.id;
+  const isLogin = pathname === "/admin/connexion";
   useEffect(() => {
-    if (!ready) return;
+    if (isLogin || !ready) return;
     if (!uid) {
-      router.replace("/connexion");
+      router.replace("/admin/connexion");
       return;
     }
     fetchIsAdmin(uid).then((a) => setState(a ? "ok" : "denied")).catch(() => setState("denied"));
-  }, [ready, uid, router]);
+  }, [ready, uid, router, isLogin]);
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // La page de connexion administrateur est publique (elle ne donne accès à rien sans le rôle admin).
+  if (isLogin) return <>{children}</>;
   if (state === "loading") return <main className="muted" style={{ padding: 20 }}>Chargement…</main>;
   if (state === "denied") {
     return (
@@ -47,7 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <h1>Accès réservé</h1>
         <div className="error" role="alert">Cet espace est réservé aux administrateurs.</div>
         {user?.email && <p className="muted" style={{ margin: 0 }}>Compte connecté : {user.email}</p>}
-        <Link href="/connexion" className="btn">Me connecter avec un autre compte</Link>
+        <Link href="/admin/connexion" className="btn">Me connecter avec un compte administrateur</Link>
         <Link href="/" className="btn secondary">Retour à l&apos;accueil</Link>
       </main>
     );
@@ -72,7 +75,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         className="admin-item"
         onClick={async () => {
           await supabase().auth.signOut();
-          window.location.assign("/");
+          window.location.assign("/admin/connexion");
         }}
       >
         <LogOut size={20} aria-hidden="true" /> <span>Déconnexion</span>
