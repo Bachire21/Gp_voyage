@@ -46,6 +46,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <main className="stack" style={{ padding: 20, maxWidth: 480, margin: "0 auto" }}>
         <h1>Accès réservé</h1>
         <div className="error" role="alert">Cet espace est réservé aux administrateurs.</div>
+        {user?.email && <p className="muted" style={{ margin: 0 }}>Compte connecté : {user.email}</p>}
         <Link href="/" className="btn">Retour à l&apos;accueil</Link>
       </main>
     );
