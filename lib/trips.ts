@@ -1,4 +1,29 @@
 import { supabase } from "@/lib/supabase";
+import { compressImage } from "@/lib/image";
+
+export const MAX_TRIP_PHOTOS = 4;
+
+export function tripPhotoUrl(path: string): string {
+  return supabase().storage.from("trip-photos").getPublicUrl(path).data.publicUrl;
+}
+
+// Envoie les photos d'une annonce ; renvoie le nombre de photos qui n'ont pas pu être enregistrées.
+export async function uploadTripPhotos(tripId: string, uid: string, files: File[]): Promise<number> {
+  let failed = 0;
+  for (const f of files) {
+    try {
+      const blob = await compressImage(f, 1280);
+      const path = `${uid}/${crypto.randomUUID()}.jpg`;
+      const up = await supabase().storage.from("trip-photos").upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const { error } = await supabase().rpc("attach_trip_photo", { p_trip: tripId, p_path: path });
+      if (error) throw error;
+    } catch {
+      failed++;
+    }
+  }
+  return failed;
+}
 
 export type TripRow = {
   id: string;
@@ -8,6 +33,7 @@ export type TripRow = {
   kg_left: number;
   price_per_kg: number;
   currency: string;
+  trip_photos?: { path: string }[];
   profiles: { full_name: string; verification: string; rating_avg: number | null; deliveries_count: number } | null;
 };
 
@@ -22,7 +48,7 @@ export const DIRECTIONS = [
 export async function searchTrips({ from, to, date, kg }: TripCriteria): Promise<TripRow[]> {
   let q = supabase()
     .from("trips")
-    .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, profiles(full_name, verification, rating_avg, deliveries_count)")
+    .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, trip_photos(path), profiles(full_name, verification, rating_avg, deliveries_count)")
     .eq("status", "open")
     .eq("from_city", from)
     .eq("to_city", to)
@@ -38,7 +64,7 @@ export async function searchTrips({ from, to, date, kg }: TripCriteria): Promise
 export async function getTrip(id: string): Promise<TripRow | null> {
   const { data, error } = await supabase()
     .from("trips")
-    .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, profiles(full_name, verification, rating_avg, deliveries_count)")
+    .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, trip_photos(path), profiles(full_name, verification, rating_avg, deliveries_count)")
     .eq("id", id)
     .eq("status", "open")
     .maybeSingle();

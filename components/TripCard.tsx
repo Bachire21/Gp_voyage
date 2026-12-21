@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { dateFr, money } from "@/lib/format";
-import type { TripRow } from "@/lib/trips";
+import { tripPhotoUrl, type TripRow } from "@/lib/trips";
 
 function Body({ t }: { t: TripRow }) {
   return (
     <>
+      {t.trip_photos?.[0] && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="trip-cover" src={tripPhotoUrl(t.trip_photos[0].path)} alt={`Photo de l'annonce ${t.from_city} → ${t.to_city}`} loading="lazy" />
+      )}
       <div className="row">
         <strong>{t.profiles?.full_name ?? "Voyageur"}</strong>
         {t.profiles?.verification === "approved" && <span className="badge">Identité vérifiée</span>}

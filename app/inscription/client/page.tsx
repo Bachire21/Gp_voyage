@@ -14,6 +14,7 @@ import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
 import AvatarPicker from "@/components/AvatarPicker";
 import GoogleButton from "@/components/GoogleButton";
+import { useSlot } from "@/lib/useSlot";
 
 type Values = {
   first: string; last: string; email: string; phone: string; country: Country; city: string;
@@ -52,6 +53,7 @@ function validate(v: Values): Errors {
 
 export default function InscriptionClient() {
   const router = useRouter();
+  const slotReady = useSlot("main");
   const [v, setV] = useState<Values>(INITIAL);
   const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -135,6 +137,8 @@ export default function InscriptionClient() {
     setBusy(false);
     setDone({ confirmEmail: !res.data.session, photoFailed: photoFailed || (!res.data.session && !!photo) });
   }
+
+  if (!slotReady) return <main className="muted">Chargement…</main>;
 
   if (done) {
     return (

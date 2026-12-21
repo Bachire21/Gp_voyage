@@ -13,6 +13,7 @@ import {
 import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
 import AvatarPicker from "@/components/AvatarPicker";
+import { useSlot } from "@/lib/useSlot";
 
 type Values = {
   first: string; last: string; email: string; phone: string; country: Country; city: string; password: string; confirm: string;
@@ -29,6 +30,7 @@ const STEPS = ["Informations", "Profil GP", "Documents", "Récapitulatif"];
 
 export default function InscriptionGp() {
   const router = useRouter();
+  const slotReady = useSlot("gp");
   const [step, setStep] = useState(0);
   const [v, setV] = useState<Values>(INITIAL);
   const [photo, setPhoto] = useState<Blob | null>(null);
@@ -110,7 +112,7 @@ export default function InscriptionGp() {
       email,
       password: v.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/connexion`,
+        emailRedirectTo: `${window.location.origin}/gp/connexion`,
         data: {
           account_type: "gp", first_name: v.first.trim(), last_name: v.last.trim(),
           phone: normalizePhone(v.phone, v.country), country: v.country, city: v.city.trim(), terms: true, privacy: true,
@@ -168,6 +170,8 @@ export default function InscriptionGp() {
     setDone({ confirmEmail: false, dossierSent: problem === null, problem });
   }
 
+  if (!slotReady) return <main className="muted">Chargement…</main>;
+
   if (done) {
     return (
       <main className="stack">
@@ -190,7 +194,7 @@ export default function InscriptionGp() {
             </>
           )}
           {done.confirmEmail ? (
-            <Link href="/connexion" className="btn">Aller à la connexion</Link>
+            <Link href="/gp/connexion" className="btn">Aller à la connexion</Link>
           ) : (
             <button className="btn" onClick={() => router.push("/dossier-gp")}>{done.dossierSent ? "Suivre mon dossier" : "Réessayer l'envoi du dossier"}</button>
           )}
@@ -325,7 +329,7 @@ export default function InscriptionGp() {
           {step > 0 && <button type="button" className="btn secondary" onClick={back} disabled={busy}>Précédent</button>}
         </div>
       </form>
-      <Link href="/connexion" className="text-link">J&apos;ai déjà un compte : me connecter</Link>
+      <Link href="/gp/connexion" className="text-link">J&apos;ai déjà un compte : me connecter</Link>
     </main>
   );
 }

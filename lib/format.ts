@@ -1,4 +1,4 @@
-export const SYMBOL: Record<string, string> = { EUR: "€", XOF: "FCFA", MAD: "MAD" };
+export const SYMBOL: Record<string, string> = { EUR: "€", XOF: "FCFA", MAD: "DH" };
 
 export function money(n: number | string, currency: string) {
   const v = Number(n);

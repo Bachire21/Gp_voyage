@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { dateFr, money } from "@/lib/format";
+import { tripPhotoUrl } from "@/lib/trips";
 
 type Trip = {
   id: string;
@@ -15,6 +16,7 @@ type Trip = {
   currency: string;
   pickup_notes: string | null;
   traveler_id: string;
+  trip_photos: { path: string }[] | null;
   profiles: { full_name: string; verification: string; rating_avg: number | null; deliveries_count: number } | null;
 };
 
@@ -27,7 +29,7 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
     (async () => {
       const { data, error } = await supabase()
         .from("trips")
-        .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, traveler_id, profiles(full_name, verification, rating_avg, deliveries_count)")
+        .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, traveler_id, trip_photos(path), profiles(full_name, verification, rating_avg, deliveries_count)")
         .eq("id", id)
         .single();
       if (error) setError(error.message);
@@ -41,6 +43,15 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
     <main className="stack">
       <Link href="/trajets" className="back">← Retour aux résultats</Link>
       <h1>{trip.from_city} → {trip.to_city}</h1>
+
+      {trip.trip_photos && trip.trip_photos.length > 0 && (
+        <div className="post-photos" data-n={Math.min(trip.trip_photos.length, 4)}>
+          {trip.trip_photos.map((ph, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={ph.path} src={tripPhotoUrl(ph.path)} alt={`Photo ${i + 1} de l'annonce`} />
+          ))}
+        </div>
+      )}
 
       <section className="card stack">
         <div className="row">

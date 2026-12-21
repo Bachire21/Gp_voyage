@@ -16,13 +16,15 @@ export default function Frame({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!known) return;
     if (space === "gp" && (pathname === "/" || pathname === "/envoyer" || pathname === "/mes-colis")) router.replace(pathname === "/" ? "/gp" : "/missions");
-    if (space !== "gp" && pathname.startsWith("/gp")) router.replace(space === "visitor" ? "/connexion" : "/");
+    const gpLogin = pathname === "/gp/connexion";
+    if (gpLogin && space === "gp") router.replace("/gp");
+    else if (!gpLogin && space !== "gp" && (pathname === "/gp" || pathname.startsWith("/gp/"))) router.replace(space === "visitor" ? "/gp/connexion" : "/");
   }, [known, space, pathname, router]);
 
   return (
     <>
       <div className={admin ? "shell admin-frame" : "shell"}>{children}</div>
-      {!admin && <TabBar />}
+      {!admin && pathname !== "/gp/connexion" && <TabBar />}
     </>
   );
 }

@@ -108,6 +108,11 @@ Le code est prêt : il manque seulement la configuration chez Google et Supabase
 5. Phase de test : `supabase/009_docs_facultatifs.sql` rend la pièce d'identité et le selfie facultatifs. Avant l'ouverture au public : `update app_settings set value='true' where key='gp_docs_required';`
 6. Décisions : valider, refuser (motif obligatoire) ou demander des informations ; tout est enregistré dans `admin_audit_log`.
 
+## Sessions indépendantes et photos d'annonces (`supabase/010_photos_trajets.sql`)
+
+- Chaque espace a sa propre connexion, donc on peut ouvrir un onglet Client, un onglet GP (`/gp/connexion`) et un onglet Administration (`/admin/connexion`) en même temps. Un compte GP ou admin est refusé sur la connexion Client, et inversement.
+- Exécuter `supabase/010_photos_trajets.sql` pour activer les photos des annonces (4 maximum, publiques). Les prix se saisissent en DH (MAD) ou en FCFA (XOF).
+
 ## Limites du plan gratuit à surveiller
 
 - Supabase gratuit : un projet inactif pendant environ une semaine peut être mis en pause (réactivable en un clic) ; la base et le stockage ont des plafonds. Vérifiez les limites actuelles sur la page des tarifs avant de lancer.

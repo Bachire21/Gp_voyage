@@ -36,7 +36,12 @@ export default function RetourAuth() {
       }
       const { data: p } = await sb.from("profiles").select("role, account_type").eq("id", data.session.user.id).single();
       // Les espaces Client et GP n'existent pas encore : accueil en attendant.
-      router.replace(p?.role === "admin" ? "/admin" : p?.account_type === "gp" ? "/gp" : "/");
+      if (p?.role === "admin" || p?.account_type === "gp") {
+        await sb.auth.signOut();
+        setError(p?.role === "admin" ? "Ce compte est un compte administrateur : utilisez la connexion Administration (/admin/connexion)." : "Ce compte est un compte Voyageur GP : utilisez la connexion Voyageur GP (/gp/connexion).");
+        return;
+      }
+      router.replace("/");
     })();
   }, [router]);
 

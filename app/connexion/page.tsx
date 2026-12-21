@@ -9,9 +9,11 @@ import { emailOk } from "@/lib/validation";
 import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
 import GoogleButton from "@/components/GoogleButton";
+import { useSlot } from "@/lib/useSlot";
 
 export default function Connexion() {
   const router = useRouter();
+  const slotReady = useSlot("main");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errs, setErrs] = useState<{ email?: string; password?: string }>({});
@@ -60,9 +62,18 @@ export default function Connexion() {
     }
     const p = await refresh();
     setBusy(false);
+    // Chaque espace a sa propre connexion : les comptes GP et administrateur ne s'ouvrent pas ici.
+    if (p?.role === "admin" || p?.account_type === "gp") {
+      await supabase().auth.signOut();
+      setUser(null);
+      setMsg({ type: "error", text: p?.role === "admin" ? "Ce compte est un compte administrateur : utilisez la connexion Administration." : "Ce compte est un compte Voyageur GP : utilisez la connexion Voyageur GP." });
+      return;
+    }
     // Redirection selon le rôle. Les espaces Client et GP n'existent pas encore : accueil en attendant.
-    router.push(p?.role === "admin" ? "/admin" : p?.account_type === "gp" ? "/gp" : "/");
+    router.push("/");
   }
+
+  if (!slotReady) return <main className="muted">Chargement…</main>;
 
   return (
     <main className="stack">
@@ -85,6 +96,7 @@ export default function Connexion() {
         <Link href="/mot-de-passe-oublie" className="text-link">Mot de passe oublié ?</Link>
       </form>
       <Link href="/inscription" className="btn secondary">Pas encore de compte ? Créer un compte</Link>
+      <Link href="/gp/connexion" className="text-link">Vous êtes Voyageur GP ? Connexion GP</Link>
     </main>
   );
 }
