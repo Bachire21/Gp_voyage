@@ -82,6 +82,7 @@ export default function Connexion() {
         <button className="btn" disabled={busy}>
           {busy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Connexion…</> : "Se connecter"}
         </button>
+        <Link href="/mot-de-passe-oublie" className="text-link">Mot de passe oublié ?</Link>
       </form>
       <Link href="/inscription" className="btn secondary">Pas encore de compte ? Créer un compte</Link>
     </main>

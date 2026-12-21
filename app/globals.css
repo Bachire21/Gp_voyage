@@ -421,3 +421,24 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .steps { display: flex; gap: 6px; margin-top: 10px; }
 .step { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .step.on { background: var(--green); }
+
+/* Logo */
+.logo { display: inline-flex; align-items: center; gap: 10px; }
+.logo-mark { display: inline-grid; place-items: center; background: linear-gradient(145deg, #12734a, #0b5d3b 60%, #07442b); color: #fff; box-shadow: 0 6px 18px rgba(7, 68, 43, 0.35), inset 0 1px 0 rgba(255,255,255,.25); }
+.logo-name { font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
+.logo-name span { font-weight: 600; letter-spacing: 0.18em; opacity: .85; }
+
+/* Pages d'accès administrateur */
+.gate { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+.gate-hero { position: relative; overflow: hidden; padding: 44px 20px 84px; color: #fff; text-align: center; background: radial-gradient(900px 300px at 80% -10%, rgba(255,255,255,.14), transparent 60%), linear-gradient(160deg, #0e6f47 0%, #0b5d3b 45%, #06391f 100%); }
+.gate-hero::before, .gate-hero::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); pointer-events: none; }
+.gate-hero::before { width: 380px; height: 380px; right: -140px; top: -160px; }
+.gate-hero::after { width: 260px; height: 260px; left: -110px; bottom: -150px; }
+.gate-hero > * { position: relative; z-index: 1; }
+.gate-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 600; }
+.gate-body { position: relative; z-index: 2; width: 100%; max-width: 440px; margin: -52px auto 0; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 16px; }
+.gate-card { padding: 22px 20px; box-shadow: 0 10px 30px rgba(16, 42, 32, 0.14); }
+.gate-card h2 { margin: 0; font-size: 20px; }
+.gate-points { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.gate-points li { display: flex; gap: 8px; align-items: center; }
+.gate-foot { margin-top: auto; padding: 16px; text-align: center; font-size: 12px; color: var(--muted); }
