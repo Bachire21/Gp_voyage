@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck, Bell, CalendarCheck, ChevronRight, CircleHelp, History, Info, LogOut, Package,
-  PencilLine, Plane, Settings, ShieldCheck, Star, UserRound,
-} from "lucide-react";
+  PencilLine, Plane, Settings, ShieldCheck, Star, UserRound, ArrowLeftRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useMyProfile } from "@/lib/useMyProfile";
 import Avatar from "@/components/Avatar";
@@ -130,6 +129,7 @@ export default function Profil() {
         <MenuItem href="/aide" Icon={CircleHelp} label="Aide et assistance" />
         <MenuItem href="/a-propos" Icon={Info} label="À propos de GP Voyage" />
         {isAdmin && <MenuItem href="/admin" Icon={ShieldCheck} label="Espace administration" />}
+        <MenuItem href="/connexion" Icon={ArrowLeftRight} label="Changer de compte" />
         <button type="button" className="menu-item danger" onClick={() => setConfirmOut(true)}>
           <LogOut size={22} aria-hidden="true" />
           <span>Déconnexion</span>

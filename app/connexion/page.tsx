@@ -64,14 +64,15 @@ export default function Connexion() {
     router.push(p?.role === "admin" ? "/admin" : "/");
   }
 
-  if (user) {
-    router.replace("/profil");
-    return <main className="muted">Redirection…</main>;
-  }
-
   return (
     <main className="stack">
       <h1>Connexion</h1>
+      {user && (
+        <div className="notice stack">
+          <span>Vous êtes déjà connecté avec <strong>{user}</strong>. Pour utiliser un autre compte, connectez-vous ci-dessous : la session actuelle sera remplacée, sans avoir à vous déconnecter avant.</span>
+          <Link href="/profil" className="btn secondary">Rester avec ce compte</Link>
+        </div>
+      )}
       <GoogleButton />
       <div className="or" role="separator"><span>ou avec votre e-mail</span></div>
       <form className="card stack" onSubmit={submit} noValidate>
