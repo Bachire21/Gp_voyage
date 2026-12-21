@@ -16,11 +16,39 @@ export default function Reinitialiser() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [reason, setReason] = useState<string | null>(null);
+
   useEffect(() => {
+    let alive = true;
+    const sb = supabase();
+    const { data: sub } = sb.auth.onAuthStateChange((ev: string, session: unknown) => {
+      if (alive && session && (ev === "PASSWORD_RECOVERY" || ev === "SIGNED_IN")) setState("form");
+    });
     (async () => {
-      const { data } = await supabase().auth.getSession();
-      setState(data.session ? "form" : "invalid");
+      const url = new URL(window.location.href);
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const urlErr = url.searchParams.get("error_description") ?? hash.get("error_description");
+      if (urlErr) { setReason(urlErr.replace(/\+/g, " ")); setState("invalid"); return; }
+      let { data } = await sb.auth.getSession();
+      const code = url.searchParams.get("code");
+      if (!data.session && code) {
+        // Le client a peut-être déjà essayé l'échange : on laisse un court délai, puis on réessaie nous-mêmes.
+        await new Promise((r) => setTimeout(r, 800));
+        data = (await sb.auth.getSession()).data;
+        if (!data.session) {
+          const ex = await sb.auth.exchangeCodeForSession(code);
+          if (ex.error) setReason(ex.error.message);
+          else data = (await sb.auth.getSession()).data;
+        }
+      }
+      if (!alive) return;
+      if (data.session) setState("form");
+      else {
+        if (!code) setReason("Aucun code dans l'adresse.");
+        setState((s) => (s === "wait" ? "invalid" : s));
+      }
     })();
+    return () => { alive = false; sub.subscription.unsubscribe(); };
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -42,7 +70,7 @@ export default function Reinitialiser() {
   if (state === "invalid") return (
     <main className="stack">
       <h1>Lien invalide ou expiré</h1>
-      <div className="error" role="alert">Ce lien n&apos;est plus valable. Ouvrez-le dans le navigateur où vous avez fait la demande, ou redemandez-en un.</div>
+      <div className="error" role="alert">Ce lien n&apos;est plus valable. Ouvrez-le dans le navigateur où vous avez fait la demande, ou redemandez-en un.{reason && <><br /><small>Détail technique : {reason}</small></>}</div>
       <Link href="/mot-de-passe-oublie" className="btn">Demander un nouveau lien</Link>
     </main>
   );
