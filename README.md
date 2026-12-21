@@ -105,7 +105,8 @@ Le code est prêt : il manque seulement la configuration chez Google et Supabase
 3. Se connecter avec ce compte, puis ouvrir `/admin`.
 4. Un dossier GP se dépose sur `/dossier-gp` (compte de type GP uniquement). En attendant le formulaire d'inscription GP, pour tester :
    `update profiles set account_type='gp' where id='<uuid du compte test>';`
-5. Décisions : valider, refuser (motif obligatoire) ou demander des informations ; tout est enregistré dans `admin_audit_log`.
+5. Phase de test : `supabase/009_docs_facultatifs.sql` rend la pièce d'identité et le selfie facultatifs. Avant l'ouverture au public : `update app_settings set value='true' where key='gp_docs_required';`
+6. Décisions : valider, refuser (motif obligatoire) ou demander des informations ; tout est enregistré dans `admin_audit_log`.
 
 ## Limites du plan gratuit à surveiller
 

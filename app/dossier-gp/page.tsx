@@ -50,7 +50,7 @@ export default function DossierGp() {
   const company_ = kind === "company_member";
   const bioOk = bio.trim().length >= 20 && bio.trim().length <= 1000;
   const companyOk = !company_ || (company.trim().length > 1 && /^\S+@\S+\.\S+$/.test(manager.trim()));
-  const docsOk = !first || (!!idDoc && !!selfie);
+  const docsOk = true; // documents facultatifs pendant la phase de test (réglage serveur)
   const canSend = bioOk && companyOk && docsOk && !busy;
 
   async function submit(e: React.FormEvent) {
@@ -124,10 +124,10 @@ export default function DossierGp() {
           <label className="field">Présentation professionnelle (20 à 1000 caractères)
             <textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={1000} required />
           </label>
-          <label className="field">Pièce d&apos;identité {first ? "(obligatoire)" : "(à renvoyer si demandé)"}
+          <label className="field">Pièce d&apos;identité (facultative pendant la phase de test)
             <input type="file" accept="image/*,application/pdf" onChange={(e) => setIdDoc(e.target.files?.[0] ?? null)} />
           </label>
-          <label className="field">Selfie {first ? "(obligatoire)" : "(à renvoyer si demandé)"}
+          <label className="field">Selfie (facultatif pendant la phase de test)
             <input type="file" accept="image/*" capture="user" onChange={(e) => setSelfie(e.target.files?.[0] ?? null)} />
           </label>
           <label className="field">Billet d&apos;avion (facultatif)

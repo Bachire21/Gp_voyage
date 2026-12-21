@@ -23,7 +23,7 @@ export default function Connexion() {
     const { data } = await supabase().auth.getUser();
     if (data.user) {
       setUser(data.user.email ?? "");
-      const { data: p } = await supabase().from("profiles").select("role").eq("id", data.user.id).single();
+      const { data: p } = await supabase().from("profiles").select("role, account_type").eq("id", data.user.id).single();
       return p;
     }
     setUser(null);
@@ -61,7 +61,7 @@ export default function Connexion() {
     const p = await refresh();
     setBusy(false);
     // Redirection selon le rôle. Les espaces Client et GP n'existent pas encore : accueil en attendant.
-    router.push(p?.role === "admin" ? "/admin" : "/");
+    router.push(p?.role === "admin" ? "/admin" : p?.account_type === "gp" ? "/gp" : "/");
   }
 
   return (

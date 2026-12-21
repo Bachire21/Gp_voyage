@@ -73,8 +73,8 @@ export default function InscriptionGp() {
       }
     }
     if (s === 2) {
-      const a = docError(idDoc, true, "Pièce d'identité"); if (a) e.idDoc = a;
-      const b = docError(selfie, true, "Selfie"); if (b) e.selfie = b;
+      const a = docError(idDoc, false, "Pièce d'identité"); if (a) e.idDoc = a;
+      const b = docError(selfie, false, "Selfie"); if (b) e.selfie = b;
       const c = docError(ticket, false, "Billet d'avion"); if (c) e.ticket = c;
     }
     if (s === 3) {
@@ -151,8 +151,8 @@ export default function InscriptionGp() {
         if (error) throw new Error(`Envoi du document impossible : ${error.message}`);
         return path;
       };
-      const pId = await up(idDoc!, "identite");
-      const pSelfie = await up(selfie!, "selfie");
+      const pId = idDoc ? await up(idDoc, "identite") : null;
+      const pSelfie = selfie ? await up(selfie, "selfie") : null;
       const pTicket = ticket ? await up(ticket, "billet") : null;
       const { error } = await sb.rpc("gp_submit", {
         p_kind: v.kind, p_business: v.business.trim() || null,
@@ -265,13 +265,13 @@ export default function InscriptionGp() {
             <h2>Documents</h2>
             <p className="muted" style={{ margin: 0 }}>Vos documents restent privés : seuls les administrateurs de GP VOYAGE peuvent les consulter. Image ou PDF, {DOC_MAX / 1024 / 1024} Mo maximum.</p>
             <div className="ff">
-              <label htmlFor="idDoc">Pièce d&apos;identité (obligatoire)</label>
+              <label htmlFor="idDoc">Pièce d&apos;identité (facultative pendant la phase de test)</label>
               <input id="idDoc" name="idDoc" type="file" accept="image/*,application/pdf" onChange={(e) => setIdDoc(e.target.files?.[0] ?? null)} />
               {idDoc && <span className="muted">{idDoc.name}</span>}
               {show("idDoc") && <span className="ff-err" role="alert">{show("idDoc")}</span>}
             </div>
             <div className="ff">
-              <label htmlFor="selfie">Selfie (obligatoire)</label>
+              <label htmlFor="selfie">Selfie (facultatif pendant la phase de test)</label>
               <input id="selfie" name="selfie" type="file" accept="image/*" capture="user" onChange={(e) => setSelfie(e.target.files?.[0] ?? null)} />
               {selfie && <span className="muted">{selfie.name}</span>}
               {show("selfie") && <span className="ff-err" role="alert">{show("selfie")}</span>}
@@ -294,7 +294,7 @@ export default function InscriptionGp() {
               <dt>Téléphone</dt><dd>{normalizePhone(v.phone, v.country)}</dd>
               <dt>Ville</dt><dd>{v.city.trim()}, {v.country}</dd>
               <dt>Type de GP</dt><dd>{v.kind === "independent" ? "GP indépendant" : `Membre de ${v.company.trim()}`}</dd>
-              <dt>Documents</dt><dd>Identité : {idDoc?.name}<br />Selfie : {selfie?.name}<br />Billet : {ticket?.name ?? "non fourni"}</dd>
+              <dt>Documents</dt><dd>Identité : {idDoc?.name ?? "non fournie"}<br />Selfie : {selfie?.name ?? "non fourni"}<br />Billet : {ticket?.name ?? "non fourni"}</dd>
             </dl>
             <button type="button" className="btn secondary" onClick={() => setStep(0)}>Modifier mes informations</button>
             {([

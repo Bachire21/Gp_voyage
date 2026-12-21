@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { House, MessageCircle, Package, Search, User } from "lucide-react";
+import { House, MessageCircle, Plane, Send, User } from "lucide-react";
+import { Package, Search } from "lucide-react";
+import { useSpace } from "@/lib/useSpace";
 import { useAuthGate } from "@/components/AuthGate";
 
 type Tab = {
@@ -42,10 +44,23 @@ const TABS: Tab[] = [
   },
 ];
 
+const PROFIL_PATHS = ["/profil", "/connexion", "/inscription", "/verification", "/dossier-gp", "/admin", "/parametres", "/reservations", "/historique", "/notifications", "/aide", "/a-propos"];
+
+// Barre du bas de l'espace Travailleur GP : différente de celle du client.
+const GP_TABS: Tab[] = [
+  { href: "/gp", label: "Accueil", Icon: House, active: (p) => p === "/gp" },
+  { href: "/gp/trajets", label: "Mes trajets", Icon: Plane, active: (p) => p.startsWith("/gp/trajets") || p.startsWith("/publier") },
+  { href: "/missions", label: "Missions", Icon: Send, active: (p) => p.startsWith("/missions") || p.startsWith("/mes-colis") },
+  { href: "/messages", label: "Messages", Icon: MessageCircle, active: (p) => p.startsWith("/messages") },
+  { href: "/profil", label: "Profil", Icon: User, active: (p) => PROFIL_PATHS.some((x) => p.startsWith(x)) },
+];
+
 export default function TabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const { guard, user } = useAuthGate();
+  const { space } = useSpace();
+  const tabs = space === "gp" ? GP_TABS : TABS;
 
   async function onProtected(e: React.MouseEvent, tab: Tab) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -56,7 +71,7 @@ export default function TabBar() {
   return (
     <nav className="tabbar" aria-label="Navigation principale">
       <div className="tabbar-inner">
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const current = tab.active(pathname);
           return (
             <Link

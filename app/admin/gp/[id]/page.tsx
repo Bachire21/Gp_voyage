@@ -167,7 +167,7 @@ export default function GpDossier() {
       {confirm && (
         <ConfirmDialog
           title={confirm === "approve" ? "Valider ce compte GP ?" : confirm === "reject" ? "Refuser ce dossier ?" : "Envoyer la demande ?"}
-          text={confirm === "approve" ? `${d.full_name} pourra publier des trajets. Votre nom et la date seront enregistrés.` : confirm === "reject" ? "La décision est définitive et le motif sera communiqué au candidat." : "Le candidat verra votre message et pourra renvoyer son dossier."}
+          text={confirm === "approve" ? `${d.full_name} pourra publier des trajets. Votre nom et la date seront enregistrés.${docs?.id_doc_path && docs?.selfie_path ? "" : " Attention : la pièce d'identité ou le selfie n'a pas été transmis."}` : confirm === "reject" ? "La décision est définitive et le motif sera communiqué au candidat." : "Le candidat verra votre message et pourra renvoyer son dossier."}
           confirmLabel={confirm === "approve" ? "Valider" : confirm === "reject" ? "Refuser" : "Envoyer"}
           danger={confirm === "reject"}
           busy={busy}

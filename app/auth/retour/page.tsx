@@ -34,9 +34,9 @@ export default function RetourAuth() {
         setError("Connexion impossible : la session n'a pas pu être ouverte. Réessayez.");
         return;
       }
-      const { data: p } = await sb.from("profiles").select("role").eq("id", data.session.user.id).single();
+      const { data: p } = await sb.from("profiles").select("role, account_type").eq("id", data.session.user.id).single();
       // Les espaces Client et GP n'existent pas encore : accueil en attendant.
-      router.replace(p?.role === "admin" ? "/admin" : "/");
+      router.replace(p?.role === "admin" ? "/admin" : p?.account_type === "gp" ? "/gp" : "/");
     })();
   }, [router]);
 

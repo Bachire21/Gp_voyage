@@ -120,6 +120,7 @@ export default function Profil() {
       <nav className="menu card" aria-label="Menu du profil">
         <MenuItem href="/profil/modifier" Icon={UserRound} label="Modifier mes informations" />
         <MenuItem href="/mes-colis" Icon={Package} label="Mes colis" />
+        {isGp && <MenuItem href="/dossier-gp" Icon={BadgeCheck} label="Mon dossier GP" />}
         {(isGp || hasTrips) && <MenuItem href="/missions" Icon={Plane} label="Mes missions GP" />}
         <MenuItem href="/reservations" Icon={CalendarCheck} label="Mes réservations" />
         <MenuItem href="/historique" Icon={History} label="Mon historique" />
