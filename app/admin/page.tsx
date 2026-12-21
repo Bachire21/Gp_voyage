@@ -1,98 +1,51 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Dashboard, rpcAdmin } from "@/lib/admin";
 
-type Check = { id: string; user_id: string; id_doc_path: string; selfie_path: string; ticket_path: string; created_at: string; profiles: { full_name: string } | null };
-type Report = { id: string; reason: string; request_id: string | null; created_at: string; status: string };
-
-export default function Admin() {
-  const router = useRouter();
-  const [checks, setChecks] = useState<Check[]>([]);
-  const [reports, setReports] = useState<Report[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [ok, setOk] = useState(false);
-
-  const load = useCallback(async () => {
-    const sb = supabase();
-    const { data: u } = await sb.auth.getUser();
-    if (!u.user) {
-      router.push("/connexion");
-      return;
-    }
-    const { data: p } = await sb.from("profiles").select("role").eq("id", u.user.id).single();
-    if (p?.role !== "admin") {
-      setError("Accès réservé aux administrateurs.");
-      return;
-    }
-    setOk(true);
-    const { data: c } = await sb
-      .from("identity_checks")
-      .select("id, user_id, id_doc_path, selfie_path, ticket_path, created_at, profiles(full_name)")
-      .eq("status", "pending")
-      .order("created_at");
-    setChecks((c as unknown as Check[]) ?? []);
-    const { data: r } = await sb.from("reports").select("id, reason, request_id, created_at, status").eq("status", "open").order("created_at");
-    setReports((r as Report[]) ?? []);
-  }, [router]);
+// Tableau de bord : tous les chiffres viennent de la base de données (fonction admin_dashboard).
+export default function AdminDashboard() {
+  const [d, setD] = useState<Dashboard | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    rpcAdmin<Dashboard>("admin_dashboard").then(setD).catch(() => setFailed(true));
+  }, []);
 
-  async function openDoc(path: string) {
-    const { data, error } = await supabase().storage.from("identity").createSignedUrl(path, 120);
-    if (error || !data) setError(error?.message ?? "Document introuvable");
-    else window.open(data.signedUrl, "_blank", "noopener");
-  }
-
-  async function decide(id: string, approve: boolean) {
-    const { error } = await supabase().rpc("approve_identity", { p_check: id, p_approve: approve });
-    if (error) setError(error.message);
-    else load();
-  }
-
-  async function closeReport(id: string) {
-    const { error } = await supabase().from("reports").update({ status: "closed" }).eq("id", id);
-    if (error) setError(error.message);
-    else load();
-  }
-
-  if (!ok) return <main>{error ? <div className="error">{error}</div> : "Chargement…"}</main>;
+  const todo = d ? d.gp_pending + d.gp_in_review + d.gp_needs_info : 0;
 
   return (
-    <main className="stack">
-      <h1>Administration</h1>
-      {error && <div className="error">{error}</div>}
+    <div className="stack">
+      <h1>Tableau de bord</h1>
+      {failed && <div className="error" role="alert">Impossible de charger les chiffres pour le moment.</div>}
+      {!failed && !d && <span className="muted">Chargement…</span>}
+      {d && (
+        <>
+          <Link href="/admin/gp" className="card stack" style={{ textDecoration: "none", color: "inherit" }}>
+            <h2>Validation des comptes GP</h2>
+            <span>{todo === 0 ? "Aucun dossier à traiter." : `${todo} dossier${todo > 1 ? "s" : ""} à traiter`}</span>
+            <span className="muted">En attente : {d.gp_pending} · En cours de vérification : {d.gp_in_review} · Informations demandées : {d.gp_needs_info}</span>
+          </Link>
 
-      <h2>Vérifications d'identité ({checks.length})</h2>
-      {checks.length === 0 && <div className="notice">Aucun dossier en attente.</div>}
-      {checks.map((c) => (
-        <div key={c.id} className="card stack">
-          <strong>{c.profiles?.full_name ?? c.user_id}</strong>
-          <span className="muted">Envoyé le {new Date(c.created_at).toLocaleString("fr-FR")}</span>
-          <div className="row">
-            <button className="btn secondary" onClick={() => openDoc(c.id_doc_path)}>Pièce</button>
-            <button className="btn secondary" onClick={() => openDoc(c.selfie_path)}>Selfie</button>
-            <button className="btn secondary" onClick={() => openDoc(c.ticket_path)}>Billet</button>
+          <h2>Utilisateurs</h2>
+          <div className="tiles">
+            <div className="card tile"><strong>{d.users_total}</strong><span className="muted">Comptes</span></div>
+            <div className="card tile"><strong>{d.clients}</strong><span className="muted">Clients</span></div>
+            <div className="card tile"><strong>{d.gps_approved}</strong><span className="muted">GP validés</span></div>
+            <div className="card tile"><strong>{d.gp_rejected}</strong><span className="muted">GP refusés</span></div>
           </div>
-          <div className="row">
-            <button className="btn" onClick={() => decide(c.id, true)}>Valider</button>
-            <button className="btn danger" onClick={() => decide(c.id, false)}>Refuser</button>
-          </div>
-        </div>
-      ))}
 
-      <h2>Signalements ({reports.length})</h2>
-      {reports.length === 0 && <div className="notice">Aucun signalement ouvert.</div>}
-      {reports.map((r) => (
-        <div key={r.id} className="card stack">
-          <span>{r.reason}</span>
-          <span className="muted">Demande : {r.request_id ?? "aucune"} · {new Date(r.created_at).toLocaleString("fr-FR")}</span>
-          <button className="btn secondary" onClick={() => closeReport(r.id)}>Marquer comme traité</button>
-        </div>
-      ))}
-    </main>
+          <h2>Activité</h2>
+          <div className="tiles">
+            <div className="card tile"><strong>{d.trips_open}</strong><span className="muted">Trajets ouverts</span></div>
+            <div className="card tile"><strong>{d.requests_open}</strong><span className="muted">Demandes ouvertes</span></div>
+            <div className="card tile"><strong>{d.requests_active}</strong><span className="muted">Colis en cours</span></div>
+            <div className="card tile"><strong>{d.requests_delivered}</strong><span className="muted">Colis livrés</span></div>
+            <Link href="/admin/reclamations" className="card tile"><strong>{d.reports_open}</strong><span className="muted">Signalements ouverts</span></Link>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

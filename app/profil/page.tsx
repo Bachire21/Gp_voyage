@@ -113,7 +113,7 @@ export default function Profil() {
         <div className="notice">
           Votre profil professionnel (couverture, services, publications) est en cours de développement.
           {profile.verification !== "approved" && profile.verification !== "pending" && (
-            <> En attendant, <Link href="/verification" className="inline-link">envoyez vos documents de vérification</Link>.</>
+            <> En attendant, <Link href="/dossier-gp" className="inline-link">complétez votre dossier GP</Link>.</>
           )}
         </div>
       )}

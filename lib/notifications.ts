@@ -6,7 +6,8 @@ export type Notif = { id: string; href: string; title: string; detail: string; a
 type Row = {
   id: string;
   request_id: string | null;
-  category: "parcels" | "bookings";
+  category: "parcels" | "bookings" | "account";
+  kind: string | null;
   title: string;
   detail: string | null;
   read_at: string | null;
@@ -22,7 +23,7 @@ export async function fetchNotifs(uid: string): Promise<{ notifs: Notif[]; prefs
   const [{ data: rows, error }, { data: pp }] = await Promise.all([
     sb
       .from("notifications")
-      .select("id, request_id, category, title, detail, read_at, created_at")
+      .select("id, request_id, kind, category, title, detail, read_at, created_at")
       .eq("user_id", uid)
       .order("created_at", { ascending: false })
       .limit(40),
@@ -34,10 +35,10 @@ export async function fetchNotifs(uid: string): Promise<{ notifs: Notif[]; prefs
     : DEFAULT_PREFS;
 
   const notifs = ((rows as Row[]) ?? [])
-    .filter((r) => prefs[r.category])
+    .filter((r) => r.category === "account" || prefs[r.category])
     .map((r) => ({
       id: r.id,
-      href: r.request_id ? `/mes-colis/${r.request_id}` : "/notifications",
+      href: r.request_id ? `/mes-colis/${r.request_id}` : r.kind === "gp_application" ? "/admin/gp" : r.kind === "gp_decision" ? "/dossier-gp" : "/notifications",
       title: r.title,
       detail: r.detail ?? "",
       actionable: r.read_at === null,

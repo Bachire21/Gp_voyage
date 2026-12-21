@@ -97,6 +97,16 @@ Le code est prêt : il manque seulement la configuration chez Google et Supabase
 
 **Règles appliquées côté serveur :** tout compte créé par Google est un compte Client avec le rôle utilisateur. Le rôle GP ne s'obtient qu'après vérification d'identité, et le rôle administrateur uniquement par la commande SQL du paragraphe « Premier administrateur ».
 
+## Espace Administrateur et validation des comptes GP (`supabase/008_admin_gp.sql`)
+
+1. Dans Supabase > SQL Editor (traduction du navigateur désactivée), exécuter `supabase/008_admin_gp.sql`.
+2. Créer l'administrateur principal (aucun formulaire public ne peut le faire). Remplacer l'adresse :
+   `update profiles set role='admin' where id=(select id from auth.users where email='ADRESSE_ADMIN');`
+3. Se connecter avec ce compte, puis ouvrir `/admin`.
+4. Un dossier GP se dépose sur `/dossier-gp` (compte de type GP uniquement). En attendant le formulaire d'inscription GP, pour tester :
+   `update profiles set account_type='gp' where id='<uuid du compte test>';`
+5. Décisions : valider, refuser (motif obligatoire) ou demander des informations ; tout est enregistré dans `admin_audit_log`.
+
 ## Limites du plan gratuit à surveiller
 
 - Supabase gratuit : un projet inactif pendant environ une semaine peut être mis en pause (réactivable en un clic) ; la base et le stockage ont des plafonds. Vérifiez les limites actuelles sur la page des tarifs avant de lancer.

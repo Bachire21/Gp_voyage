@@ -59,7 +59,7 @@ export default function Publier() {
       <main className="stack">
         <h1>Publier un trajet</h1>
         <div className="notice">Votre identité doit être vérifiée avant de publier un trajet. C'est ce qui rassure les expéditeurs.</div>
-        <Link href="/verification" className="btn">Vérifier mon identité</Link>
+        <Link href="/dossier-gp" className="btn">Compléter mon dossier GP</Link>
       </main>
     );
   }

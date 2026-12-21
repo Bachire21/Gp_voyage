@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthGate from "@/components/AuthGate";
-import TabBar from "@/components/TabBar";
+import Frame from "@/components/Frame";
 
 export const metadata: Metadata = {
   title: "GP VOYAGE",
@@ -20,8 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body>
         <AuthGate>
-          <div className="shell">{children}</div>
-          <TabBar />
+          <Frame>{children}</Frame>
         </AuthGate>
       </body>
     </html>
