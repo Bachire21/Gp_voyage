@@ -479,7 +479,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 /* ---------- Accueil Travailleur GP (maquette) ---------- */
 .gp-home { padding-top: 0; }
 .gp-profile { position: relative; margin: 0 -20px; }
-.gp-cover { height: 150px; overflow: hidden; }
+.gp-cover { height: 170px; overflow: hidden; }
 .gp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gp-avatar { position: relative; width: 112px; height: 112px; margin: -56px auto 0; border-radius: 50%; background: #fff; padding: 4px; box-shadow: var(--shadow); }
 .gp-avatar .avatar-round { width: 104px !important; height: 104px !important; }

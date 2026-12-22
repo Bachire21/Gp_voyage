@@ -59,7 +59,7 @@ export default function GpHome() {
         {failed && <div className="error" role="alert">Impossible de charger vos informations pour le moment.</div>}
 
         <section className="gp-profile">
-          <div className="gp-cover" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/cover-default.svg" alt="" style={{ objectPosition: "center 30%" }} /></div>
+          <div className="gp-cover" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/cover-default.jpg" alt="" style={{ objectPosition: "center 35%" }} /></div>
           <div className="gp-avatar">
             <Avatar path={me?.avatar_path} external={me?.avatar_url} size={104} name={me?.full_name} />
             <Link href="/profil/modifier" className="gp-camera" aria-label="Changer ma photo de profil"><Camera size={16} aria-hidden="true" /></Link>
