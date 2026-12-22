@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type Hero = { title: string; subtitle: string; image_url: string };
@@ -8,8 +10,8 @@ type Hero = { title: string; subtitle: string; image_url: string };
 // Valeurs par défaut : utilisées tant que l'administrateur n'a rien personnalisé
 // (table site_settings, clé « home_hero »).
 const DEFAULT_HERO: Hero = {
-  title: "Bienvenue sur GP Voyage",
-  subtitle: "Découvrez les annonces des voyageurs et trouvez un GP pour votre colis.",
+  title: "Voyagez sereinement avec GP Voyage",
+  subtitle: "Trouvez un GP fiable pour vos colis en toute confiance.",
   image_url: "/hero-default.svg",
 };
 
@@ -45,10 +47,11 @@ export default function HeroBanner() {
   return (
     <div className="hero">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="hero-img" src={hero.image_url} alt="" />
+      <img className="hero-img" style={{ objectPosition: "right center" }} src={hero.image_url} alt="" />
       <div className="hero-text">
         <h1>{hero.title}</h1>
         <p>{hero.subtitle}</p>
+        <Link href="/trajets" className="hero-cta">Découvrir <ArrowRight size={18} aria-hidden="true" /></Link>
       </div>
     </div>
   );

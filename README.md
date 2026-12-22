@@ -113,6 +113,10 @@ Le code est prêt : il manque seulement la configuration chez Google et Supabase
 - Chaque espace a sa propre connexion, donc on peut ouvrir un onglet Client, un onglet GP (`/gp/connexion`) et un onglet Administration (`/admin/connexion`) en même temps. Un compte GP ou admin est refusé sur la connexion Client, et inversement.
 - Exécuter `supabase/010_photos_trajets.sql` pour activer les photos des annonces (4 maximum, publiques). Les prix se saisissent en DH (MAD) ou en FCFA (XOF).
 
+## Nouvelle maquette : annonces, messages non lus, statistiques (`supabase/011_maquette.sql`)
+
+Exécuter `supabase/011_maquette.sql` : annonces enregistrées, pastille de messages non lus, signalement d'annonces, statistiques et clients du GP, activité des 7 derniers jours pour l'administration. Tous les chiffres viennent de la base ; les visuels de la bannière et de la couverture sont des illustrations (`public/hero-default.svg`, `public/cover-default.svg`) à remplacer plus tard par de vraies photos.
+
 ## Limites du plan gratuit à surveiller
 
 - Supabase gratuit : un projet inactif pendant environ une semaine peut être mis en pause (réactivable en un clic) ; la base et le stockage ont des plafonds. Vérifiez les limites actuelles sur la page des tarifs avant de lancer.

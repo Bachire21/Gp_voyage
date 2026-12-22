@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BadgeCheck, FileText, LayoutDashboard, LogOut, Megaphone, Menu, Package, Settings, ShieldAlert, Users, X } from "lucide-react";
+import { BadgeCheck, FileText, LayoutDashboard, LogOut, Megaphone, Menu, Package, Settings, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
 import { useAuthGate } from "@/components/AuthGate";
 import { fetchIsAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
@@ -89,7 +89,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <button type="button" className="admin-burger" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
         </button>
-        <strong>GP VOYAGE · Administration</strong>
+        <span className="admin-brand"><ShieldCheck size={34} aria-hidden="true" /><span><strong>GP VOYAGE</strong><small>Administration</small></span></span>
       </header>
       <aside className="admin-side" data-open={open}>{nav}</aside>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}

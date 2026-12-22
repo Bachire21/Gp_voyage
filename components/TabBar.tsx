@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { House, MessageCircle, Plane, Send, User } from "lucide-react";
+import { House, MessageCircle, Plane, User, Users } from "lucide-react";
 import { Package, Search } from "lucide-react";
 import { useSpace } from "@/lib/useSpace";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
 
 type Tab = {
@@ -49,8 +51,8 @@ const PROFIL_PATHS = ["/profil", "/connexion", "/inscription", "/verification", 
 // Barre du bas de l'espace Travailleur GP : différente de celle du client.
 const GP_TABS: Tab[] = [
   { href: "/gp", label: "Accueil", Icon: House, active: (p) => p === "/gp" },
-  { href: "/gp/trajets", label: "Mes trajets", Icon: Plane, active: (p) => p.startsWith("/gp/trajets") || p.startsWith("/publier") },
-  { href: "/missions", label: "Missions", Icon: Send, active: (p) => p.startsWith("/missions") || p.startsWith("/mes-colis") },
+  { href: "/gp/trajets", label: "Annonces", Icon: Plane, active: (p) => p.startsWith("/gp/trajets") || p.startsWith("/publier") },
+  { href: "/gp/clients", label: "Mes clients", Icon: Users, active: (p) => p.startsWith("/gp/clients") || p.startsWith("/gp/performances") },
   { href: "/messages", label: "Messages", Icon: MessageCircle, active: (p) => p.startsWith("/messages") },
   { href: "/profil", label: "Profil", Icon: User, active: (p) => PROFIL_PATHS.some((x) => p.startsWith(x)) },
 ];
@@ -61,6 +63,12 @@ export default function TabBar() {
   const { guard, user } = useAuthGate();
   const { space } = useSpace();
   const tabs = space === "gp" ? GP_TABS : TABS;
+  const [unread, setUnread] = useState(0);
+  const uid = user?.id;
+  useEffect(() => {
+    if (!uid) { setUnread(0); return; }
+    supabase().rpc("unread_messages").then(({ data, error }: { data: number | null; error: unknown }) => setUnread(error ? 0 : Number(data ?? 0)));
+  }, [uid, pathname]);
 
   async function onProtected(e: React.MouseEvent, tab: Tab) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -81,7 +89,10 @@ export default function TabBar() {
               aria-current={current ? "page" : undefined}
               onClick={tab.needsLogin ? (e) => onProtected(e, tab) : undefined}
             >
-              <tab.Icon size={24} strokeWidth={current ? 2.4 : 1.9} aria-hidden="true" />
+              <span className="tab-icon">
+                <tab.Icon size={24} strokeWidth={current ? 2.4 : 1.9} aria-hidden="true" />
+                {tab.href === "/messages" && unread > 0 && <span className="icon-badge" aria-label={`${unread} message${unread > 1 ? "s" : ""} non lu${unread > 1 ? "s" : ""}`}>{unread > 9 ? "9+" : unread}</span>}
+              </span>
               <span>{tab.label}</span>
             </Link>
           );

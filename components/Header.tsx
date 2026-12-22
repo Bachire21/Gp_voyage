@@ -2,18 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, ChevronRight, Plane, User as UserIcon } from "lucide-react";
-import HeroBanner from "@/components/HeroBanner";
-import { FlagMA, FlagSN } from "@/components/Flags";
+import { Bell, ChevronRight, Settings, User as UserIcon } from "lucide-react";
+import BrandMark from "@/components/BrandMark";
+import Avatar from "@/components/Avatar";
+import { supabase } from "@/lib/supabase";
 import { Notif, NotifPrefs, fetchNotifs, markRead } from "@/lib/notifications";
 import { useAuthGate } from "@/components/AuthGate";
 
-export default function Header() {
+export default function Header({ gp = false }: { gp?: boolean }) {
   const { user, guard } = useAuthGate();
   const [open, setOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notif[] | null>(null);
   const [prefs, setPrefs] = useState<NotifPrefs | null>(null);
   const [failed, setFailed] = useState(false);
+  const [me, setMe] = useState<{ avatar_path: string | null; avatar_url: string | null; full_name: string } | null>(null);
 
   const uid = user?.id ?? null;
 
@@ -35,6 +37,11 @@ export default function Header() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!uid) { setMe(null); return; }
+    supabase().from("profiles").select("avatar_path, avatar_url, full_name").eq("id", uid).maybeSingle().then(({ data }: { data: typeof me }) => setMe(data));
+  }, [uid]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,10 +69,10 @@ export default function Header() {
       <header className="app-header">
         <div className="topbar">
           <Link href="/" className="brand" aria-label="GP VOYAGE, Maroc et Sénégal, accueil">
-            <span className="brand-mark" aria-hidden="true"><Plane size={26} /></span>
+            <BrandMark size={46} />
             <span className="brand-text">
               <span className="brand-name">GP VOYAGE</span>
-              <span className="brand-sub">Maroc ↔ Sénégal <FlagMA /><FlagSN /></span>
+              <span className="brand-sub">Maroc ↔ Sénégal</span>
             </span>
           </Link>
           <div className="header-actions">
@@ -82,12 +89,15 @@ export default function Header() {
                 <span className="icon-badge" aria-hidden="true">{toHandle > 9 ? "9+" : toHandle}</span>
               )}
             </button>
-            <Link href={user ? "/profil" : "/connexion"} className="icon-btn" aria-label={user ? "Mon profil" : "Profil : se connecter"}>
-              <UserIcon size={22} aria-hidden="true" />
-            </Link>
+            {gp ? (
+              <Link href="/parametres" className="icon-btn" aria-label="Paramètres"><Settings size={22} aria-hidden="true" /></Link>
+            ) : (
+              <Link href={user ? "/profil" : "/connexion"} className="icon-btn avatar-btn" aria-label={user ? "Mon profil" : "Profil : se connecter"}>
+                {user && me ? <Avatar path={me.avatar_path} external={me.avatar_url} size={40} name={me.full_name} /> : <UserIcon size={22} aria-hidden="true" />}
+              </Link>
+            )}
           </div>
         </div>
-        <HeroBanner />
       </header>
 
       {open && (

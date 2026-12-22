@@ -1,13 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" fill="none">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9efe3"/><stop offset="1" stop-color="#9fd0b6"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb4e0"/><stop offset=".55" stop-color="#bfe0f0"/><stop offset="1" stop-color="#fbe3b8"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f86b0"/><stop offset="1" stop-color="#15587a"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8ecd2"/><stop offset="1" stop-color="#e6cf9f"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect width="320" height="200" fill="url(#sky)"/>
-  <circle cx="250" cy="48" r="26" fill="#ffd166" opacity=".9"/>
-  <path d="M0 170 Q80 140 160 160 T320 150 V200 H0Z" fill="#0b5d3b" opacity=".35"/>
-  <path d="M0 185 Q90 160 170 178 T320 170 V200 H0Z" fill="#0b5d3b" opacity=".55"/>
-  <path d="M30 150 Q150 20 290 90" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
-  <circle cx="30" cy="150" r="7" fill="#fff"/><circle cx="30" cy="150" r="3" fill="#0b5d3b"/>
-  <circle cx="290" cy="90" r="7" fill="#fff"/><circle cx="290" cy="90" r="3" fill="#0b5d3b"/>
-  <g transform="translate(150 52) rotate(18)"><path d="M0 0 L38 -4 L50 -22 L58 -22 L50 -2 L66 -2 L72 -10 L78 -10 L74 0 L78 10 L72 10 L66 2 L50 2 L58 22 L50 22 L38 4 L0 0Z" fill="#fff"/></g>
+  <rect width="420" height="260" fill="url(#sky)"/>
+  <circle cx="90" cy="150" r="90" fill="url(#sun)"/>
+  <g fill="#fff" opacity=".85"><ellipse cx="300" cy="40" rx="46" ry="12"/><ellipse cx="330" cy="32" rx="30" ry="10"/><ellipse cx="120" cy="70" rx="36" ry="9"/></g>
+  <rect y="168" width="420" height="92" fill="url(#sea)"/>
+  <g stroke="#9fd3ea" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M120 186h40M200 200h60M300 182h50M60 214h70M250 226h80M360 210h40"/></g>
+  <!-- ville côtière : minaret, dômes, remparts -->
+  <rect x="0" y="146" width="250" height="26" fill="#d9bf8c"/>
+  <rect x="10" y="128" width="64" height="30" fill="url(#wall)"/>
+  <rect x="84" y="120" width="50" height="38" fill="url(#wall)"/>
+  <rect x="146" y="134" width="70" height="26" fill="url(#wall)"/>
+  <path d="M96 120a14 14 0 0 1 28 0z" fill="#2c8a6a"/>
+  <rect x="26" y="70" width="22" height="64" fill="#e9d3a3"/>
+  <rect x="24" y="64" width="26" height="8" fill="#c9a56a"/>
+  <rect x="32" y="50" width="10" height="14" fill="#e9d3a3"/>
+  <circle cx="37" cy="46" r="4" fill="#f2c14e"/>
+  <g fill="#c9a56a" opacity=".8"><rect x="34" y="86" width="6" height="12" rx="3"/><rect x="34" y="108" width="6" height="12" rx="3"/><rect x="96" y="132" width="8" height="14" rx="4"/><rect x="112" y="132" width="8" height="14" rx="4"/></g>
+  <g fill="#14684a"><rect x="224" y="112" width="4" height="48"/><path d="M226 112c-18-4-26 6-30 12 12-6 20-6 30-4zM226 112c18-4 26 6 30 12-12-6-20-6-30-4zM226 112c-6-14-18-16-26-14 12 0 20 6 26 14zM226 112c6-14 18-16 26-14-12 0-20 6-26 14z"/></g>
+  <!-- trajet pointillé et avion -->
+  <path d="M120 120C190 50 280 40 380 70" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" opacity=".9"/>
+  <g transform="translate(300 54) rotate(-14)">
+    <ellipse cx="6" cy="38" rx="70" ry="5" fill="#0b3a52" opacity=".18"/>
+    <path d="M-70 0c22-14 80-18 120-6l22 8c6 3 6 7 0 10l-22 6c-40 10-98 6-120-8z" fill="#fff"/>
+    <path d="M-10 -2L-34 -34h14l32 30z" fill="#e8eef2"/>
+    <path d="M-10 18l-26 30h14l34-28z" fill="#dfe7ec"/>
+    <path d="M-66 2l-12-22h12l16 18z" fill="#0b5d3b"/>
+    <g fill="#0b5d3b"><circle cx="28" cy="2" r="2.6"/><circle cx="38" cy="2" r="2.6"/><circle cx="48" cy="2" r="2.6"/></g>
+    <path d="M-64 8c40 8 100 8 126-2" stroke="#c9d6dd" stroke-width="2"/>
+  </g>
 </svg>

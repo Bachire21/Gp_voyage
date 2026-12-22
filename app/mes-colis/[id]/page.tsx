@@ -112,6 +112,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     setCode(c?.code ?? null);
     const { data: m } = await supabase().from("messages").select("id, author_id, body, created_at").eq("request_id", id).order("created_at");
     setMsgs((m as Msg[]) ?? []);
+    if (((m as Msg[]) ?? []).length > 0) supabase().rpc("mark_conversation_read", { p_request: id }).then(() => {});
     const { data: r } = await supabase().from("reviews").select("id").eq("request_id", id).eq("author_id", u.user.id);
     setReviewed((r?.length ?? 0) > 0);
     const { data: ct } = await supabase()

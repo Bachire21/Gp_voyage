@@ -2,44 +2,51 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, Clock, FilePen, Plane, Send, XCircle } from "lucide-react";
+import { BadgeCheck, BarChart3, Camera, Clock, FilePen, MapPin, Package, Plane, Send, Star, Users, XCircle, CalendarDays, Weight } from "lucide-react";
 import Header from "@/components/Header";
+import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
-import { GP_STATUS_LABEL, GpStatus } from "@/lib/admin";
+import { GP_KIND_LABEL, GP_STATUS_LABEL, GpStatus } from "@/lib/admin";
+import { money } from "@/lib/format";
+import { tripPhotoUrl } from "@/lib/trips";
 
-type Dossier = { status: GpStatus; admin_message: string | null };
-type Stats = { trips: number; kg: number; todo: number; active: number; done: number };
+type Dossier = { status: GpStatus; admin_message: string | null; kind: string; bio_pro: string };
+type Me = { full_name: string; avatar_path: string | null; avatar_url: string | null; verification: string };
+type Stats = { trips_total: number; trips_open: number; clients: number; delivered: number; rating_avg: number | null; reviews_count: number };
+type Trip = { id: string; from_city: string; to_city: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string; status: string; trip_photos: { path: string }[] | null };
 
-// Accueil de l'espace Travailleur GP : état du dossier et chiffres réels de ses trajets et missions.
+// Accueil de l'espace Travailleur GP : profil, chiffres réels, raccourcis et dernières annonces.
 export default function GpHome() {
   const { user } = useAuthGate();
   const uid = user?.id;
+  const [me, setMe] = useState<Me | null>(null);
   const [d, setD] = useState<Dossier | null | undefined>(undefined);
+  const [city, setCity] = useState<string | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [todo, setTodo] = useState(0);
+  const [trips, setTrips] = useState<Trip[]>([]);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!uid) return;
     (async () => {
       const sb = supabase();
-      const [g, t, r] = await Promise.all([
-        sb.from("gp_profiles").select("status, admin_message").eq("user_id", uid).maybeSingle(),
-        sb.from("trips").select("kg_left, status").eq("traveler_id", uid),
-        sb.from("shipment_requests").select("status, trips!inner(traveler_id)").eq("trips.traveler_id", uid),
+      const [p, g, c, st, t, r] = await Promise.all([
+        sb.from("profiles").select("full_name, avatar_path, avatar_url, verification").eq("id", uid).maybeSingle(),
+        sb.from("gp_profiles").select("status, admin_message, kind, bio_pro").eq("user_id", uid).maybeSingle(),
+        sb.from("profile_private").select("city").eq("user_id", uid).maybeSingle(),
+        sb.rpc("gp_stats"),
+        sb.from("trips").select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, status, trip_photos(path)").eq("traveler_id", uid).order("created_at", { ascending: false }).limit(3),
+        sb.from("shipment_requests").select("id, trips!inner(traveler_id)", { count: "exact", head: true }).eq("trips.traveler_id", uid).eq("status", "pending"),
       ]);
-      if (g.error || t.error || r.error) { setFailed(true); return; }
+      if (p.error || g.error || st.error || t.error) { setFailed(true); return; }
+      setMe(p.data as Me | null);
       setD((g.data as Dossier | null) ?? null);
-      const trips = (t.data as { kg_left: number; status: string }[]) ?? [];
-      const reqs = (r.data as { status: string }[]) ?? [];
-      const open = trips.filter((x) => x.status === "open");
-      setStats({
-        trips: open.length,
-        kg: open.reduce((a, x) => a + Number(x.kg_left), 0),
-        todo: reqs.filter((x) => x.status === "pending").length,
-        active: reqs.filter((x) => ["accepted", "paid", "picked_up", "in_transit", "arrived", "disputed"].includes(x.status)).length,
-        done: reqs.filter((x) => x.status === "delivered").length,
-      });
+      setCity((c.data as { city: string | null } | null)?.city ?? null);
+      setStats(st.data as Stats);
+      setTrips((t.data as Trip[]) ?? []);
+      setTodo(r.count ?? 0);
     })();
   }, [uid]);
 
@@ -47,19 +54,32 @@ export default function GpHome() {
 
   return (
     <>
-      <Header />
-      <main className="stack">
-        <h1>Espace Voyageur GP</h1>
+      <Header gp />
+      <main className="stack gp-home">
         {failed && <div className="error" role="alert">Impossible de charger vos informations pour le moment.</div>}
+
+        <section className="gp-profile">
+          <div className="gp-cover" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/cover-default.svg" alt="" style={{ objectPosition: "center 30%" }} /></div>
+          <div className="gp-avatar">
+            <Avatar path={me?.avatar_path} external={me?.avatar_url} size={104} name={me?.full_name} />
+            <Link href="/profil/modifier" className="gp-camera" aria-label="Changer ma photo de profil"><Camera size={16} aria-hidden="true" /></Link>
+          </div>
+          <div className="gp-id">
+            <h1>{me?.full_name ?? "…"} {me?.verification === "approved" && <BadgeCheck size={22} className="verified" aria-label="GP vérifié" />}</h1>
+            {approved && <span className="badge"><BadgeCheck size={14} aria-hidden="true" /> GP vérifié</span>}
+            <p className="muted">{d ? GP_KIND_LABEL[d.kind] ?? d.kind : "Voyageur GP"}{city ? ` · ${city}` : ""}</p>
+            {d?.bio_pro && <p className="gp-bio">{d.bio_pro}</p>}
+          </div>
+        </section>
 
         {d === null && (
           <div className="notice stack">
-            <span><FilePen size={16} aria-hidden="true" /> Vous n&apos;avez pas encore déposé votre dossier. Il est nécessaire pour publier des trajets.</span>
+            <span><FilePen size={16} aria-hidden="true" /> Vous n&apos;avez pas encore déposé votre dossier. Il est nécessaire pour publier des annonces.</span>
             <Link href="/dossier-gp" className="btn">Déposer mon dossier</Link>
           </div>
         )}
         {d && (d.status === "pending" || d.status === "in_review") && (
-          <div className="notice"><Clock size={16} aria-hidden="true" /> <strong>{GP_STATUS_LABEL[d.status]}</strong> : votre dossier est en cours d&apos;examen. Vous pourrez publier des trajets après validation.</div>
+          <div className="notice"><Clock size={16} aria-hidden="true" /> <strong>{GP_STATUS_LABEL[d.status]}</strong> : votre dossier est en cours d&apos;examen. Vous pourrez publier des annonces après validation.</div>
         )}
         {d?.status === "needs_info" && (
           <div className="error stack">
@@ -68,30 +88,54 @@ export default function GpHome() {
           </div>
         )}
         {d?.status === "rejected" && (
-          <div className="error stack">
-            <span><XCircle size={16} aria-hidden="true" /> <strong>Dossier refusé.</strong> {d.admin_message}</span>
-          </div>
+          <div className="error"><XCircle size={16} aria-hidden="true" /> <strong>Dossier refusé.</strong> {d.admin_message}</div>
         )}
-        {approved && <div className="ok"><BadgeCheck size={16} aria-hidden="true" /> Compte GP validé.</div>}
 
         {stats && (
-          <div className="tiles">
-            <Link href="/gp/trajets" className="card tile"><strong>{stats.trips}</strong><span className="muted">Trajets ouverts</span></Link>
-            <Link href="/gp/trajets" className="card tile"><strong>{stats.kg}</strong><span className="muted">kg disponibles</span></Link>
-            <Link href="/missions" className="card tile"><strong>{stats.todo}</strong><span className="muted">Demandes à traiter</span></Link>
-            <Link href="/missions" className="card tile"><strong>{stats.active}</strong><span className="muted">Colis en cours</span></Link>
-            <Link href="/missions" className="card tile"><strong>{stats.done}</strong><span className="muted">Colis livrés</span></Link>
+          <div className="gp-stats">
+            <Link href="/gp/trajets" className="card gp-stat"><Plane size={26} aria-hidden="true" /><strong>{stats.trips_total}</strong><span>Voyages</span></Link>
+            <Link href="/gp/clients" className="card gp-stat"><Users size={26} aria-hidden="true" /><strong>{stats.clients}</strong><span>Clients</span></Link>
+            <Link href="/gp/performances" className="card gp-stat"><Star size={26} aria-hidden="true" color="#f2a900" fill="#f2a900" /><strong>{stats.rating_avg ?? "—"}</strong><span>{stats.reviews_count > 0 ? `Avis (${stats.reviews_count})` : "Avis"}</span></Link>
           </div>
         )}
 
-        <div className="stack">
-          {approved ? (
-            <Link href="/publier" className="btn"><Plane size={18} aria-hidden="true" />&nbsp;Publier un trajet</Link>
-          ) : (
-            <span className="btn secondary" aria-disabled="true">Publier un trajet (après validation)</span>
-          )}
-          <Link href="/missions" className="btn secondary"><Send size={18} aria-hidden="true" />&nbsp;Mes missions</Link>
+        {todo > 0 && (
+          <Link href="/missions" className="notice gp-todo"><Send size={16} aria-hidden="true" /> {todo} demande{todo > 1 ? "s" : ""} de colis à traiter</Link>
+        )}
+
+        <div className="gp-shortcuts">
+          <Link href="/gp/trajets" className="card gp-short"><Plane size={26} aria-hidden="true" /><span>Mes voyages</span></Link>
+          <Link href="/missions" className="card gp-short"><Package size={26} aria-hidden="true" /><span>Mes colis</span></Link>
+          <Link href="/gp/clients" className="card gp-short"><Users size={26} aria-hidden="true" /><span>Mes clients</span></Link>
+          <Link href="/gp/performances" className="card gp-short"><BarChart3 size={26} aria-hidden="true" /><span>Mes performances</span></Link>
         </div>
+
+        {approved ? (
+          <Link href="/publier" className="gp-publish"><Send size={26} aria-hidden="true" /><span><strong>Publier une annonce</strong><small>Proposer votre voyage</small></span></Link>
+        ) : (
+          <div className="gp-publish off" aria-disabled="true"><Send size={26} aria-hidden="true" /><span><strong>Publier une annonce</strong><small>Disponible après validation de votre compte</small></span></div>
+        )}
+
+        <div className="feed-head"><h2><span className="bar" aria-hidden="true" />Mes dernières annonces</h2><Link href="/gp/trajets" className="more">Voir tout →</Link></div>
+        {trips.length === 0 && <div className="notice">Aucune annonce publiée pour l&apos;instant.</div>}
+        {trips.map((t) => (
+          <Link key={t.id} href={`/trajets/${t.id}`} className="card gp-trip">
+            {t.trip_photos?.[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={tripPhotoUrl(t.trip_photos[0].path)} alt="" loading="lazy" />
+            ) : (
+              <span className="gp-trip-ph" aria-hidden="true"><Plane size={30} /></span>
+            )}
+            <span className="gp-trip-body">
+              <strong>{t.from_city} → {t.to_city}</strong>
+              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> {new Date(t.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</span>
+              <span className="muted"><Weight size={14} aria-hidden="true" /> {t.kg_left} kg disponibles</span>
+              <span className="price">{money(t.price_per_kg, t.currency)}/kg</span>
+            </span>
+            <span className={t.status === "open" ? "badge" : "badge-soft"}>{t.status === "open" ? "Active" : t.status === "closed" ? "Clôturée" : "Annulée"}</span>
+          </Link>
+        ))}
+        <p className="muted" style={{ textAlign: "center", margin: 0 }}><MapPin size={14} aria-hidden="true" /> Maroc ↔ Sénégal</p>
       </main>
     </>
   );
