@@ -27,6 +27,7 @@ export default function GpHome() {
   const [todo, setTodo] = useState(0);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [failed, setFailed] = useState(false);
+  const [statsFailed, setStatsFailed] = useState(false);
 
   useEffect(() => {
     if (!uid) return;
@@ -40,12 +41,20 @@ export default function GpHome() {
         sb.from("trips").select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, status, trip_photos(path)").eq("traveler_id", uid).order("created_at", { ascending: false }).limit(3),
         sb.from("shipment_requests").select("id, trips!inner(traveler_id)", { count: "exact", head: true }).eq("trips.traveler_id", uid).eq("status", "pending"),
       ]);
-      if (p.error || g.error || st.error || t.error) { setFailed(true); return; }
-      setMe(p.data as Me | null);
-      setD((g.data as Dossier | null) ?? null);
+      // Chaque bloc est indépendant : une erreur sur un bloc n'empêche pas d'afficher les autres.
+      let tr = t;
+      if (tr.error) {
+        const retry = await sb.from("trips").select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, status").eq("traveler_id", uid).order("created_at", { ascending: false }).limit(3);
+        tr = retry as typeof t;
+      }
+      if (p.error) setFailed(true);
+      else setMe(p.data as Me | null);
+      if (!g.error) setD((g.data as Dossier | null) ?? null);
       setCity((c.data as { city: string | null } | null)?.city ?? null);
-      setStats(st.data as Stats);
-      setTrips((t.data as Trip[]) ?? []);
+      if (st.error) setStatsFailed(true);
+      else setStats(st.data as Stats);
+      if (tr.error) setFailed(true);
+      else setTrips((tr.data as unknown as Trip[]) ?? []);
       setTodo(r.count ?? 0);
     })();
   }, [uid]);
@@ -91,6 +100,7 @@ export default function GpHome() {
           <div className="error"><XCircle size={16} aria-hidden="true" /> <strong>Dossier refusé.</strong> {d.admin_message}</div>
         )}
 
+        {statsFailed && <p className="muted" style={{ margin: 0, textAlign: "center" }}>Statistiques momentanément indisponibles.</p>}
         {stats && (
           <div className="gp-stats">
             <Link href="/gp/trajets" className="card gp-stat"><Plane size={26} aria-hidden="true" /><strong>{stats.trips_total}</strong><span>Voyages</span></Link>
