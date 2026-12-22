@@ -12,7 +12,7 @@ type View = { key: string; image: string; title: string; subtitle: string; cta_l
 // (Administration > Gestion du contenu).
 const DEFAULT_VIEW: View = {
   key: "default",
-  image: "/hero-default.svg",
+  image: "/hero-default.jpg",
   title: "Voyagez sereinement avec GP Voyage",
   subtitle: "Trouvez un GP fiable pour vos colis en toute confiance.",
   cta_label: "Découvrir",
