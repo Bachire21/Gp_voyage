@@ -16,7 +16,7 @@ const NAV: Item[] = [
   { label: "Annonces GP", Icon: Megaphone },
   { label: "Demandes de colis", Icon: Package },
   { href: "/admin/reclamations", label: "Réclamations", Icon: ShieldAlert },
-  { label: "Gestion du contenu", Icon: FileText },
+  { href: "/admin/contenu", label: "Gestion du contenu", Icon: FileText },
   { label: "Paramètres", Icon: Settings },
 ];
 

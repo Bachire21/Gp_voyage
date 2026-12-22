@@ -136,3 +136,11 @@ Exécuter `supabase/011_maquette.sql` : annonces enregistrées, pastille de mess
 - Next.js (App Router) et React, TypeScript, Supabase (PostgreSQL, authentification, stockage, accès par ligne).
 - Les pages interrogent Supabase depuis le navigateur ; la sécurité repose sur les règles d'accès par ligne du fichier SQL. Ne les désactivez jamais.
 - Le schéma a été exécuté et testé sur PostgreSQL 16 avec un simulateur des fonctions Supabase (`auth.uid()`, rôles, stockage). Il n'a pas été exécuté sur Supabase lui-même : lisez les messages d'erreur du SQL Editor au premier lancement.
+
+## 012 — Bannière d'accueil défilante (gérée par l'administrateur)
+
+Exécuter `supabase/012_slider.sql` dans l'éditeur SQL de Supabase (traduction du navigateur désactivée). Il crée le bucket public `site-media`, la table `home_slides` et les fonctions `admin_slide_save / delete / move` et `admin_slider_interval` (réservées aux administrateurs, journalisées).
+
+- Accueil client : les diapositives actives défilent automatiquement toutes les 10, 12 ou 15 secondes (réglage admin), avec points cliquables, balayage, bouton pause, pause au survol / au clavier / onglet masqué, aucun défilement si « réduire les animations » est activé.
+- Administration > Gestion du contenu (`/admin/contenu`) : ajouter (6 maximum), modifier, masquer, réordonner, supprimer des diapositives ; image envoyée depuis le téléphone ou l'ordinateur (réduite à 1600 px).
+- Tant qu'aucune diapositive n'est active, une bannière par défaut (illustration dessinée) est affichée.
