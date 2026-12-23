@@ -20,6 +20,10 @@ const DEFAULT_VIEW: View = {
 };
 
 function toView(s: Slide): View {
+  // Une diapositive sans aucun texte reçoit les textes par défaut de la maquette (le texte ne disparaît jamais).
+  if (!s.title.trim() && !s.subtitle.trim() && !s.cta_label.trim()) {
+    return { ...DEFAULT_VIEW, key: s.id, image: slideUrl(s.image_path) };
+  }
   return { key: s.id, image: slideUrl(s.image_path), title: s.title, subtitle: s.subtitle, cta_label: s.cta_label, cta_href: s.cta_href };
 }
 

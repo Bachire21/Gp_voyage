@@ -179,7 +179,7 @@ export default function Contenu() {
             <ImagePlus size={18} aria-hidden="true" /> {draft.preview ? "Changer l'image" : "Choisir une image"}
           </button>
           <span className="muted">JPEG, PNG ou WebP. Format paysage conseillé (environ 16/9) ; le texte s&apos;affiche à gauche.</span>
-          <FormField id="sl-title" label="Titre (laisser vide = image sans texte)" maxLength={80} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+          <FormField id="sl-title" label="Titre" hint="Si titre, sous-titre et bouton sont vides, le texte par défaut est affiché." maxLength={80} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           <FormField id="sl-sub" label="Sous-titre (facultatif)" maxLength={200} value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} />
           <FormField id="sl-label" label="Texte du bouton (facultatif)" maxLength={30} value={draft.cta_label} onChange={(e) => setDraft({ ...draft, cta_label: e.target.value })} />
           <FormField id="sl-href" label="Lien du bouton" hint="Ex. /trajets ou https://…" maxLength={300} value={draft.cta_href} onChange={(e) => setDraft({ ...draft, cta_href: e.target.value })} />
