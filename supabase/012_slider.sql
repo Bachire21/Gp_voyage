@@ -74,15 +74,18 @@ begin
   return v_id;
 end $$;
 
-create or replace function admin_slide_delete(p_id uuid) returns void
+-- Supabase interdit de supprimer directement dans storage.objects (il faut passer par l'API de stockage) :
+-- la fonction supprime donc seulement la ligne et renvoie le chemin ; l'application retire ensuite le fichier.
+drop function if exists admin_slide_delete(uuid);
+create or replace function admin_slide_delete(p_id uuid) returns text
 language plpgsql security definer set search_path = public as $$
 declare v_path text;
 begin
   if not is_admin() then raise exception 'Accès réservé aux administrateurs'; end if;
   delete from home_slides where id = p_id returning image_path into v_path;
   if v_path is null then raise exception 'Diapositive introuvable'; end if;
-  delete from storage.objects where bucket_id = 'site-media' and name = v_path;
   insert into admin_audit_log (actor_id, action, details) values (auth.uid(), 'slide_delete', jsonb_build_object('slide', p_id));
+  return v_path;
 end $$;
 
 -- p_dir : -1 = monter, 1 = descendre. Renumérote proprement toutes les positions.

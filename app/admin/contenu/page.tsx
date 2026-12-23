@@ -123,8 +123,17 @@ export default function Contenu() {
   const setDuration = (n: number) => run(() => supabase().rpc("admin_slider_interval", { p_seconds: n }), `Durée d'affichage : ${n} secondes.`);
   async function confirmDelete() {
     if (!toDelete) return;
-    const ok = await run(() => supabase().rpc("admin_slide_delete", { p_id: toDelete.id }), "Diapositive supprimée.");
-    if (ok) setToDelete(null);
+    let path: string | null = null;
+    const ok = await run(async () => {
+      const r = await supabase().rpc("admin_slide_delete", { p_id: toDelete.id });
+      path = typeof r.data === "string" ? r.data : null;
+      return { error: r.error };
+    }, "Diapositive supprimée.");
+    if (ok) {
+      setToDelete(null);
+      // Nettoyage du fichier image (sans importance si cela échoue : la diapositive n'existe plus).
+      if (path) await supabase().storage.from("site-media").remove([path]).catch(() => undefined);
+    }
   }
 
   const full = (slides?.length ?? 0) >= MAX_SLIDES;
