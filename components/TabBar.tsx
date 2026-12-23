@@ -40,13 +40,13 @@ const TABS: Tab[] = [
     label: "Profil",
     Icon: User,
     active: (p) =>
-      ["/profil", "/connexion", "/inscription", "/verification", "/admin", "/parametres", "/reservations", "/historique", "/notifications", "/aide", "/a-propos"].some(
+      ["/profil", "/connexion", "/inscription", "/verification", "/admin", "/parametres", "/reservations", "/favoris", "/historique", "/notifications", "/aide", "/a-propos"].some(
         (x) => p.startsWith(x)
       ),
   },
 ];
 
-const PROFIL_PATHS = ["/profil", "/connexion", "/inscription", "/verification", "/dossier-gp", "/admin", "/parametres", "/reservations", "/historique", "/notifications", "/aide", "/a-propos"];
+const PROFIL_PATHS = ["/profil", "/connexion", "/inscription", "/verification", "/dossier-gp", "/admin", "/parametres", "/reservations", "/favoris", "/historique", "/notifications", "/aide", "/a-propos"];
 
 // Barre du bas de l'espace Travailleur GP : différente de celle du client.
 const GP_TABS: Tab[] = [

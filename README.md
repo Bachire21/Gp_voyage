@@ -144,3 +144,9 @@ Exécuter `supabase/012_slider.sql` dans l'éditeur SQL de Supabase (traduction 
 - Accueil client : les diapositives actives défilent automatiquement toutes les 10, 12 ou 15 secondes (réglage admin), avec points cliquables, balayage, bouton pause, pause au survol / au clavier / onglet masqué, aucun défilement si « réduire les animations » est activé.
 - Administration > Gestion du contenu (`/admin/contenu`) : ajouter (6 maximum), modifier, masquer, réordonner, supprimer des diapositives ; image envoyée depuis le téléphone ou l'ordinateur (réduite à 1600 px).
 - Tant qu'aucune diapositive n'est active, une bannière par défaut (illustration dessinée) est affichée.
+
+## 013 — Espace client (maquette 2)
+
+Exécuter `supabase/013_messages_client.sql` (dépend de 011) pour les pastilles de messages non lus par conversation. Sans lui, la liste des messages s'affiche normalement, sans pastilles.
+
+Écrans : Recherche (onglets Trajets / GP vérifiés, filtres, tri), Mes colis (filtres, statuts, suivi), Messages (avatars, heure, non lus), Mon profil (e-mail, badge Client, Mes favoris), `/favoris` (annonces enregistrées), barre de recherche de l'accueil (par nom de GP).

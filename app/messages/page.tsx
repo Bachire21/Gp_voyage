@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { MessageCircle, SquarePen } from "lucide-react";
+import PageBar from "@/components/PageBar";
+import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
 
+type Who = { full_name: string; avatar_path: string | null; avatar_url: string | null };
 type MessageRow = {
   id: string;
   request_id: string;
@@ -14,12 +17,23 @@ type MessageRow = {
   created_at: string;
   shipment_requests: {
     sender_id: string;
-    sender: { full_name: string } | null;
-    trips: { from_city: string; to_city: string; traveler_id: string; profiles: { full_name: string } | null } | null;
+    sender: Who | null;
+    trips: { from_city: string; to_city: string; traveler_id: string; profiles: Who | null } | null;
   } | null;
 };
 
-type Conversation = { requestId: string; name: string; route: string; last: string; mine: boolean };
+type Conversation = { requestId: string; who: Who | null; name: string; route: string; last: string; mine: boolean; at: string; unread: number };
+
+function when(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff <= 0) return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  if (diff === 1) return "Hier";
+  if (diff < 7) return d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+}
 
 export default function Messages() {
   const router = useRouter();
@@ -34,20 +48,26 @@ export default function Messages() {
         router.replace("/connexion");
         return;
       }
-      const { data, error } = await supabase()
-        .from("messages")
-        .select(
-          "id, request_id, author_id, body, created_at, shipment_requests(sender_id, sender:profiles!sender_id(full_name), trips(from_city, to_city, traveler_id, profiles(full_name)))"
-        )
-        .order("created_at", { ascending: false })
-        .limit(200);
-      if (error) {
+      const [res, un] = await Promise.all([
+        supabase()
+          .from("messages")
+          .select(
+            "id, request_id, author_id, body, created_at, shipment_requests(sender_id, sender:profiles!sender_id(full_name, avatar_path, avatar_url), trips(from_city, to_city, traveler_id, profiles(full_name, avatar_path, avatar_url)))"
+          )
+          .order("created_at", { ascending: false })
+          .limit(200),
+        supabase().rpc("unread_by_request"),
+      ]);
+      if (res.error) {
         setFailed(true);
         return;
       }
+      // Si la fonction 013 n'est pas installée, on affiche la liste sans pastilles (jamais de faux chiffres).
+      const unread = new Map<string, number>();
+      if (!un.error) for (const u of (un.data as { request_id: string; n: number }[]) ?? []) unread.set(u.request_id, u.n);
       const seen = new Set<string>();
       const list: Conversation[] = [];
-      for (const m of (data as unknown as MessageRow[]) ?? []) {
+      for (const m of (res.data as unknown as MessageRow[]) ?? []) {
         if (seen.has(m.request_id)) continue;
         const r = m.shipment_requests;
         const trip = r?.trips;
@@ -55,12 +75,16 @@ export default function Messages() {
         const isTraveler = trip?.traveler_id === uid;
         if (!isSender && !isTraveler) continue; // un administrateur voit tout : on ne garde que ses propres échanges
         seen.add(m.request_id);
+        const who = (isSender ? trip?.profiles : r?.sender) ?? null;
         list.push({
           requestId: m.request_id,
-          name: (isSender ? trip?.profiles?.full_name : r?.sender?.full_name) ?? "Conversation",
+          who,
+          name: who?.full_name ?? "Conversation",
           route: trip ? `${trip.from_city} → ${trip.to_city}` : "Colis",
           last: m.body,
           mine: m.author_id === uid,
+          at: m.created_at,
+          unread: unread.get(m.request_id) ?? 0,
         });
       }
       setConvos(list);
@@ -68,25 +92,36 @@ export default function Messages() {
   }, [router]);
 
   return (
-    <main className="stack">
-      <h1>Messages</h1>
-      {failed && <div className="error">Impossible de charger vos conversations pour le moment.</div>}
-      {!failed && convos === null && <span className="muted">Chargement…</span>}
-      {convos?.length === 0 && (
-        <div className="notice">
-          Aucune conversation pour le moment. Un échange s&apos;ouvre dès qu&apos;une demande de colis est envoyée à un voyageur.
-        </div>
-      )}
-      {convos?.map((c) => (
-        <Link key={c.requestId} href={`/mes-colis/${c.requestId}`} className="card convo">
-          <span className="convo-main">
-            <span className="convo-name">{c.name}</span>
-            <span className="muted">{c.route}</span>
-            <span className="convo-last">{c.mine ? "Vous : " : ""}{c.last}</span>
-          </span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      ))}
-    </main>
+    <>
+      <PageBar title="Messages" Icon={MessageCircle} right={<Link href="/trajets" className="icon-btn" aria-label="Trouver un GP pour démarrer une conversation"><SquarePen size={21} aria-hidden="true" /></Link>} />
+      <main className="stack">
+        {failed && <div className="error" role="alert">Impossible de charger vos conversations pour le moment.</div>}
+        {!failed && convos === null && <span className="muted">Chargement…</span>}
+        {convos?.length === 0 && (
+          <div className="notice">
+            Aucune conversation pour le moment. Un échange s&apos;ouvre dès qu&apos;une demande de colis est envoyée à un voyageur.
+          </div>
+        )}
+        {convos && convos.length > 0 && (
+          <ul className="convo-list">
+            {convos.map((c) => (
+              <li key={c.requestId}>
+                <Link href={`/mes-colis/${c.requestId}`} className="convo-row">
+                  <Avatar path={c.who?.avatar_path} external={c.who?.avatar_url} size={56} name={c.name} />
+                  <span className="convo-main">
+                    <span className="convo-top"><span className="convo-name">{c.name}</span><time className="muted" dateTime={c.at}>{when(c.at)}</time></span>
+                    <span className="convo-bot">
+                      <span className="convo-last">{c.mine ? "Vous : " : ""}{c.last}</span>
+                      {c.unread > 0 && <span className="unread" aria-label={`${c.unread} message${c.unread > 1 ? "s" : ""} non lu${c.unread > 1 ? "s" : ""}`}>{c.unread > 9 ? "9+" : c.unread}</span>}
+                    </span>
+                    <span className="muted convo-route">{c.route}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+    </>
   );
 }

@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  BadgeCheck, Bell, CalendarCheck, ChevronRight, CircleHelp, History, Info, LogOut, Package,
+  BadgeCheck, Bell, Camera, CalendarCheck, Heart, ChevronRight, CircleHelp, History, Info, LogOut, Package,
   PencilLine, Plane, Settings, ShieldCheck, Star, UserRound, ArrowLeftRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useMyProfile } from "@/lib/useMyProfile";
 import Avatar from "@/components/Avatar";
+import PageBar from "@/components/PageBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string; author: { full_name: string } | null };
@@ -54,10 +55,16 @@ export default function Profil() {
   const isAdmin = profile.role === "admin";
 
   return (
+    <>
+    <PageBar title="Mon profil" right={<Link href="/parametres" className="icon-btn" aria-label="Paramètres"><Settings size={22} aria-hidden="true" /></Link>} />
     <main className="stack">
       <section className="card profile-card">
-        <Avatar path={profile.avatar_path} external={profile.avatar_url} size={96} name={profile.full_name} />
-        <h1 className="profile-name">{profile.full_name}</h1>
+        <div className="pc-avatar">
+          <Avatar path={profile.avatar_path} external={profile.avatar_url} size={112} name={profile.full_name} />
+          <Link href="/profil/modifier" className="gp-camera" aria-label="Changer ma photo de profil"><Camera size={16} aria-hidden="true" /></Link>
+        </div>
+        <h2 className="profile-name">{profile.full_name}</h2>
+        {user?.email && <span className="muted">{user.email}</span>}
         {isAdmin ? (
           <span className="badge">Administrateur</span>
         ) : isGp ? (
@@ -68,7 +75,7 @@ export default function Profil() {
             {profile.verification === "none" && "Identité non vérifiée"}
           </span>
         ) : (
-          <span className="badge">Compte Client</span>
+          <span className="badge client-badge">Client</span>
         )}
         {profile.bio ? (
           <p className="profile-bio">{profile.bio}</p>
@@ -118,6 +125,7 @@ export default function Profil() {
       )}
 
       <nav className="menu card" aria-label="Menu du profil">
+        {!isGp && <MenuItem href="/favoris" Icon={Heart} label="Mes favoris" />}
         <MenuItem href="/profil/modifier" Icon={UserRound} label="Modifier mes informations" />
         <MenuItem href="/mes-colis" Icon={Package} label="Mes colis" />
         {isGp && <MenuItem href="/dossier-gp" Icon={BadgeCheck} label="Mon dossier GP" />}
@@ -127,7 +135,7 @@ export default function Profil() {
         <MenuItem href="/notifications" Icon={Bell} label="Notifications" />
         <MenuItem href="/parametres" Icon={Settings} label="Paramètres" />
         <MenuItem href="/parametres#securite" Icon={ShieldCheck} label="Sécurité et confidentialité" />
-        <MenuItem href="/aide" Icon={CircleHelp} label="Aide et assistance" />
+        <MenuItem href="/aide" Icon={CircleHelp} label="Aide & Support" />
         <MenuItem href="/a-propos" Icon={Info} label="À propos de GP Voyage" />
         {isAdmin && <MenuItem href="/admin" Icon={ShieldCheck} label="Espace administration" />}
         <MenuItem href="/connexion" Icon={ArrowLeftRight} label="Changer de compte" />
@@ -148,6 +156,7 @@ export default function Profil() {
         />
       )}
     </main>
+    </>
   );
 }
 

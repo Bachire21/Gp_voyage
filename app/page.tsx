@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import QuickAccess from "@/components/QuickAccess";
 import Feed from "@/components/Feed";
 import HeroBanner from "@/components/HeroBanner";
+import HomeSearch from "@/components/HomeSearch";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       <Header />
       <main>
         <HeroBanner />
+        <HomeSearch />
         <QuickAccess />
         <Feed />
         <Link href="/publier" className="text-link">
