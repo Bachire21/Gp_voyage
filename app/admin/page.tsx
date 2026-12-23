@@ -22,20 +22,42 @@ function Trend({ now, prev }: { now: number; prev: number }) {
   return <span className={up ? "trend up" : "trend down"}>{up ? <TrendingUp size={14} aria-hidden="true" /> : <TrendingDown size={14} aria-hidden="true" />} {up ? "+" : ""}{pct} % <small>vs 7 j préc.</small></span>;
 }
 
+// Courbe lissée (Catmull-Rom → Bézier) tracée uniquement à partir des chiffres réels de la base.
+function smooth(pts: [number, number][]): string {
+  if (pts.length < 2) return "";
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+
 function Chart({ days, k }: { days: Day[]; k: SeriesKey }) {
-  const W = 320, H = 130, P = 22;
+  const W = 340, H = 150, PL = 26, PR = 12, TOP = 14, BOT = 26;
   const vals = days.map((d) => d[k]);
-  const max = Math.max(1, ...vals);
-  const x = (i: number) => P + (i * (W - 2 * P)) / (days.length - 1);
-  const y = (v: number) => H - 24 - (v / max) * (H - 50);
-  const pts = vals.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+  const rawMax = Math.max(...vals, 0);
+  const max = Math.max(4, Math.ceil(rawMax / 4) * 4); // graduations entières : 0, max/4, … max
+  const x = (i: number) => PL + (i * (W - PL - PR)) / (days.length - 1);
+  const y = (v: number) => H - BOT - (v / max) * (H - BOT - TOP);
+  const pts: [number, number][] = vals.map((v, i) => [x(i), y(v)]);
+  const line = smooth(pts);
   const label = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+  const ticks = [0, 1, 2, 3, 4].map((t) => (max * t) / 4);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${SERIES[k]} sur les 7 derniers jours : ${vals.join(", ")}`} className="chart">
-      <polyline points={`${x(0)},${H - 24} ${pts} ${x(days.length - 1)},${H - 24}`} fill="rgba(46, 204, 140, .22)" stroke="none" />
-      <polyline points={pts} fill="none" stroke="#2ecc8c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      {vals.map((v, i) => (<g key={i}><circle cx={x(i)} cy={y(v)} r="4.5" fill="#fff" stroke="#2ecc8c" strokeWidth="2.5" />{v > 0 && <text x={x(i)} y={y(v) - 9} textAnchor="middle" fontSize="11" fill="#fff" fontWeight="700">{v}</text>}</g>))}
-      {days.map((d, i) => (<text key={d.day} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="rgba(255,255,255,.85)">{label(d.day)}</text>))}
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={PL} x2={W - PR} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,.18)" strokeWidth="1" strokeDasharray={t === 0 ? undefined : "3 4"} />
+          <text x={PL - 6} y={y(t) + 3.5} textAnchor="end" fontSize="10" fill="rgba(255,255,255,.8)">{t}</text>
+        </g>
+      ))}
+      <path d={`${line} L${x(days.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill="rgba(46, 204, 140, .22)" stroke="none" />
+      <path d={line} fill="none" stroke="#2ecc8c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {vals.map((v, i) => (<g key={i}><circle cx={x(i)} cy={y(v)} r="3.5" fill="#fff" stroke="#2ecc8c" strokeWidth="2" />{v > 0 && <text x={x(i)} y={y(v) - 8} textAnchor="middle" fontSize="10" fill="#fff" fontWeight="700">{v}</text>}</g>))}
+      {days.map((d, i) => (<text key={d.day} x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="rgba(255,255,255,.9)">{label(d.day)}</text>))}
     </svg>
   );
 }
