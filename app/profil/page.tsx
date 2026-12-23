@@ -58,11 +58,12 @@ export default function Profil() {
     <>
     <PageBar title="Mon profil" right={<Link href="/parametres" className="icon-btn" aria-label="Paramètres"><Settings size={22} aria-hidden="true" /></Link>} />
     <main className="stack">
-      <section className="card profile-card">
+      <section className={`card profile-card${isGp ? " gp-prof" : ""}`}>
         <div className="pc-avatar">
           <Avatar path={profile.avatar_path} external={profile.avatar_url} size={112} name={profile.full_name} />
           <Link href="/profil/modifier" className="gp-camera" aria-label="Changer ma photo de profil"><Camera size={16} aria-hidden="true" /></Link>
         </div>
+        <div className="pc-info">
         <h2 className="profile-name">{profile.full_name}</h2>
         {user?.email && <span className="muted">{user.email}</span>}
         {isAdmin ? (
@@ -87,6 +88,7 @@ export default function Profil() {
           <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;Modifier mon profil</Link>
           <Link href={`/profil/${profile.id}`} className="btn secondary">Voir mon profil public</Link>
         </div>
+              </div>
       </section>
 
       {!isGp && (
@@ -116,11 +118,10 @@ export default function Profil() {
       )}
 
       {isGp && (
-        <div className="notice">
-          Votre profil professionnel (couverture, services, publications) est en cours de développement.
-          {profile.verification !== "approved" && profile.verification !== "pending" && (
-            <> En attendant, <Link href="/dossier-gp" className="inline-link">complétez votre dossier GP</Link>.</>
-          )}
+        <div className="profile-actions">
+          <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;Modifier mon profil</Link>
+          <Link href={`/profil/${profile.id}`} className="btn secondary">Voir mon profil public</Link>
+          {profile.verification !== "approved" && profile.verification !== "pending" && <Link href="/dossier-gp" className="btn secondary">Compléter mon dossier GP</Link>}
         </div>
       )}
 

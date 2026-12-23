@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { House, MessageCircle, Plane, User, Users } from "lucide-react";
+import { House, MessageCircle, Plane, User } from "lucide-react";
 import { Package, Search } from "lucide-react";
 import { useSpace } from "@/lib/useSpace";
 import { useEffect, useState } from "react";
@@ -50,9 +50,9 @@ const PROFIL_PATHS = ["/profil", "/connexion", "/inscription", "/verification", 
 
 // Barre du bas de l'espace Travailleur GP : différente de celle du client.
 const GP_TABS: Tab[] = [
-  { href: "/gp", label: "Accueil", Icon: House, active: (p) => p === "/gp" },
+  { href: "/gp", label: "Accueil", Icon: House, active: (p) => p === "/gp" || p.startsWith("/gp/clients") || p.startsWith("/gp/performances") },
   { href: "/gp/trajets", label: "Annonces", Icon: Plane, active: (p) => p.startsWith("/gp/trajets") || p.startsWith("/publier") },
-  { href: "/gp/clients", label: "Mes clients", Icon: Users, active: (p) => p.startsWith("/gp/clients") || p.startsWith("/gp/performances") },
+  { href: "/missions", label: "Mes colis", Icon: Package, active: (p) => p.startsWith("/missions") || p.startsWith("/mes-colis") },
   { href: "/messages", label: "Messages", Icon: MessageCircle, active: (p) => p.startsWith("/messages") },
   { href: "/profil", label: "Profil", Icon: User, active: (p) => PROFIL_PATHS.some((x) => p.startsWith(x)) },
 ];

@@ -56,7 +56,7 @@ export default function MesColis() {
         .select("id, status, weight_kg, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, created_at, trips(flight_date, traveler_id)")
         .order("created_at", { ascending: false });
       if (error) setFailed(true);
-      else setReqs((data as unknown as Req[]) ?? []);
+      else setReqs(Array.isArray(data) ? (data as unknown as Req[]) : []);
       const { data: t } = await supabase()
         .from("trips")
         .select("id, from_city, to_city, flight_date, kg_left, status")

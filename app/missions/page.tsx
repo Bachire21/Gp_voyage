@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ChevronRight, Package } from "lucide-react";
+import PageBar from "@/components/PageBar";
 import { useAuthGate } from "@/components/AuthGate";
 import { supabase } from "@/lib/supabase";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
@@ -102,7 +103,7 @@ export default function Missions() {
     load();
   }
 
-  if (!ready || !user) return <main className="muted">Chargement…</main>;
+  if (!ready || !user) return <><PageBar title="Mes colis" Icon={Package} back="/gp" /><main className="muted">Chargement…</main></>;
 
   const counts = Object.fromEntries(TABS.map((t) => [t.key, t.key === "open" ? opens.length : missions?.filter((m) => (t.statuses as readonly string[]).includes(m.status)).length ?? 0]));
   const list = missions?.filter((m) => (TABS.find((t) => t.key === tab)!.statuses as readonly string[]).includes(m.status)) ?? [];
@@ -110,9 +111,9 @@ export default function Missions() {
   const empty = missions?.length === 0 && trips.length === 0 && opens.length === 0;
 
   return (
+    <>
+    <PageBar title="Mes colis" Icon={Package} back="/gp" />
     <main className="stack">
-      <Link href="/profil" className="back"><ArrowLeft size={20} aria-hidden="true" /> Retour</Link>
-      <h1>Mes missions</h1>
       {failed && <div className="error" role="alert">Impossible de charger vos missions pour le moment.</div>}
       {!failed && missions === null && <span className="muted">Chargement…</span>}
 
@@ -208,5 +209,6 @@ export default function Missions() {
         </>
       )}
     </main>
+    </>
   );
 }

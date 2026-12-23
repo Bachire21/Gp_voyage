@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plane } from "lucide-react";
+import { CalendarDays, Megaphone, Plane, Plus, Weight } from "lucide-react";
+import PageBar from "@/components/PageBar";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
 import { money } from "@/lib/format";
@@ -16,6 +17,7 @@ export default function MesTrajets() {
   const [trips, setTrips] = useState<Trip[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [tab, setTab] = useState<"all" | "open" | "closed">("all");
 
   useEffect(() => {
     if (!uid) return;
@@ -31,28 +33,46 @@ export default function MesTrajets() {
     })();
   }, [uid]);
 
+  const shown = (trips ?? []).filter((t) => tab === "all" || (tab === "open" ? t.status === "open" : t.status !== "open"));
+  const LABEL: Record<string, string> = { open: "Disponible", closed: "Clôturée", cancelled: "Annulée" };
   return (
-    <main className="stack">
-      <h1>Mes trajets</h1>
-      {verified ? (
-        <Link href="/publier" className="btn"><Plane size={18} aria-hidden="true" />&nbsp;Publier un trajet</Link>
-      ) : (
-        <div className="notice">Vous pourrez publier un trajet une fois votre compte GP validé. <Link href="/dossier-gp" className="inline-link">Voir mon dossier</Link></div>
-      )}
-      {failed && <div className="error" role="alert">Impossible de charger vos trajets.</div>}
-      {trips === null && !failed && <span className="muted">Chargement…</span>}
-      {trips?.length === 0 && <div className="notice">Aucun trajet publié pour l&apos;instant.</div>}
-      {trips?.map((t) => (
-        <Link key={t.id} href={`/trajets/${t.id}`} className="card stack" style={{ textDecoration: "none", color: "inherit" }}>
-          {t.trip_photos?.[0] && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="trip-cover" src={tripPhotoUrl(t.trip_photos[0].path)} alt="Photo de l'annonce" loading="lazy" />
-          )}
-          <strong>{t.from_city} → {t.to_city}</strong>
-          <span className="muted">{new Date(t.flight_date).toLocaleDateString("fr-FR")} · {t.kg_left} / {t.kg_total} kg disponibles · {money(Number(t.price_per_kg), t.currency)}/kg</span>
-          <span className="badge-soft">{t.status === "open" ? "Ouvert" : t.status === "closed" ? "Clôturé" : t.status === "cancelled" ? "Annulé" : t.status}</span>
-        </Link>
-      ))}
-    </main>
+    <>
+      <PageBar title="Annonces" Icon={Megaphone} back="/gp" right={verified ? <Link href="/publier" className="icon-btn" aria-label="Publier une annonce"><Plus size={24} aria-hidden="true" /></Link> : undefined} />
+      <main className="stack">
+        <div className="seg" role="tablist" aria-label="Filtrer mes annonces">
+          <button type="button" role="tab" aria-selected={tab === "all"} onClick={() => setTab("all")}>Toutes</button>
+          <button type="button" role="tab" aria-selected={tab === "open"} onClick={() => setTab("open")}>Disponibles</button>
+          <button type="button" role="tab" aria-selected={tab === "closed"} onClick={() => setTab("closed")}>Clôturées</button>
+        </div>
+        {verified ? (
+          <Link href="/publier" className="btn"><Plane size={18} aria-hidden="true" />&nbsp;Publier une annonce</Link>
+        ) : (
+          <div className="notice">Vous pourrez publier une annonce une fois votre compte GP validé. <Link href="/dossier-gp" className="inline-link">Voir mon dossier</Link></div>
+        )}
+        {failed && <div className="error" role="alert">Impossible de charger vos annonces.</div>}
+        {trips === null && !failed && <span className="muted">Chargement…</span>}
+        {trips && trips.length === 0 && <div className="notice">Aucune annonce publiée pour l&apos;instant.</div>}
+        {trips && trips.length > 0 && shown.length === 0 && <div className="notice">Aucune annonce dans cette catégorie.</div>}
+        {shown.map((t) => (
+          <Link key={t.id} href={`/trajets/${t.id}`} className="card ann-card">
+            <span className="ann-photo">
+              {t.trip_photos?.[0] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={tripPhotoUrl(t.trip_photos[0].path)} alt="" loading="lazy" />
+              ) : (
+                <Plane size={30} aria-hidden="true" />
+              )}
+            </span>
+            <span className="ann-body">
+              <span className={`pill ${t.status === "open" ? "pill-done" : "pill-other"}`}>{LABEL[t.status] ?? t.status}</span>
+              <strong>{t.from_city} → {t.to_city}</strong>
+              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> Départ : {new Date(t.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</span>
+              <span className="muted"><Weight size={14} aria-hidden="true" /> Capacité : {t.kg_left} / {t.kg_total} kg</span>
+              <strong className="price ann-price">{money(Number(t.price_per_kg), t.currency)}/kg</strong>
+            </span>
+          </Link>
+        ))}
+      </main>
+    </>
   );
 }
