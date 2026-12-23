@@ -10,7 +10,8 @@ import { MAX_SLIDES, SLIDER_DEFAULT, SLIDER_MAX, SLIDER_MIN, fetchSlider, slideU
 import { supabase } from "@/lib/supabase";
 
 type Draft = { id: string | null; title: string; subtitle: string; cta_label: string; cta_href: string; active: boolean; file: File | null; preview: string | null };
-const EMPTY: Draft = { id: null, title: "", subtitle: "", cta_label: "", cta_href: "", active: true, file: null, preview: null };
+// Textes proposés par défaut pour une nouvelle diapositive (ceux de la maquette) ; à vider pour une image sans texte.
+const EMPTY: Draft = { id: null, title: "Voyagez sereinement avec GP Voyage", subtitle: "Trouvez un GP fiable pour vos colis en toute confiance.", cta_label: "Découvrir", cta_href: "/trajets", active: true, file: null, preview: null };
 const DURATIONS = [10, 12, 15];
 
 // Gestion du contenu : bannière défilante de l'accueil client. Les droits sont vérifiés dans la base (fonctions admin_slide_*).
@@ -169,7 +170,7 @@ export default function Contenu() {
             <ImagePlus size={18} aria-hidden="true" /> {draft.preview ? "Changer l'image" : "Choisir une image"}
           </button>
           <span className="muted">JPEG, PNG ou WebP. Format paysage conseillé (environ 16/9) ; le texte s&apos;affiche à gauche.</span>
-          <FormField id="sl-title" label="Titre (facultatif)" maxLength={80} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+          <FormField id="sl-title" label="Titre (laisser vide = image sans texte)" maxLength={80} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           <FormField id="sl-sub" label="Sous-titre (facultatif)" maxLength={200} value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} />
           <FormField id="sl-label" label="Texte du bouton (facultatif)" maxLength={30} value={draft.cta_label} onChange={(e) => setDraft({ ...draft, cta_label: e.target.value })} />
           <FormField id="sl-href" label="Lien du bouton" hint="Ex. /trajets ou https://…" maxLength={300} value={draft.cta_href} onChange={(e) => setDraft({ ...draft, cta_href: e.target.value })} />
