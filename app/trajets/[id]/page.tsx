@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { dateFr, money } from "@/lib/format";
-import { tripPhotoUrl } from "@/lib/trips";
+import { tripPhotoUrl, withPhotos } from "@/lib/trips";
 
 type Trip = {
   id: string;
@@ -27,11 +27,13 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase()
-        .from("trips")
-        .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, traveler_id, trip_photos(path), profiles(full_name, verification, rating_avg, deliveries_count)")
-        .eq("id", id)
-        .single();
+      const { data, error } = await withPhotos((ph) =>
+        supabase()
+          .from("trips")
+          .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, traveler_id${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, rating_avg, deliveries_count)`)
+          .eq("id", id)
+          .single()
+      );
       if (error) setError(error.message);
       else setTrip(data as unknown as Trip);
     })();

@@ -7,7 +7,7 @@ import PageBar from "@/components/PageBar";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
 import { money } from "@/lib/format";
-import { tripPhotoUrl } from "@/lib/trips";
+import { tripPhotoUrl, withPhotos } from "@/lib/trips";
 
 type Trip = { id: string; from_city: string; to_city: string; flight_date: string; kg_total: number; kg_left: number; price_per_kg: number; currency: string; status: string; trip_photos: { path: string }[] | null };
 
@@ -24,7 +24,7 @@ export default function MesTrajets() {
     (async () => {
       const sb = supabase();
       const [t, p] = await Promise.all([
-        sb.from("trips").select("id, from_city, to_city, flight_date, kg_total, kg_left, price_per_kg, currency, status, trip_photos(path)").eq("traveler_id", uid).order("flight_date", { ascending: false }),
+        withPhotos((ph) => sb.from("trips").select(`id, from_city, to_city, flight_date, kg_total, kg_left, price_per_kg, currency, status${ph ? ", trip_photos(path)" : ""}`).eq("traveler_id", uid).order("flight_date", { ascending: false })),
         sb.from("profiles").select("verification").eq("id", uid).maybeSingle(),
       ]);
       if (t.error) { setFailed(true); return; }

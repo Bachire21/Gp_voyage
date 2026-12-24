@@ -46,28 +46,39 @@ export const DIRECTIONS = [
 
 // Unique moteur de recherche de voyageurs : utilisé par « Trouver un GP » et par « Envoyer un colis ».
 export async function searchTrips({ from, to, date, kg }: TripCriteria): Promise<TripRow[]> {
-  let q = supabase()
-    .from("trips")
-    .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, trip_photos(path), profiles(full_name, verification, rating_avg, deliveries_count)")
-    .eq("status", "open")
-    .eq("from_city", from)
-    .eq("to_city", to)
-    .gte("flight_date", date || new Date().toISOString().slice(0, 10))
-    .order("flight_date");
-  if (kg) q = q.gte("kg_left", kg);
-  const { data, error } = await q;
+  const { data, error } = await withPhotos((ph) => {
+    let q = supabase()
+      .from("trips")
+      .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, rating_avg, deliveries_count)`)
+      .eq("status", "open")
+      .eq("from_city", from)
+      .eq("to_city", to)
+      .gte("flight_date", date || new Date().toISOString().slice(0, 10))
+      .order("flight_date");
+    if (kg) q = q.gte("kg_left", kg);
+    return q;
+  });
   if (error) throw new Error(error.message);
   return (data as unknown as TripRow[]) ?? [];
 }
 
 // Un trajet ouvert précis (parcours « Envoyer un colis avec ce GP »).
 export async function getTrip(id: string): Promise<TripRow | null> {
-  const { data, error } = await supabase()
-    .from("trips")
-    .select("id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, trip_photos(path), profiles(full_name, verification, rating_avg, deliveries_count)")
-    .eq("id", id)
-    .eq("status", "open")
-    .maybeSingle();
+  const { data, error } = await withPhotos((ph) =>
+    supabase()
+      .from("trips")
+      .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, rating_avg, deliveries_count)`)
+      .eq("id", id)
+      .eq("status", "open")
+      .maybeSingle()
+  );
   if (error) throw new Error(error.message);
   return (data as unknown as TripRow) ?? null;
+}
+
+// Les photos d'annonces (script 010) peuvent ne pas être installées : on réessaie sans elles plutôt que de masquer les annonces.
+export async function withPhotos(run: (photos: boolean) => PromiseLike<{ data: unknown; error: { message: string } | null }>) {
+  let r = await run(true);
+  if (r.error) r = await run(false);
+  return r;
 }

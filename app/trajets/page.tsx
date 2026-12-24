@@ -17,14 +17,14 @@ function Results() {
   const params = useSearchParams();
   const router = useRouter();
   const tab = params.get("onglet") === "gp" ? "gp" : "trajets";
-  const sens = params.get("sens") ?? "Dakar-Casablanca";
+  const sens = params.get("sens") ?? ""; // vide = tous les sens (les annonces de tous les GP)
   const [f0, t0] = sens.split("-");
   const date = params.get("date") ?? "";
   const kg = params.get("kg") ?? "";
   const q = (params.get("q") ?? "").trim();
 
-  const [from, setFrom] = useState(CITIES.includes(f0) ? f0 : "Dakar");
-  const [to, setTo] = useState(CITIES.includes(t0) && t0 !== f0 ? t0 : from === "Dakar" ? "Casablanca" : "Dakar");
+  const [from, setFrom] = useState(CITIES.includes(f0) ? f0 : "");
+  const [to, setTo] = useState(CITIES.includes(t0) && t0 !== f0 ? t0 : "");
   const [d, setD] = useState(date);
   const [w, setW] = useState(kg);
   const [name, setName] = useState(q);
@@ -44,10 +44,9 @@ function Results() {
         .from("trips")
         .select(cols)
         .eq("status", "open")
-        .eq("from_city", sf)
-        .eq("to_city", st)
         .gte("flight_date", date || new Date().toISOString().slice(0, 10))
         .order("flight_date");
+      if (sf && st) qy = qy.eq("from_city", sf).eq("to_city", st);
       if (kg) qy = qy.gte("kg_left", Number(kg));
       return qy;
     };
@@ -78,7 +77,7 @@ function Results() {
 
   function go(extra: Record<string, string>) {
     const p = new URLSearchParams();
-    const all = { sens: `${from}-${to}`, date: d, kg: w, q: name.trim(), ...extra };
+    const all = { sens: from && to ? `${from}-${to}` : "", date: d, kg: w, q: name.trim(), ...extra };
     for (const [k, v] of Object.entries(all)) if (v) p.set(k, v);
     router.replace(`/trajets?${p.toString()}`);
   }
@@ -118,13 +117,15 @@ function Results() {
             <>
               <div className="sfield">
                 <label htmlFor="s-from"><MapPin size={20} aria-hidden="true" /> <span><b>Départ</b></span></label>
-                <select id="s-from" value={from} onChange={(e) => { setFrom(e.target.value); setTo(e.target.value === "Dakar" ? "Casablanca" : "Dakar"); }}>
+                <select id="s-from" value={from} onChange={(e) => { setFrom(e.target.value); setTo(e.target.value === "" ? "" : e.target.value === "Dakar" ? "Casablanca" : "Dakar"); }}>
+                  <option value="">Toutes les villes</option>
                   {CITIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
               <div className="sfield">
                 <label htmlFor="s-to"><MapPin size={20} aria-hidden="true" /> <span><b>Destination</b></span></label>
-                <select id="s-to" value={to} onChange={(e) => { setTo(e.target.value); setFrom(e.target.value === "Dakar" ? "Casablanca" : "Dakar"); }}>
+                <select id="s-to" value={to} onChange={(e) => { setTo(e.target.value); setFrom(e.target.value === "" ? "" : e.target.value === "Dakar" ? "Casablanca" : "Dakar"); }}>
+                  <option value="">Toutes les villes</option>
                   {CITIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>

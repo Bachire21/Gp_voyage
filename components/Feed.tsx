@@ -7,6 +7,7 @@ import TripPost, { Post } from "@/components/TripPost";
 import { useAuthGate } from "@/components/AuthGate";
 import { fetchSavedIds } from "@/lib/tripActions";
 import { supabase } from "@/lib/supabase";
+import { withPhotos } from "@/lib/trips";
 
 export default function Feed() {
   const [posts, setPosts] = useState<Post[] | null>(null);
@@ -17,13 +18,15 @@ export default function Feed() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data, error } = await supabase()
-        .from("trips")
-        .select("id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, created_at, trip_photos(path), profiles(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)")
-        .eq("status", "open")
-        .gte("flight_date", new Date().toISOString().slice(0, 10))
-        .order("created_at", { ascending: false })
-        .limit(5);
+      const { data, error } = await withPhotos((ph) =>
+        supabase()
+          .from("trips")
+          .select(`id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, created_at${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)`)
+          .eq("status", "open")
+          .gte("flight_date", new Date().toISOString().slice(0, 10))
+          .order("created_at", { ascending: false })
+          .limit(5)
+      );
       if (!alive) return;
       if (error) setFailed(true);
       else setPosts((data as unknown as Post[]) ?? []);
