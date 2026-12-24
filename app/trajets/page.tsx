@@ -38,19 +38,25 @@ function Results() {
     if (tab !== "trajets") return;
     setTrips(null);
     setError(null);
-    let qy = supabase()
-      .from("trips")
-      .select("id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, trip_photos(path), profiles(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)")
-      .eq("status", "open")
-      .eq("from_city", sf)
-      .eq("to_city", st)
-      .gte("flight_date", date || new Date().toISOString().slice(0, 10))
-      .order("flight_date");
-    if (kg) qy = qy.gte("kg_left", Number(kg));
-    qy.then(({ data, error }: { data: unknown; error: { message: string } | null }) => {
-      if (error) setError("Impossible de charger les résultats pour le moment.");
-      else setTrips((data as ResultTrip[]) ?? []);
-    });
+    const run = async (withPhotos: boolean) => {
+      const cols = `id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${withPhotos ? ", trip_photos(path)" : ""}, profiles(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)`;
+      let qy = supabase()
+        .from("trips")
+        .select(cols)
+        .eq("status", "open")
+        .eq("from_city", sf)
+        .eq("to_city", st)
+        .gte("flight_date", date || new Date().toISOString().slice(0, 10))
+        .order("flight_date");
+      if (kg) qy = qy.gte("kg_left", Number(kg));
+      return qy;
+    };
+    (async () => {
+      let r = await run(true);
+      if (r.error) r = await run(false); // les photos d'annonces (script 010) peuvent ne pas être installées
+      if (r.error) setError(`Impossible de charger les résultats pour le moment. (${r.error.message})`);
+      else setTrips((r.data as unknown as ResultTrip[]) ?? []);
+    })();
   }, [tab, sf, st, date, kg]);
 
   useEffect(() => {

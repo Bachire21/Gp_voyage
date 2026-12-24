@@ -150,3 +150,7 @@ Exécuter `supabase/012_slider.sql` dans l'éditeur SQL de Supabase (traduction 
 Exécuter `supabase/013_messages_client.sql` (dépend de 011) pour les pastilles de messages non lus par conversation. Sans lui, la liste des messages s'affiche normalement, sans pastilles.
 
 Écrans : Recherche (onglets Trajets / GP vérifiés, filtres, tri), Mes colis (filtres, statuts, suivi), Messages (avatars, heure, non lus), Mon profil (e-mail, badge Client, Mes favoris), `/favoris` (annonces enregistrées), barre de recherche de l'accueil (par nom de GP).
+
+## 014 — Sections Administration
+
+Exécuter `supabase/014_admin_sections.sql` (après 008 et 009). Il active : **Utilisateurs** (recherche, filtre, lecture seule), **Annonces GP** (liste, retrait avec motif obligatoire, refusé s'il reste des colis en cours, journalisé), **Demandes de colis** (vue d'ensemble, lecture seule) et **Paramètres** (documents d'identité obligatoires ou non pour les GP).

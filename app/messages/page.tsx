@@ -38,7 +38,7 @@ function when(iso: string): string {
 export default function Messages() {
   const router = useRouter();
   const [convos, setConvos] = useState<Conversation[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | false>(false);
 
   useEffect(() => {
     (async () => {
@@ -48,18 +48,12 @@ export default function Messages() {
         router.replace("/connexion");
         return;
       }
-      const [res, un] = await Promise.all([
-        supabase()
-          .from("messages")
-          .select(
-            "id, request_id, author_id, body, created_at, shipment_requests(sender_id, sender:profiles!sender_id(full_name, avatar_path, avatar_url), trips(from_city, to_city, traveler_id, profiles(full_name, avatar_path, avatar_url)))"
-          )
-          .order("created_at", { ascending: false })
-          .limit(200),
-        supabase().rpc("unread_by_request"),
-      ]);
+      const load = (cols: string) =>
+        supabase().from("messages").select(`id, request_id, author_id, body, created_at, shipment_requests(sender_id, sender:profiles!sender_id(${cols}), trips(from_city, to_city, traveler_id, profiles(${cols})))`).order("created_at", { ascending: false }).limit(200);
+      let [res, un] = await Promise.all([load("full_name, avatar_path, avatar_url"), supabase().rpc("unread_by_request")]);
+      if (res.error) res = await load("full_name"); // sans photos si une colonne n'est pas disponible
       if (res.error) {
-        setFailed(true);
+        setFailed(res.error.message);
         return;
       }
       // Si la fonction 013 n'est pas installée, on affiche la liste sans pastilles (jamais de faux chiffres).
@@ -95,7 +89,7 @@ export default function Messages() {
     <>
       <PageBar title="Messages" Icon={MessageCircle} right={<Link href="/trajets" className="icon-btn" aria-label="Trouver un GP pour démarrer une conversation"><SquarePen size={21} aria-hidden="true" /></Link>} />
       <main className="stack">
-        {failed && <div className="error" role="alert">Impossible de charger vos conversations pour le moment.</div>}
+        {failed && <div className="error" role="alert">Impossible de charger vos conversations pour le moment. ({failed})</div>}
         {!failed && convos === null && <span className="muted">Chargement…</span>}
         {convos?.length === 0 && (
           <div className="notice">

@@ -11,13 +11,13 @@ import { supabase } from "@/lib/supabase";
 type Item = { href?: string; label: string; Icon: typeof Users; exact?: boolean };
 const NAV: Item[] = [
   { href: "/admin", label: "Tableau de bord", Icon: LayoutDashboard, exact: true },
-  { label: "Utilisateurs", Icon: Users },
+  { href: "/admin/utilisateurs", label: "Utilisateurs", Icon: Users },
   { href: "/admin/gp", label: "Validation des comptes GP", Icon: BadgeCheck },
-  { label: "Annonces GP", Icon: Megaphone },
-  { label: "Demandes de colis", Icon: Package },
+  { href: "/admin/annonces", label: "Annonces GP", Icon: Megaphone },
+  { href: "/admin/demandes", label: "Demandes de colis", Icon: Package },
   { href: "/admin/reclamations", label: "Réclamations", Icon: ShieldAlert },
   { href: "/admin/contenu", label: "Gestion du contenu", Icon: FileText },
-  { label: "Paramètres", Icon: Settings },
+  { href: "/admin/parametres", label: "Paramètres", Icon: Settings },
 ];
 
 // Espace Administration : accès réservé, distinct des espaces Client et Travailleur GP.
