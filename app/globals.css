@@ -676,3 +676,9 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .sort { white-space: nowrap; }
 .res-foot > span:first-child { white-space: nowrap; font-size: 13px; }
 .res-foot .price { font-size: 18px; }
+
+/* Logo GP VOYAGE en arrière-plan de la carte de profil */
+.profile-card { background: linear-gradient(180deg, #eaf5ef 0%, #ffffff 70%); position: relative; overflow: hidden; isolation: isolate; }
+.profile-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/logo-watermark.svg) center 18px / 300px auto no-repeat; opacity: .09; pointer-events: none; }
+.profile-card.gp-prof { background: linear-gradient(160deg, #0a5535 0%, #0e7a4d 100%); }
+.profile-card.gp-prof::before { background-position: right -20px center; background-size: 200px auto; filter: brightness(0) invert(1); opacity: .12; }
