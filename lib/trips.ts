@@ -49,7 +49,7 @@ export async function searchTrips({ from, to, date, kg }: TripCriteria): Promise
   const { data, error } = await withPhotos((ph) => {
     let q = supabase()
       .from("trips")
-      .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, rating_avg, deliveries_count)`)
+      .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${ph ? ", trip_photos(path)" : ""}, profiles!traveler_id(full_name, verification, rating_avg, deliveries_count)`)
       .eq("status", "open")
       .eq("from_city", from)
       .eq("to_city", to)
@@ -67,7 +67,7 @@ export async function getTrip(id: string): Promise<TripRow | null> {
   const { data, error } = await withPhotos((ph) =>
     supabase()
       .from("trips")
-      .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, rating_avg, deliveries_count)`)
+      .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${ph ? ", trip_photos(path)" : ""}, profiles!traveler_id(full_name, verification, rating_avg, deliveries_count)`)
       .eq("id", id)
       .eq("status", "open")
       .maybeSingle()

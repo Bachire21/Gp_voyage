@@ -39,7 +39,7 @@ function Results() {
     setTrips(null);
     setError(null);
     const run = async (withPhotos: boolean) => {
-      const cols = `id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${withPhotos ? ", trip_photos(path)" : ""}, profiles(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)`;
+      const cols = `id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency${withPhotos ? ", trip_photos(path)" : ""}, profiles!traveler_id(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)`;
       let qy = supabase()
         .from("trips")
         .select(cols)

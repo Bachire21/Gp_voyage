@@ -49,7 +49,7 @@ export default function Messages() {
         return;
       }
       const load = (cols: string) =>
-        supabase().from("messages").select(`id, request_id, author_id, body, created_at, shipment_requests(sender_id, sender:profiles!sender_id(${cols}), trips(from_city, to_city, traveler_id, profiles(${cols})))`).order("created_at", { ascending: false }).limit(200);
+        supabase().from("messages").select(`id, request_id, author_id, body, created_at, shipment_requests(sender_id, sender:profiles!sender_id(${cols}), trips(from_city, to_city, traveler_id, profiles!traveler_id(${cols})))`).order("created_at", { ascending: false }).limit(200);
       let [res, un] = await Promise.all([load("full_name, avatar_path, avatar_url"), supabase().rpc("unread_by_request")]);
       if (res.error) res = await load("full_name"); // sans photos si une colonne n'est pas disponible
       if (res.error) {

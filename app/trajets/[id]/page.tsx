@@ -30,7 +30,7 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
       const { data, error } = await withPhotos((ph) =>
         supabase()
           .from("trips")
-          .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, traveler_id${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, rating_avg, deliveries_count)`)
+          .select(`id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, traveler_id${ph ? ", trip_photos(path)" : ""}, profiles!traveler_id(full_name, verification, rating_avg, deliveries_count)`)
           .eq("id", id)
           .single()
       );

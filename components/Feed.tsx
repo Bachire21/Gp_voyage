@@ -21,7 +21,7 @@ export default function Feed() {
       const { data, error } = await withPhotos((ph) =>
         supabase()
           .from("trips")
-          .select(`id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, created_at${ph ? ", trip_photos(path)" : ""}, profiles(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)`)
+          .select(`id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, created_at${ph ? ", trip_photos(path)" : ""}, profiles!traveler_id(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count)`)
           .eq("status", "open")
           .gte("flight_date", new Date().toISOString().slice(0, 10))
           .order("created_at", { ascending: false })

@@ -26,7 +26,7 @@ export default function Favoris() {
     (async () => {
       const { data, error } = await supabase()
         .from("saved_trips")
-        .select("created_at, trips(id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, created_at, status, trip_photos(path), profiles(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count))")
+        .select("created_at, trips(id, traveler_id, from_city, to_city, flight_date, kg_left, price_per_kg, currency, pickup_notes, created_at, status, trip_photos(path), profiles!traveler_id(full_name, verification, avatar_path, avatar_url, rating_avg, deliveries_count))")
         .eq("user_id", uid)
         .order("created_at", { ascending: false });
       if (error) {

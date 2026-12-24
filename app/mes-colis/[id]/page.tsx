@@ -81,7 +81,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     setUid(u.user.id);
     const { data } = await supabase()
       .from("shipment_requests")
-      .select("id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, parcel_type, quantity, dimensions, instructions, desired_date, trips(flight_date, traveler_id, profiles(full_name))")
+      .select("id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, parcel_type, quantity, dimensions, instructions, desired_date, trips(flight_date, traveler_id, profiles!traveler_id(full_name))")
       .eq("id", id)
       .single();
     const row = data && (data as unknown as Req).id ? (data as unknown as Req) : null;
