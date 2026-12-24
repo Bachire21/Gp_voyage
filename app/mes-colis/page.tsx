@@ -62,7 +62,7 @@ export default function MesColis() {
         .select("id, from_city, to_city, flight_date, kg_left, status")
         .eq("traveler_id", u.user.id)
         .order("flight_date", { ascending: false });
-      setTrips((t as MyTrip[]) ?? []);
+      setTrips(Array.isArray(t) ? (t as MyTrip[]) : []);
     })();
   }, [router]);
 

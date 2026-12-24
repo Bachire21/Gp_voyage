@@ -12,6 +12,7 @@ export default function Frame({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { space, known } = useSpace();
   const admin = pathname.startsWith("/admin");
+  const bare = admin || pathname === "/connexion"; // écrans plein cadre sans barre du bas
 
   useEffect(() => {
     if (!known) return;
@@ -23,8 +24,8 @@ export default function Frame({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className={admin ? "shell admin-frame" : "shell"}>{children}</div>
-      {!admin && pathname !== "/gp/connexion" && !pathname.startsWith("/messages/") && <TabBar />}
+      <div className={bare ? "shell admin-frame" : "shell"}>{children}</div>
+      {!bare && pathname !== "/gp/connexion" && !pathname.startsWith("/messages/") && <TabBar />}
     </>
   );
 }

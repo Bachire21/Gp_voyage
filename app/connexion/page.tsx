@@ -10,6 +10,7 @@ import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
 import GoogleButton from "@/components/GoogleButton";
 import { useSlot } from "@/lib/useSlot";
+import BrandMark from "@/components/BrandMark";
 
 export default function Connexion() {
   const router = useRouter();
@@ -76,27 +77,42 @@ export default function Connexion() {
   if (!slotReady) return <main className="muted">Chargement…</main>;
 
   return (
-    <main className="stack">
-      <h1>Connexion</h1>
-      {user && (
-        <div className="notice stack">
-          <span>Vous êtes déjà connecté avec <strong>{user}</strong>. Pour utiliser un autre compte, connectez-vous ci-dessous : la session actuelle sera remplacée, sans avoir à vous déconnecter avant.</span>
-          <Link href="/profil" className="btn secondary">Rester avec ce compte</Link>
+    <div className="gate">
+      <header className="gate-hero bgphoto">
+        <BrandMark size={64} />
+        <div className="gate-brand">GP VOYAGE</div>
+        <p className="gate-tag">Voyagez • Envoyez • Connectez-vous</p>
+      </header>
+      <main className="gate-body">
+        <div className="card gate-card stack">
+          <div>
+            <h1 style={{ margin: 0, fontSize: 24 }}>Bienvenue</h1>
+            <p className="muted" style={{ margin: "4px 0 0" }}>Connectez-vous pour envoyer un colis et suivre vos demandes.</p>
+          </div>
+          {user && (
+            <div className="notice stack">
+              <span>Vous êtes déjà connecté avec <strong>{user}</strong>. Pour utiliser un autre compte, connectez-vous ci-dessous : la session actuelle sera remplacée.</span>
+              <Link href="/profil" className="btn secondary">Rester avec ce compte</Link>
+            </div>
+          )}
+          <form className="stack" onSubmit={submit} noValidate>
+            <FormField id="email" label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} error={errs.email} />
+            <PasswordField id="password" label="Mot de passe" autoComplete="current-password" value={password} onChange={setPassword} error={errs.password} />
+            {msg && <div className={msg.type} role="alert">{msg.text}</div>}
+            <button className="btn" disabled={busy}>
+              {busy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Connexion…</> : "Se connecter"}
+            </button>
+            <Link href="/mot-de-passe-oublie" className="text-link">Mot de passe oublié ?</Link>
+          </form>
+          <div className="or" role="separator"><span>ou</span></div>
+          <GoogleButton />
         </div>
-      )}
-      <GoogleButton />
-      <div className="or" role="separator"><span>ou avec votre e-mail</span></div>
-      <form className="card stack" onSubmit={submit} noValidate>
-        <FormField id="email" label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} error={errs.email} />
-        <PasswordField id="password" label="Mot de passe" autoComplete="current-password" value={password} onChange={setPassword} error={errs.password} />
-        {msg && <div className={msg.type} role="alert">{msg.text}</div>}
-        <button className="btn" disabled={busy}>
-          {busy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Connexion…</> : "Se connecter"}
-        </button>
-        <Link href="/mot-de-passe-oublie" className="text-link">Mot de passe oublié ?</Link>
-      </form>
-      <Link href="/inscription" className="btn secondary">Pas encore de compte ? Créer un compte</Link>
-      <Link href="/gp/connexion" className="text-link">Vous êtes Voyageur GP ? Connexion GP</Link>
-    </main>
+        <Link href="/inscription" className="btn secondary">Pas encore de compte ? Créer un compte</Link>
+        <div className="gate-links">
+          <Link href="/gp/connexion" className="text-link">Vous êtes Voyageur GP ? Connexion GP</Link>
+          <Link href="/" className="text-link">Retour à l&apos;accueil</Link>
+        </div>
+      </main>
+    </div>
   );
 }

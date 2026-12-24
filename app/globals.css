@@ -682,3 +682,13 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .profile-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/logo-watermark.svg) center 18px / 300px auto no-repeat; opacity: .09; pointer-events: none; }
 .profile-card.gp-prof { background: linear-gradient(160deg, #0a5535 0%, #0e7a4d 100%); }
 .profile-card.gp-prof::before { background-position: right -20px center; background-size: 200px auto; filter: brightness(0) invert(1); opacity: .12; }
+
+/* Connexion client : bannière photo + carte */
+.gate-hero.bgphoto { padding: 40px 20px 92px; background: linear-gradient(180deg, rgba(5, 52, 32, .78) 0%, rgba(5, 52, 32, .88) 100%), url(/hero-default.jpg) center / cover no-repeat; }
+.gate-brand { margin-top: 6px; font-size: 30px; font-weight: 900; letter-spacing: 1px; }
+.gate-tag { margin: 6px 0 0; font-size: 14px; opacity: .92; }
+.gate-links { display: flex; flex-direction: column; gap: 4px; align-items: center; padding-bottom: 8px; }
+.gate-card .google-block { margin: 0; }
+.gate { width: 100%; }
+.gate-hero { width: 100%; align-self: stretch; }
+.gate-hero, .gate-body { flex: none; }
