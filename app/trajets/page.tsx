@@ -109,32 +109,32 @@ function Results() {
             go({ onglet: tab === "gp" ? "gp" : "" });
           }}
         >
-          <div className="sfield">
-            <label htmlFor="s-name"><Search size={20} aria-hidden="true" /> <span><b>Nom du GP</b><small>Facultatif</small></span></label>
+          <div className="sfield full">
+            <label htmlFor="s-name"><Search size={16} aria-hidden="true" /> Nom du GP</label>
             <input id="s-name" type="search" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rechercher un GP…" maxLength={60} />
           </div>
           {tab === "trajets" && (
             <>
               <div className="sfield">
-                <label htmlFor="s-from"><MapPin size={20} aria-hidden="true" /> <span><b>Départ</b></span></label>
+                <label htmlFor="s-from"><MapPin size={16} aria-hidden="true" /> Départ</label>
                 <select id="s-from" value={from} onChange={(e) => { setFrom(e.target.value); setTo(e.target.value === "" ? "" : e.target.value === "Dakar" ? "Casablanca" : "Dakar"); }}>
-                  <option value="">Toutes les villes</option>
+                  <option value="">Toutes</option>
                   {CITIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
               <div className="sfield">
-                <label htmlFor="s-to"><MapPin size={20} aria-hidden="true" /> <span><b>Destination</b></span></label>
+                <label htmlFor="s-to"><MapPin size={16} aria-hidden="true" /> Destination</label>
                 <select id="s-to" value={to} onChange={(e) => { setTo(e.target.value); setFrom(e.target.value === "" ? "" : e.target.value === "Dakar" ? "Casablanca" : "Dakar"); }}>
-                  <option value="">Toutes les villes</option>
+                  <option value="">Toutes</option>
                   {CITIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
               <div className="sfield">
-                <label htmlFor="s-date"><CalendarDays size={20} aria-hidden="true" /> <span><b>À partir du</b><small>Facultatif</small></span></label>
+                <label htmlFor="s-date"><CalendarDays size={16} aria-hidden="true" /> À partir du</label>
                 <input id="s-date" type="date" value={d} onChange={(e) => setD(e.target.value)} />
               </div>
               <div className="sfield">
-                <label htmlFor="s-kg"><span className="kg-ico" aria-hidden="true">kg</span> <span><b>Poids à envoyer</b><small>Facultatif</small></span></label>
+                <label htmlFor="s-kg"><span className="kg-ico" aria-hidden="true">kg</span> Poids</label>
                 <input id="s-kg" type="number" min="1" step="0.5" inputMode="decimal" value={w} onChange={(e) => setW(e.target.value)} placeholder="Ex. 8" />
               </div>
             </>
