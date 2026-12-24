@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { emailOk } from "@/lib/validation";
 import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
-import Logo from "@/components/Logo";
+import BrandMark from "@/components/BrandMark";
 
 // Connexion de l'espace Voyageur GP : session indépendante de celle du client (autre onglet possible).
 export default function GpConnexion() {
@@ -49,8 +49,9 @@ export default function GpConnexion() {
 
   return (
     <div className="gate">
-      <header className="gate-hero">
-        <Logo size={64} light />
+      <header className="gate-hero bgphoto">
+        <BrandMark size={64} />
+        <div className="gate-brand">GP VOYAGE</div>
         <div className="gate-badge"><Plane size={16} aria-hidden="true" /> Espace Voyageur GP</div>
       </header>
       <main className="gate-body">

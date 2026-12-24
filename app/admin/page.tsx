@@ -76,7 +76,7 @@ export default function AdminDashboard() {
   const [series, setSeries] = useState<SeriesKey>("users");
 
   useEffect(() => {
-    Promise.all([rpcAdmin<Dashboard>("admin_dashboard"), rpcAdmin<Activity>("admin_activity")]).then(([x, y]) => { setD(x); setA(y); }).catch(() => setFailed(true));
+    Promise.all([rpcAdmin<Dashboard>("admin_dashboard"), rpcAdmin<Activity>("admin_activity")]).then(([x, y]) => { if (!y || !Array.isArray(y.days) || y.days.length < 2) throw new Error("bad"); setD(x); setA(y); }).catch(() => setFailed(true));
   }, []);
 
   const todo = d ? d.gp_pending + d.gp_in_review + d.gp_needs_info : 0;

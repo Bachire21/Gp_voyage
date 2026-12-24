@@ -12,7 +12,7 @@ export default function Frame({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { space, known } = useSpace();
   const admin = pathname.startsWith("/admin");
-  const bare = admin || pathname === "/connexion"; // écrans plein cadre sans barre du bas
+  const bare = admin || pathname === "/connexion" || pathname === "/gp/connexion"; // écrans plein cadre sans barre du bas
 
   useEffect(() => {
     if (!known) return;
