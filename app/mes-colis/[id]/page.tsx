@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
 import StatusTimeline from "@/components/StatusTimeline";
+import InvoiceButton from "@/components/InvoiceButton";
+import { INVOICE_STATUSES } from "@/lib/invoice";
+import { MessageCircle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
 import { estimate, parcelTypeLabel } from "@/lib/requests";
@@ -473,18 +476,10 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
 
       {req.trips && (isSender || isTraveler) && (
       <section className="card stack">
-        <h2>Messages</h2>
+        <h2>Messages et facture</h2>
         <div className="notice">Gardez vos échanges et vos paiements sur GP. Ne payez jamais en dehors de la plateforme.</div>
-        <div className="stack" role="log" aria-label="Conversation">
-          {msgs.length === 0 && <span className="muted">Aucun message pour l'instant.</span>}
-          {msgs.map((m) => (
-            <div key={m.id} className={`bubble ${m.author_id === uid ? "me" : "them"}`}>{m.body}</div>
-          ))}
-        </div>
-        <form className="row" onSubmit={sendMsg}>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Écrire un message" aria-label="Votre message" />
-          <button className="btn" style={{ width: 110 }}>Envoyer</button>
-        </form>
+        <Link href={`/messages/${id}`} className="btn"><MessageCircle size={18} aria-hidden="true" />&nbsp;Ouvrir la discussion{msgs.length > 0 ? ` (${msgs.length})` : ""}</Link>
+        {req.transport_price !== null && INVOICE_STATUSES.includes(req.status) && <InvoiceButton requestId={id} />}
       </section>
       )}
 

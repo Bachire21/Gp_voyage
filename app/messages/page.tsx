@@ -100,7 +100,7 @@ export default function Messages() {
           <ul className="convo-list">
             {convos.map((c) => (
               <li key={c.requestId}>
-                <Link href={`/mes-colis/${c.requestId}`} className="convo-row">
+                <Link href={`/messages/${c.requestId}`} className="convo-row">
                   <Avatar path={c.who?.avatar_path} external={c.who?.avatar_url} size={56} name={c.name} />
                   <span className="convo-main">
                     <span className="convo-top"><span className="convo-name">{c.name}</span><time className="muted" dateTime={c.at}>{when(c.at)}</time></span>

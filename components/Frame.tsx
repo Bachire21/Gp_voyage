@@ -24,7 +24,7 @@ export default function Frame({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className={admin ? "shell admin-frame" : "shell"}>{children}</div>
-      {!admin && pathname !== "/gp/connexion" && <TabBar />}
+      {!admin && pathname !== "/gp/connexion" && !pathname.startsWith("/messages/") && <TabBar />}
     </>
   );
 }
