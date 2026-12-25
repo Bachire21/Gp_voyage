@@ -29,7 +29,7 @@ export default function Publier() {
     (async () => {
       const { data: u } = await supabase().auth.getUser();
       if (!u.user) {
-        router.push("/gp/connexion");
+        router.push("/connexion?espace=gp");
         return;
       }
       const { data } = await supabase().from("profiles").select("verification").eq("id", u.user.id).single();

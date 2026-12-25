@@ -112,7 +112,7 @@ export default function InscriptionGp() {
       email,
       password: v.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/gp/connexion`,
+        emailRedirectTo: `${window.location.origin}/connexion?espace=gp`,
         data: {
           account_type: "gp", first_name: v.first.trim(), last_name: v.last.trim(),
           phone: normalizePhone(v.phone, v.country), country: v.country, city: v.city.trim(), terms: true, privacy: true,
@@ -194,7 +194,7 @@ export default function InscriptionGp() {
             </>
           )}
           {done.confirmEmail ? (
-            <Link href="/gp/connexion" className="btn">Aller à la connexion</Link>
+            <Link href="/connexion?espace=gp" className="btn">Aller à la connexion</Link>
           ) : (
             <button className="btn" onClick={() => router.push("/dossier-gp")}>{done.dossierSent ? "Suivre mon dossier" : "Réessayer l'envoi du dossier"}</button>
           )}
@@ -329,7 +329,7 @@ export default function InscriptionGp() {
           {step > 0 && <button type="button" className="btn secondary" onClick={back} disabled={busy}>Précédent</button>}
         </div>
       </form>
-      <Link href="/gp/connexion" className="text-link">J&apos;ai déjà un compte : me connecter</Link>
+      <Link href="/connexion?espace=gp" className="text-link">J&apos;ai déjà un compte : me connecter</Link>
     </main>
   );
 }

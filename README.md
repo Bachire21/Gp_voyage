@@ -110,7 +110,7 @@ Le code est prêt : il manque seulement la configuration chez Google et Supabase
 
 ## Sessions indépendantes et photos d'annonces (`supabase/010_photos_trajets.sql`)
 
-- Chaque espace a sa propre connexion, donc on peut ouvrir un onglet Client, un onglet GP (`/gp/connexion`) et un onglet Administration (`/admin/connexion`) en même temps. Un compte GP ou admin est refusé sur la connexion Client, et inversement.
+- **Une seule adresse pour l’application** (utile pour le Play Store) : `/connexion`, avec deux onglets « Client » et « Voyageur GP ». `/gp/connexion` redirige vers `/connexion?espace=gp`. Les sessions restent indépendantes (cookies distincts), donc un onglet Client et un onglet GP peuvent coexister. L’administration garde `/admin/connexion`, non proposée au public. Un compte GP ou admin est refusé sur l’onglet Client, et inversement.
 - Exécuter `supabase/010_photos_trajets.sql` pour activer les photos des annonces (4 maximum, publiques). Les prix se saisissent en DH (MAD) ou en FCFA (XOF).
 
 ## Nouvelle maquette : annonces, messages non lus, statistiques (`supabase/011_maquette.sql`)

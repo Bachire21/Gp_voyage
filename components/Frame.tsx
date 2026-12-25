@@ -18,8 +18,8 @@ export default function Frame({ children }: { children: React.ReactNode }) {
     if (!known) return;
     if (space === "gp" && (pathname === "/" || pathname === "/envoyer" || pathname === "/mes-colis")) router.replace(pathname === "/" ? "/gp" : "/missions");
     const gpLogin = pathname === "/gp/connexion";
-    if (gpLogin && space === "gp") router.replace("/gp");
-    else if (!gpLogin && space !== "gp" && (pathname === "/gp" || pathname.startsWith("/gp/"))) router.replace(space === "visitor" ? "/gp/connexion" : "/");
+    if ((gpLogin || (pathname === "/connexion" && window.location.search.includes("espace=gp"))) && space === "gp") router.replace("/gp");
+    else if (!gpLogin && space !== "gp" && (pathname === "/gp" || pathname.startsWith("/gp/"))) router.replace(space === "visitor" ? "/connexion?espace=gp" : "/");
   }, [known, space, pathname, router]);
 
   return (

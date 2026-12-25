@@ -38,7 +38,7 @@ export default function RetourAuth() {
       // Les espaces Client et GP n'existent pas encore : accueil en attendant.
       if (p?.role === "admin" || p?.account_type === "gp") {
         await sb.auth.signOut();
-        setError(p?.role === "admin" ? "Ce compte est un compte administrateur : utilisez la connexion Administration (/admin/connexion)." : "Ce compte est un compte Voyageur GP : utilisez la connexion Voyageur GP (/gp/connexion).");
+        setError(p?.role === "admin" ? "Ce compte est un compte administrateur : utilisez la connexion Administration (/admin/connexion)." : "Ce compte est un compte Voyageur GP : utilisez l’onglet Voyageur GP de la page de connexion.");
         return;
       }
       router.replace("/");
