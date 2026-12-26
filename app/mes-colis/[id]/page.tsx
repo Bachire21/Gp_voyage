@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -11,12 +11,16 @@ import { INVOICE_STATUSES } from "@/lib/invoice";
 import { MessageCircle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
-import { estimate, handoverLabel, parcelTypeLabel } from "@/lib/requests";
+import { estimate, expireStaleRequests, handoverLabel, parcelTypeLabel, RESPONSE_HOURS, responseDeadline } from "@/lib/requests";
+import DeliveryDetailsForm from "@/components/DeliveryDetailsForm";
+import HandoverCard, { Agreement } from "@/components/HandoverCard";
 
 const REPORT_CATS = ["Retard", "Colis endommagé", "Colis perdu", "Voyageur injoignable", "Prix ou paiement", "Autre"];
 
 type Req = {
   id: string;
+  created_at: string;
+  trip_id: string | null;
   status: string;
   weight_kg: number;
   description: string;
@@ -47,7 +51,7 @@ type Proposal = {
 type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string };
 const OPEN = ["awaiting_gp", "proposals_received"];
 type MyReport = { id: string; reason: string; status: string; created_at: string };
-type Contacts = { handover_mode?: string | null; pickup_address: string; delivery_address: string; recipient_first_name: string; recipient_last_name: string; recipient_phone: string; recipient_note: string | null };
+type Contacts = { handover_mode?: string | null; pickup_address: string | null; delivery_address: string | null; recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null };
 type Msg = { id: string; author_id: string; body: string; created_at: string };
 
 export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
@@ -67,6 +71,9 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   const [reportCat, setReportCat] = useState("");
   const [myReports, setMyReports] = useState<MyReport[]>([]);
   const [contacts, setContacts] = useState<Contacts | null>(null);
+  const [agreement, setAgreement] = useState<Agreement>(null);
+  const [editDetails, setEditDetails] = useState(false);
+  const expiredOnce = useRef(false);
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [note, setNote] = useState("");
@@ -87,9 +94,10 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
       return;
     }
     setUid(u.user.id);
+    if (!expiredOnce.current) { expiredOnce.current = true; await expireStaleRequests(); }
     const { data } = await supabase()
       .from("shipment_requests")
-      .select("id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, parcel_type, quantity, dimensions, instructions, desired_date, trips(flight_date, traveler_id, profiles!traveler_id(full_name))")
+      .select("id, created_at, trip_id, status, weight_kg, description, declared_value_eur, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, parcel_type, quantity, dimensions, instructions, desired_date, trips(flight_date, traveler_id, profiles!traveler_id(full_name))")
       .eq("id", id)
       .single();
     const row = data && (data as unknown as Req).id ? (data as unknown as Req) : null;
@@ -132,6 +140,8 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     } catch {
       /* l'historique reste celui déjà chargé */
     }
+    supabase().from("handover_agreements").select("mode, place, when_text, proposed_by, proposed_at, confirmed_at").eq("request_id", id).maybeSingle()
+      .then((ha: { error: unknown; data: unknown }) => setAgreement(!ha.error && ha.data && typeof ha.data === "object" && !Array.isArray(ha.data) ? (ha.data as Agreement) : null), () => setAgreement(null));
     supabase().from("reports").select("id, reason, status, created_at").eq("request_id", id).eq("author_id", u.user.id).order("created_at", { ascending: false })
       .then((rp: { error: unknown; data: unknown }) => setMyReports(!rp.error && Array.isArray(rp.data) ? (rp.data as MyReport[]) : []), () => setMyReports([]));
   }, [id, router]);
@@ -390,27 +400,69 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         )}
       </section>
 
+      {isSender && req.status === "pending" && req.trips && (
+        <section className="card stack" role="status">
+          <h2>En attente de la réponse du GP</h2>
+          <span>
+            Le GP a reçu votre demande. Réponse attendue avant le <strong>{responseDeadline(req.created_at).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</strong> ({RESPONSE_HOURS} h).
+            Passé ce délai, la demande est annulée automatiquement et vous pourrez choisir un autre GP.
+          </span>
+          <span className="muted">En attendant, vous pouvez discuter avec lui pour préciser votre colis ou convenir de la remise.</span>
+          <Link href={`/messages/${id}`} className="btn"><MessageCircle size={18} aria-hidden="true" />&nbsp;Discuter avec le GP</Link>
+        </section>
+      )}
+      {isSender && req.status === "cancelled" && req.mode !== "open" && history.some((h) => (h.note ?? "").includes("Sans réponse")) && (
+        <section className="card stack" role="status">
+          <h2>Le GP n&apos;a pas répondu</h2>
+          <span>Votre demande a été annulée automatiquement au bout de {RESPONSE_HOURS} h. Rien n&apos;a été facturé. Vous pouvez la renvoyer à un autre GP.</span>
+          <Link href="/trajets" className="btn">Choisir un autre GP</Link>
+        </section>
+      )}
+
       <section className="card stack">
-        <h2>Récupération et livraison</h2>
-        {contacts ? (
+        <h2>Livraison et destinataire</h2>
+        {contacts?.pickup_address && contacts.recipient_phone && !editDetails ? (
           <div className="contact-grid">
-            {handoverLabel(contacts.handover_mode) && <div className="row"><span className="muted">Remise au GP</span><span>{handoverLabel(contacts.handover_mode)}</span></div>}
+            {handoverLabel(contacts.handover_mode) && <div className="row"><span className="muted">Préférence du client</span><span>{handoverLabel(contacts.handover_mode)}</span></div>}
             <div className="row"><span className="muted">Récupération</span><span>{contacts.pickup_address}</span></div>
             <div className="row"><span className="muted">Livraison</span><span>{contacts.delivery_address}</span></div>
             <div className="row"><span className="muted">Destinataire</span><span>{contacts.recipient_first_name} {contacts.recipient_last_name}</span></div>
             <div className="row"><span className="muted">Téléphone</span><a className="inline-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} href={`tel:${contacts.recipient_phone}`}>{contacts.recipient_phone}</a></div>
             {contacts.recipient_note && <div className="row"><span className="muted">Précisions</span><span>{contacts.recipient_note}</span></div>}
+            {isSender && ["accepted", "paid"].includes(req.status) && (
+              <button className="btn secondary" onClick={() => setEditDetails(true)}>Modifier</button>
+            )}
           </div>
+        ) : isSender && ["accepted", "paid"].includes(req.status) && req.trip_id ? (
+          <>
+            <div className="notice">Le GP a accepté votre demande. Renseignez maintenant l&apos;adresse et le destinataire, puis convenez de la remise du colis avec lui.</div>
+            <DeliveryDetailsForm
+              requestId={id}
+              fromCity={req.from_city}
+              toCity={req.to_city}
+              initial={contacts}
+              onDone={() => { setEditDetails(false); setInfo({ type: "ok", text: "Informations enregistrées." }); load(); }}
+              onCancel={editDetails ? () => setEditDetails(false) : undefined}
+            />
+          </>
         ) : (
           <span className="muted">
             {isOutsider
               ? "Les adresses et les coordonnées du destinataire sont visibles par le GP sélectionné."
               : isTraveler && req.status === "pending"
               ? "Les adresses et les coordonnées du destinataire sont visibles après votre acceptation."
+              : isTraveler && ["accepted", "paid"].includes(req.status)
+              ? "Le client n'a pas encore renseigné l'adresse et le destinataire. Vous serez prévenu dès que ce sera fait."
+              : isSender && req.status === "pending"
+              ? "Vous renseignerez l'adresse et le destinataire dès que le GP aura accepté votre demande."
               : "Ces informations ne sont plus affichées pour cette demande."}
           </span>
         )}
       </section>
+
+      {(isSender || isTraveler) && req.trip_id && (["accepted", "paid"].includes(req.status) || agreement) && (
+        <HandoverCard requestId={id} uid={uid} agreement={agreement} editable={["accepted", "paid"].includes(req.status)} otherName={otherName} onChange={load} />
+      )}
 
       {isTraveler && nextAction(req.status) && (
         <div className="card stack">

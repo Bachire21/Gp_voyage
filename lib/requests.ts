@@ -27,7 +27,11 @@ export type ParcelInput = {
   dimensions: string;
   instructions: string;
   desiredDate: string;
-  handoverMode: string; // gp_collects | meeting_point | airport
+};
+
+// Informations de livraison, renseignées APRÈS l'acceptation du GP (complete_request_details).
+export type DeliveryDetails = {
+  handoverMode: string; // préférence : gp_collects | meeting_point | airport (facultatif)
   pickupAddress: string;
   deliveryAddress: string;
   recipientFirst: string;
@@ -37,15 +41,42 @@ export type ParcelInput = {
 };
 
 const detailsOf = (p: ParcelInput) => ({ parcel_type: p.parcelType, quantity: p.quantity, dimensions: p.dimensions, instructions: p.instructions, desired_date: p.desiredDate });
-const contactOf = (p: ParcelInput) => ({
-  handover_mode: p.handoverMode,
-  pickup_address: p.pickupAddress,
-  delivery_address: p.deliveryAddress,
-  recipient_first_name: p.recipientFirst,
-  recipient_last_name: p.recipientLast,
-  recipient_phone: p.recipientPhone,
-  recipient_note: p.recipientNote,
-});
+// La demande de départ ne contient plus de coordonnées : elles se renseignent après l'acceptation.
+const contactOf = (_p: ParcelInput) => ({});
+
+export async function completeDetails(requestId: string, d: DeliveryDetails): Promise<void> {
+  const { error } = await supabase().rpc("complete_request_details", {
+    p_request: requestId,
+    p_contact: {
+      handover_mode: d.handoverMode,
+      pickup_address: d.pickupAddress,
+      delivery_address: d.deliveryAddress,
+      recipient_first_name: d.recipientFirst,
+      recipient_last_name: d.recipientLast,
+      recipient_phone: d.recipientPhone,
+      recipient_note: d.recipientNote,
+    },
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function proposeHandover(requestId: string, mode: string, place: string, when: string): Promise<void> {
+  const { error } = await supabase().rpc("propose_handover", { p_request: requestId, p_mode: mode, p_place: place, p_when: when || null });
+  if (error) throw new Error(error.message);
+}
+
+export async function confirmHandover(requestId: string): Promise<void> {
+  const { error } = await supabase().rpc("confirm_handover", { p_request: requestId });
+  if (error) throw new Error(error.message);
+}
+
+// Annule les demandes directes restées 48 h sans réponse du GP (aucune tâche planifiée nécessaire).
+export async function expireStaleRequests(): Promise<void> {
+  try { await supabase().rpc("expire_stale_requests"); } catch { /* sans effet : la liste s'affiche quand même */ }
+}
+
+export const RESPONSE_HOURS = 48;
+export const responseDeadline = (createdAt: string) => new Date(new Date(createdAt).getTime() + RESPONSE_HOURS * 3600 * 1000);
 
 // Mode B : demande ouverte, sans GP choisi. Les GP compatibles proposent ensuite un tarif.
 export async function createOpenRequest(from: string, to: string, p: ParcelInput): Promise<string> {

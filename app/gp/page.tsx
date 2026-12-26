@@ -6,6 +6,7 @@ import { BadgeCheck, BarChart3, Camera, Clock, FilePen, MapPin, Package, Plane, 
 import Header from "@/components/Header";
 import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
+import { expireStaleRequests } from "@/lib/requests";
 import { useAuthGate } from "@/components/AuthGate";
 import { GP_KIND_LABEL, GP_STATUS_LABEL, GpStatus } from "@/lib/admin";
 import { money } from "@/lib/format";
@@ -33,6 +34,7 @@ export default function GpHome() {
     if (!uid) return;
     (async () => {
       const sb = supabase();
+      await expireStaleRequests();
       const [p, g, c, st, t, r] = await Promise.all([
         sb.from("profiles").select("full_name, avatar_path, avatar_url, verification").eq("id", uid).maybeSingle(),
         sb.from("gp_profiles").select("status, admin_message, kind, bio_pro").eq("user_id", uid).maybeSingle(),

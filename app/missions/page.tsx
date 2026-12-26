@@ -8,7 +8,7 @@ import PageBar from "@/components/PageBar";
 import { useAuthGate } from "@/components/AuthGate";
 import { supabase } from "@/lib/supabase";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
-import { parcelTypeLabel } from "@/lib/requests";
+import { expireStaleRequests, parcelTypeLabel } from "@/lib/requests";
 
 type Mission = {
   id: string;
@@ -58,6 +58,7 @@ export default function Missions() {
   const load = useCallback(async () => {
     if (!uid) return;
     const sb = supabase();
+    await expireStaleRequests(); // annule les demandes restées 48 h sans réponse
     const [m, t, o] = await Promise.all([
       sb
         .from("shipment_requests")

@@ -158,6 +158,13 @@ Exécuter `supabase/014_admin_sections.sql` (après 008 et 009). Il active : **U
 ## 015 — Espace Client : mode de remise du colis (`supabase/015_client.sql`)
 À coller dans Supabase > SQL Editor (traduction du navigateur désactivée), après 007. Relançable sans risque.
 - Ajoute `request_contacts.handover_mode` : `gp_collects` (le GP vient récupérer), `meeting_point` (point de rendez-vous), `airport` (remise à l'aéroport).
-- Le choix est **obligatoire et vérifié côté serveur** pour les deux modes de demande (`create_request`, `create_open_request` via `check_parcel`).
+- Le choix était obligatoire à la création de la demande ; **le script 016 le remplace** par une simple préférence facultative, puis par un accord avec le GP (voir plus bas).
 - Côté application : choix dans l'étape « Remise », rappelé dans le récapitulatif et sur la fiche du colis. Tant que 015 n'est pas exécuté, l'envoi de colis est refusé (« Choisissez comment remettre le colis au voyageur ») : exécutez-le avant de mettre en ligne.
 - Nouveautés sans SQL : page `/factures` (Mes factures, PDF par demande acceptée), signalement avec type de problème (retard, colis endommagé, perdu, voyageur injoignable, prix ou paiement, autre) et liste « Mes signalements » sur la fiche colis.
+
+## 016 — Parcours en deux temps, accord de remise, délai de réponse (`supabase/016_parcours.sql`)
+À coller dans Supabase > SQL Editor (traduction du navigateur désactivée), **après 015**. Relançable sans risque.
+- **Demande courte** : le client n'envoie que le colis (type, poids, contenu, valeur, photos, date souhaitée). L'adresse, le destinataire et le téléphone se renseignent **après l'acceptation du GP** (`complete_request_details`, expéditeur seul, demande acceptée ou payée, avant la prise en charge). Le client ne perd plus de temps si le GP ne répond pas.
+- **Remise convenue avec le GP** (`propose_handover` / `confirm_handover`, table `handover_agreements`) : l'un propose mode, lieu et moment, **l'autre confirme** ; on ne peut pas confirmer sa propre proposition ; une nouvelle proposition remet la confirmation à zéro. Chaque proposition et confirmation apparaît dans la discussion.
+- **Discussion dès la demande**, avant même la réponse du GP.
+- **Délai de 48 h** (`expire_stale_requests`) : une demande directe sans réponse est annulée automatiquement, le client est notifié et peut choisir un autre GP. L'application l'appelle à l'ouverture de « Mes colis », « Mes missions » et de la fiche colis ; aucune tâche planifiée n'est nécessaire (le plan gratuit n'en propose pas).

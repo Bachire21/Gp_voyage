@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, ChevronRight, Package, Truck } from "lucide-react";
 import PageBar from "@/components/PageBar";
 import { supabase } from "@/lib/supabase";
+import { expireStaleRequests } from "@/lib/requests";
 import { STATUS_LABEL, money } from "@/lib/format";
 
 type Req = {
@@ -51,6 +52,7 @@ export default function MesColis() {
         return;
       }
       setUid(u.user.id);
+      await expireStaleRequests(); // annule les demandes restées 48 h sans réponse
       const { data, error } = await supabase()
         .from("shipment_requests")
         .select("id, status, weight_kg, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, created_at, trips(flight_date, traveler_id)")
