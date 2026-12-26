@@ -9,7 +9,7 @@ import FormField from "@/components/FormField";
 import TripCard from "@/components/TripCard";
 import { dateFr, money } from "@/lib/format";
 import { validateImage } from "@/lib/image";
-import { PARCEL_TYPES, ParcelInput, createOpenRequest, createRequest, estimate, parcelTypeLabel, uploadPhotos } from "@/lib/requests";
+import { HANDOVER_MODES, PARCEL_TYPES, ParcelInput, createOpenRequest, createRequest, estimate, handoverLabel, parcelTypeLabel, uploadPhotos } from "@/lib/requests";
 import { DIRECTIONS, TripRow, getTrip, searchTrips } from "@/lib/trips";
 import { Country, DIAL, nameError, normalizePhone, phoneOk } from "@/lib/validation";
 
@@ -39,6 +39,7 @@ function Wizard() {
   const [photos, setPhotos] = useState<File[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
+  const [handoverMode, setHandoverMode] = useState("");
   const [pickupAddress, setPickupAddress] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [desiredDate, setDesiredDate] = useState("");
@@ -127,6 +128,7 @@ function Wizard() {
 
   function validateRemise() {
     const e: Errors = {};
+    if (!HANDOVER_MODES.some((m) => m.value === handoverMode)) e.handoverMode = "Choisissez comment vous remettez le colis au voyageur.";
     if (pickupAddress.trim().length < 3) e.pickupAddress = "Indiquez l'adresse ou le point de récupération.";
     if (deliveryAddress.trim().length < 3) e.deliveryAddress = "Indiquez l'adresse ou le point de livraison.";
     const f = nameError(rFirst, "Le prénom du destinataire");
@@ -182,6 +184,7 @@ function Wizard() {
       dimensions: dimensions.trim(),
       instructions: instructions.trim(),
       desiredDate,
+      handoverMode,
       pickupAddress: pickupAddress.trim(),
       deliveryAddress: deliveryAddress.trim(),
       recipientFirst: rFirst.trim(),
@@ -319,6 +322,16 @@ function Wizard() {
 
       {step === "remise" && (
         <form className="card stack form-card" onSubmit={goRemise} noValidate>
+          <h2>Remise du colis au voyageur</h2>
+          <div className="stack" role="radiogroup" aria-label="Mode de remise du colis" style={{ gap: 8 }}>
+            {HANDOVER_MODES.map((m) => (
+              <label key={m.value} className="handover-opt" data-on={handoverMode === m.value}>
+                <input type="radio" name="handover" value={m.value} checked={handoverMode === m.value} onChange={() => setHandoverMode(m.value)} />
+                <span><strong>{m.label}</strong><span className="muted">{m.hint}</span></span>
+              </label>
+            ))}
+            {errors.handoverMode && <span className="ff-err" role="alert">{errors.handoverMode}</span>}
+          </div>
           <h2>Récupération et livraison</h2>
           <FormField id="pickup" label={`Adresse ou point de récupération (${originCountry})`} value={pickupAddress} onChange={(e) => setPickupAddress(e.target.value)} error={errors.pickupAddress} hint={`Ville de départ : ${from}`} />
           <FormField id="delivery" label={`Adresse ou point de livraison (${destCountry})`} value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} error={errors.deliveryAddress} hint={`Ville d'arrivée : ${to}`} />
@@ -367,6 +380,7 @@ function Wizard() {
           <div className="kv"><span className="muted">Trajet</span><span>{from} → {to}</span></div>
           <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × · {w} kg · {description.trim()}</span></div>
           <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), "EUR")}</span></div>
+          <div className="kv"><span className="muted">Remise au GP</span><span>{handoverLabel(handoverMode)}</span></div>
           <div className="kv"><span className="muted">Récupération</span><span>{pickupAddress.trim()}</span></div>
           <div className="kv"><span className="muted">Livraison</span><span>{deliveryAddress.trim()}</span></div>
           {desiredDate && <div className="kv"><span className="muted">Date souhaitée</span><span>{dateFr(desiredDate)}</span></div>}
@@ -388,6 +402,7 @@ function Wizard() {
           <div className="kv"><span className="muted">Date du vol</span><span>{dateFr(chosen.flight_date)}</span></div>
           <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × · {w} kg · {description.trim()}</span></div>
           <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), "EUR")}</span></div>
+          <div className="kv"><span className="muted">Remise au GP</span><span>{handoverLabel(handoverMode)}</span></div>
           <div className="kv"><span className="muted">Récupération</span><span>{pickupAddress.trim()}</span></div>
           <div className="kv"><span className="muted">Livraison</span><span>{deliveryAddress.trim()}</span></div>
           {desiredDate && <div className="kv"><span className="muted">Date souhaitée</span><span>{dateFr(desiredDate)}</span></div>}

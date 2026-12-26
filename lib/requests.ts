@@ -27,6 +27,7 @@ export type ParcelInput = {
   dimensions: string;
   instructions: string;
   desiredDate: string;
+  handoverMode: string; // gp_collects | meeting_point | airport
   pickupAddress: string;
   deliveryAddress: string;
   recipientFirst: string;
@@ -37,6 +38,7 @@ export type ParcelInput = {
 
 const detailsOf = (p: ParcelInput) => ({ parcel_type: p.parcelType, quantity: p.quantity, dimensions: p.dimensions, instructions: p.instructions, desired_date: p.desiredDate });
 const contactOf = (p: ParcelInput) => ({
+  handover_mode: p.handoverMode,
   pickup_address: p.pickupAddress,
   delivery_address: p.deliveryAddress,
   recipient_first_name: p.recipientFirst,
@@ -86,3 +88,10 @@ export async function uploadPhotos(requestId: string, files: File[]): Promise<nu
   }
   return failed;
 }
+
+export const HANDOVER_MODES: { value: string; label: string; hint: string }[] = [
+  { value: "gp_collects", label: "Le GP vient récupérer le colis", hint: "À votre adresse, à un moment convenu avec lui." },
+  { value: "meeting_point", label: "Rendez-vous à un point convenu", hint: "Un lieu public choisi ensemble (café, gare, relais…)." },
+  { value: "airport", label: "Je remets le colis à l'aéroport", hint: "Avant l'embarquement, à l'heure convenue avec le GP." },
+];
+export const handoverLabel = (v: string | null | undefined) => HANDOVER_MODES.find((m) => m.value === v)?.label ?? null;

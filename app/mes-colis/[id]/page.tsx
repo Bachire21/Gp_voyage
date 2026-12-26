@@ -11,7 +11,9 @@ import { INVOICE_STATUSES } from "@/lib/invoice";
 import { MessageCircle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
-import { estimate, parcelTypeLabel } from "@/lib/requests";
+import { estimate, handoverLabel, parcelTypeLabel } from "@/lib/requests";
+
+const REPORT_CATS = ["Retard", "Colis endommagé", "Colis perdu", "Voyageur injoignable", "Prix ou paiement", "Autre"];
 
 type Req = {
   id: string;
@@ -44,7 +46,8 @@ type Proposal = {
 };
 type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string };
 const OPEN = ["awaiting_gp", "proposals_received"];
-type Contacts = { pickup_address: string; delivery_address: string; recipient_first_name: string; recipient_last_name: string; recipient_phone: string; recipient_note: string | null };
+type MyReport = { id: string; reason: string; status: string; created_at: string };
+type Contacts = { handover_mode?: string | null; pickup_address: string; delivery_address: string; recipient_first_name: string; recipient_last_name: string; recipient_phone: string; recipient_note: string | null };
 type Msg = { id: string; author_id: string; body: string; created_at: string };
 
 export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
@@ -61,6 +64,8 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   const [reviewed, setReviewed] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [showReport, setShowReport] = useState(false);
+  const [reportCat, setReportCat] = useState("");
+  const [myReports, setMyReports] = useState<MyReport[]>([]);
   const [contacts, setContacts] = useState<Contacts | null>(null);
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [history, setHistory] = useState<HistoryRow[]>([]);
@@ -118,17 +123,17 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     if (((m as Msg[]) ?? []).length > 0) supabase().rpc("mark_conversation_read", { p_request: id }).then(() => {});
     const { data: r } = await supabase().from("reviews").select("id").eq("request_id", id).eq("author_id", u.user.id);
     setReviewed((r?.length ?? 0) > 0);
-    const { data: ct } = await supabase()
-      .from("request_contacts")
-      .select("pickup_address, delivery_address, recipient_first_name, recipient_last_name, recipient_phone, recipient_note")
-      .eq("request_id", id)
-      .maybeSingle();
+    const cols = "pickup_address, delivery_address, recipient_first_name, recipient_last_name, recipient_phone, recipient_note";
+    let ct = (await supabase().from("request_contacts").select(`handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
+    if (!ct) ct = (await supabase().from("request_contacts").select(cols).eq("request_id", id).maybeSingle()).data; // colonne absente tant que le script 015 n'est pas exécuté
     setContacts((ct as Contacts) ?? null);
     try {
       setHistory(await fetchHistory(id));
     } catch {
       /* l'historique reste celui déjà chargé */
     }
+    supabase().from("reports").select("id, reason, status, created_at").eq("request_id", id).eq("author_id", u.user.id).order("created_at", { ascending: false })
+      .then((rp: { error: unknown; data: unknown }) => setMyReports(!rp.error && Array.isArray(rp.data) ? (rp.data as MyReport[]) : []), () => setMyReports([]));
   }, [id, router]);
 
   useEffect(() => {
@@ -266,11 +271,14 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
 
   async function report(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase().rpc("report_incident", { p_request: id, p_reason: reportReason });
+    if (!reportCat) { setInfo({ type: "error", text: "Choisissez le type de problème." }); return; }
+    const { error } = await supabase().rpc("report_incident", { p_request: id, p_reason: `[${reportCat}] ${reportReason.trim()}` });
     if (error) setInfo({ type: "error", text: error.message });
     else {
-      setInfo({ type: "ok", text: "Signalement envoyé. L'autre personne est prévenue." });
+      setInfo({ type: "ok", text: "Signalement enregistré. L'autre personne est prévenue et l'équipe GP VOYAGE peut le consulter." });
       setShowReport(false);
+      setReportCat("");
+      setReportReason("");
       load();
     }
   }
@@ -386,6 +394,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         <h2>Récupération et livraison</h2>
         {contacts ? (
           <div className="contact-grid">
+            {handoverLabel(contacts.handover_mode) && <div className="row"><span className="muted">Remise au GP</span><span>{handoverLabel(contacts.handover_mode)}</span></div>}
             <div className="row"><span className="muted">Récupération</span><span>{contacts.pickup_address}</span></div>
             <div className="row"><span className="muted">Livraison</span><span>{contacts.delivery_address}</span></div>
             <div className="row"><span className="muted">Destinataire</span><span>{contacts.recipient_first_name} {contacts.recipient_last_name}</span></div>
@@ -483,6 +492,18 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
       </section>
       )}
 
+      {!isOutsider && myReports.length > 0 && (
+        <section className="card stack">
+          <h2>Mes signalements</h2>
+          {myReports.map((r) => (
+            <div key={r.id} className="stack" style={{ gap: 4 }}>
+              <div className="row"><span className="muted">{dateFr(r.created_at)}</span><strong>{r.status === "open" ? "Transmis" : "Traité"}</strong></div>
+              <span>{r.reason}</span>
+            </div>
+          ))}
+        </section>
+      )}
+
       {isOutsider ? null : !showReport ? (
         <button className="btn secondary" style={{ color: "var(--alert)", borderColor: "var(--alert)" }} onClick={() => setShowReport(true)}>
           Signaler un problème
@@ -491,8 +512,15 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         <form className="card stack" onSubmit={report}>
           <h2>Signaler un problème</h2>
           <label className="field">
+            Type de problème
+            <select value={reportCat} onChange={(e) => setReportCat(e.target.value)} required>
+              <option value="">Choisir…</option>
+              {REPORT_CATS.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <label className="field">
             Que s'est-il passé ?
-            <textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} required />
+            <textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} required minLength={5} maxLength={900} />
           </label>
           <button className="btn danger">Envoyer le signalement</button>
         </form>

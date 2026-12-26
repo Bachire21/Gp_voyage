@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck, Bell, Camera, CalendarCheck, Heart, ChevronRight, CircleHelp, History, Info, LogOut, Package,
-  PencilLine, Plane, Settings, ShieldCheck, Star, UserRound, ArrowLeftRight } from "lucide-react";
+  PencilLine, Plane, Settings, ShieldCheck, Star, UserRound, ArrowLeftRight, Receipt } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useMyProfile } from "@/lib/useMyProfile";
 import Avatar from "@/components/Avatar";
@@ -132,6 +132,7 @@ export default function Profil() {
         {isGp && <MenuItem href="/dossier-gp" Icon={BadgeCheck} label="Mon dossier GP" />}
         {(isGp || hasTrips) && <MenuItem href="/missions" Icon={Plane} label="Mes missions GP" />}
         <MenuItem href="/reservations" Icon={CalendarCheck} label="Mes réservations" />
+        <MenuItem href="/factures" Icon={Receipt} label="Mes factures" />
         <MenuItem href="/historique" Icon={History} label="Mon historique" />
         <MenuItem href="/notifications" Icon={Bell} label="Notifications" />
         <MenuItem href="/parametres" Icon={Settings} label="Paramètres" />

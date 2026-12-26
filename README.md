@@ -154,3 +154,10 @@ Exécuter `supabase/013_messages_client.sql` (dépend de 011) pour les pastilles
 ## 014 — Sections Administration
 
 Exécuter `supabase/014_admin_sections.sql` (après 008 et 009). Il active : **Utilisateurs** (recherche, filtre, lecture seule), **Annonces GP** (liste, retrait avec motif obligatoire, refusé s'il reste des colis en cours, journalisé), **Demandes de colis** (vue d'ensemble, lecture seule) et **Paramètres** (documents d'identité obligatoires ou non pour les GP).
+
+## 015 — Espace Client : mode de remise du colis (`supabase/015_client.sql`)
+À coller dans Supabase > SQL Editor (traduction du navigateur désactivée), après 007. Relançable sans risque.
+- Ajoute `request_contacts.handover_mode` : `gp_collects` (le GP vient récupérer), `meeting_point` (point de rendez-vous), `airport` (remise à l'aéroport).
+- Le choix est **obligatoire et vérifié côté serveur** pour les deux modes de demande (`create_request`, `create_open_request` via `check_parcel`).
+- Côté application : choix dans l'étape « Remise », rappelé dans le récapitulatif et sur la fiche du colis. Tant que 015 n'est pas exécuté, l'envoi de colis est refusé (« Choisissez comment remettre le colis au voyageur ») : exécutez-le avant de mettre en ligne.
+- Nouveautés sans SQL : page `/factures` (Mes factures, PDF par demande acceptée), signalement avec type de problème (retard, colis endommagé, perdu, voyageur injoignable, prix ou paiement, autre) et liste « Mes signalements » sur la fiche colis.
