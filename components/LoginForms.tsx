@@ -37,23 +37,21 @@ export function ClientLoginForm() {
   const router = useRouter();
   const f = useLoginFields();
   const [msg, setMsg] = useState<string | null>(null);
-  const [user, setUser] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true);
 
-  async function refresh() {
-    const { data } = await supabase().auth.getUser();
-    if (data.user) {
-      setUser(data.user.email ?? "");
-      const { data: p } = await supabase().from("profiles").select("role, account_type").eq("id", data.user.id).single();
-      return p;
-    }
-    setUser(null);
-    return null;
-  }
-
+  // Confidentialité : la page de connexion n'affiche jamais l'adresse e-mail d'une session ouverte.
+  // Un client déjà connecté est renvoyé à l'accueil ; une session d'un autre type (GP, admin) est fermée silencieusement dans cet espace.
   useEffect(() => {
     if (window.location.hash === "#inscription") { router.replace("/inscription"); return; }
-    refresh();
+    (async () => {
+      const { data } = await supabase().auth.getUser();
+      if (!data.user) { setChecking(false); return; }
+      const { data: p } = await supabase().from("profiles").select("role, account_type").eq("id", data.user.id).maybeSingle();
+      if (p && p.role !== "admin" && p.account_type !== "gp") { router.replace("/"); return; }
+      await supabase().auth.signOut();
+      setChecking(false);
+    })().catch(() => setChecking(false));
   }, [router]);
 
   async function submit(e: React.FormEvent) {
@@ -62,30 +60,24 @@ export function ClientLoginForm() {
     if (!f.check()) return;
     setBusy(true);
     const res = await supabase().auth.signInWithPassword({ email: f.email.trim().toLowerCase(), password: f.password });
-    if (res.error) { setBusy(false); setMsg(authError(res.error.message)); return; }
-    const p = await refresh();
-    setBusy(false);
+    if (res.error || !res.data.user) { setBusy(false); setMsg(authError(res.error?.message ?? "")); return; }
+    const { data: p } = await supabase().from("profiles").select("role, account_type").eq("id", res.data.user.id).maybeSingle();
     if (p?.role === "admin" || p?.account_type === "gp") {
       await supabase().auth.signOut();
-      setUser(null);
+      setBusy(false);
       setMsg(p?.role === "admin" ? "Ce compte est un compte administrateur : utilisez la connexion Administration." : "Ce compte est un compte Voyageur GP : choisissez l'onglet « Voyageur GP » ci-dessus.");
       return;
     }
     router.push("/");
   }
 
+  if (checking) return <span className="muted">Chargement…</span>;
   return (
     <>
       <div>
         <h1 style={{ margin: 0, fontSize: 24 }}>Bienvenue</h1>
         <p className="muted" style={{ margin: "4px 0 0" }}>Connectez-vous pour envoyer un colis et suivre vos demandes.</p>
       </div>
-      {user && (
-        <div className="notice stack">
-          <span>Vous êtes déjà connecté avec <strong>{user}</strong>. Pour utiliser un autre compte, connectez-vous ci-dessous : la session actuelle sera remplacée.</span>
-          <Link href="/profil" className="btn secondary">Rester avec ce compte</Link>
-        </div>
-      )}
       <form className="stack" onSubmit={submit} noValidate>
         <FormField id="email" label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={f.email} onChange={(e) => f.setEmail(e.target.value)} error={f.errs.email} />
         <PasswordField id="password" label="Mot de passe" autoComplete="current-password" value={f.password} onChange={f.setPassword} error={f.errs.password} />
