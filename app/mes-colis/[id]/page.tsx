@@ -14,6 +14,8 @@ import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
 import { estimate, expireStaleRequests, handoverLabel, parcelTypeLabel, RESPONSE_HOURS, responseDeadline } from "@/lib/requests";
 import DeliveryDetailsForm from "@/components/DeliveryDetailsForm";
 import HandoverCard, { Agreement } from "@/components/HandoverCard";
+import CodeEntry from "@/components/CodeEntry";
+import ClientCodeCard from "@/components/ClientCodeCard";
 
 const REPORT_CATS = ["Retard", "Colis endommagé", "Colis perdu", "Voyageur injoignable", "Prix ou paiement", "Autre"];
 
@@ -51,7 +53,7 @@ type Proposal = {
 type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string };
 const OPEN = ["awaiting_gp", "proposals_received"];
 type MyReport = { id: string; reason: string; status: string; created_at: string };
-type Contacts = { handover_mode?: string | null; pickup_address: string | null; delivery_address: string | null; recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null };
+type Contacts = { pickup_city?: string | null; delivery_city?: string | null; handover_mode?: string | null; pickup_address: string | null; delivery_address: string | null; recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null };
 type Msg = { id: string; author_id: string; body: string; created_at: string };
 
 export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
@@ -60,9 +62,9 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   const [uid, setUid] = useState<string | null>(null);
   const [req, setReq] = useState<Req | null>(null);
   const [code, setCode] = useState<string | null>(null);
+  const [pickupCode, setPickupCode] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
-  const [codeInput, setCodeInput] = useState("");
   const [rating, setRating] = useState("5");
   const [comment, setComment] = useState("");
   const [reviewed, setReviewed] = useState(false);
@@ -124,15 +126,18 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         setMyTrips(((mt as MyTrip[]) ?? []).filter((t) => !row.desired_date || row.desired_date <= t.flight_date));
       }
     }
-    const { data: c } = await supabase().from("delivery_codes").select("code").eq("request_id", id).maybeSingle();
+    let { data: c } = await supabase().from("delivery_codes").select("code, pickup_code").eq("request_id", id).maybeSingle();
+    if (!c) c = (await supabase().from("delivery_codes").select("code").eq("request_id", id).maybeSingle()).data as typeof c; // pickup_code absent tant que 017 n'est pas exécuté
     setCode(c?.code ?? null);
+    setPickupCode((c as { pickup_code?: string } | null)?.pickup_code ?? null);
     const { data: m } = await supabase().from("messages").select("id, author_id, body, created_at").eq("request_id", id).order("created_at");
     setMsgs((m as Msg[]) ?? []);
     if (((m as Msg[]) ?? []).length > 0) supabase().rpc("mark_conversation_read", { p_request: id }).then(() => {});
     const { data: r } = await supabase().from("reviews").select("id").eq("request_id", id).eq("author_id", u.user.id);
     setReviewed((r?.length ?? 0) > 0);
     const cols = "pickup_address, delivery_address, recipient_first_name, recipient_last_name, recipient_phone, recipient_note";
-    let ct = (await supabase().from("request_contacts").select(`handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
+    let ct = (await supabase().from("request_contacts").select(`pickup_city, delivery_city, handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
+    if (!ct) ct = (await supabase().from("request_contacts").select(`handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
     if (!ct) ct = (await supabase().from("request_contacts").select(cols).eq("request_id", id).maybeSingle()).data; // colonne absente tant que le script 015 n'est pas exécuté
     setContacts((ct as Contacts) ?? null);
     try {
@@ -193,16 +198,25 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     else load();
   }
 
-  async function confirm() {
+  async function confirm(c: string) {
     setBusy(true);
-    const { data, error } = await supabase().rpc("confirm_delivery", { p_request: id, p_code: codeInput.trim() });
+    const { data, error } = await supabase().rpc("confirm_delivery", { p_request: id, p_code: c.trim() });
     setBusy(false);
     if (error) setInfo({ type: "error", text: error.message });
-    else if (data === "ok") {
-      setInfo({ type: "ok", text: "Livraison confirmée. Merci !" });
-      setCodeInput("");
-    } else if (data === "locked") setInfo({ type: "error", text: "Trop d'essais. Réessayez dans 15 minutes." });
+    else if (data === "ok") setInfo({ type: "ok", text: "Livraison confirmée. Merci !" });
+    else if (data === "locked") setInfo({ type: "error", text: "Trop d'essais. Réessayez dans 15 minutes." });
     else setInfo({ type: "error", text: "Code incorrect. Vérifiez-le avec le destinataire." });
+    load();
+  }
+
+  async function confirmPickup(c: string) {
+    setBusy(true);
+    const { data, error } = await supabase().rpc("confirm_pickup", { p_request: id, p_code: c.trim() });
+    setBusy(false);
+    if (error) setInfo({ type: "error", text: error.message });
+    else if (data === "ok") setInfo({ type: "ok", text: "Prise en charge validée : le colis est maintenant sous votre responsabilité." });
+    else if (data === "locked") setInfo({ type: "error", text: "Trop d'essais. Réessayez dans 15 minutes." });
+    else setInfo({ type: "error", text: "Code incorrect. Demandez au client de vous montrer son QR code." });
     load();
   }
 
@@ -424,8 +438,8 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         {contacts?.pickup_address && contacts.recipient_phone && !editDetails ? (
           <div className="contact-grid">
             {handoverLabel(contacts.handover_mode) && <div className="row"><span className="muted">Préférence du client</span><span>{handoverLabel(contacts.handover_mode)}</span></div>}
-            <div className="row"><span className="muted">Récupération</span><span>{contacts.pickup_address}</span></div>
-            <div className="row"><span className="muted">Livraison</span><span>{contacts.delivery_address}</span></div>
+            <div className="row"><span className="muted">Récupération</span><span>{[contacts.pickup_city, contacts.pickup_address].filter(Boolean).join(" — ")}</span></div>
+            <div className="row"><span className="muted">Livraison</span><span>{[contacts.delivery_city, contacts.delivery_address].filter(Boolean).join(" — ")}</span></div>
             <div className="row"><span className="muted">Destinataire</span><span>{contacts.recipient_first_name} {contacts.recipient_last_name}</span></div>
             <div className="row"><span className="muted">Téléphone</span><a className="inline-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} href={`tel:${contacts.recipient_phone}`}>{contacts.recipient_phone}</a></div>
             {contacts.recipient_note && <div className="row"><span className="muted">Précisions</span><span>{contacts.recipient_note}</span></div>}
@@ -484,24 +498,46 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         </div>
       )}
 
-      {!isTraveler && code && ["accepted", "paid", "handed_over", "picked_up", "in_transit", "arrived"].includes(req.status) && (
-        <div className="card stack">
-          <h2>Code de livraison</h2>
-          <div className="code" aria-label={`Code ${code.split("").join(" ")}`}>{code}</div>
-          <span className="muted">Donnez ce code au destinataire. Il le remet au voyageur à la réception pour confirmer la livraison. Ne le donnez jamais avant d'avoir reçu votre colis.</span>
-        </div>
+      {isSender && req.trip_id && ["accepted", "paid", "picked_up", "handed_over", "in_transit", "arrived", "delivered", "closed"].includes(req.status) && (
+        <>
+          {pickupCode && ["accepted", "paid"].includes(req.status) && !(contacts?.pickup_address && contacts.recipient_phone) ? (
+            <div className="notice">Renseignez d&apos;abord l&apos;adresse et le destinataire ci-dessus : votre QR code de remise au GP apparaîtra ensuite ici.</div>
+          ) : pickupCode ? (
+            <ClientCodeCard
+              kind="p" requestId={id} code={pickupCode} title="Remise 1 : vous → le GP"
+              done={!["accepted", "paid"].includes(req.status)}
+              text="Quand vous remettez le colis au GP, montrez-lui ce QR code. Il le scanne (ou saisit le code) : c'est ce qui valide la prise en charge. Ne l'envoyez à personne à l'avance."
+            />
+          ) : null}
+          {code && (
+            <ClientCodeCard
+              kind="d" requestId={id} code={code} title="Remise 2 : le GP → votre destinataire"
+              done={["delivered", "closed"].includes(req.status)}
+              text="Donnez ce QR code ou ce code au destinataire. Il le remet au GP à la réception pour confirmer la livraison. Ne le donnez jamais avant d'avoir reçu le colis."
+              shareText={`GP VOYAGE : voici le code à remettre au voyageur quand vous recevrez le colis ${req.from_city} → ${req.to_city}.`}
+            />
+          )}
+        </>
+      )}
+
+      {isTraveler && ["accepted", "paid"].includes(req.status) && (
+        <CodeEntry
+          kind="p" requestId={id} busy={busy} onSubmit={confirmPickup}
+          title="Remise 1 : prendre le colis en charge"
+          label="Code donné par le client"
+          submitLabel="Valider la prise en charge"
+          help="Le client vous montre son QR code au moment de la remise. Le code est vérifié par le serveur ; après 5 essais incorrects, la saisie est bloquée 15 minutes."
+        />
       )}
 
       {isTraveler && req.status === "arrived" && (
-        <div className="card stack">
-          <h2>Confirmer la livraison</h2>
-          <label className="field">
-            Code donné par le destinataire
-            <input inputMode="numeric" maxLength={6} value={codeInput} onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ""))} />
-          </label>
-          <button className="btn" onClick={confirm} disabled={busy || codeInput.length < 4}>Confirmer</button>
-          <span className="muted">Le code est vérifié par le serveur. Après 5 essais incorrects, la saisie est bloquée 15 minutes.</span>
-        </div>
+        <CodeEntry
+          kind="d" requestId={id} busy={busy} onSubmit={confirm}
+          title="Remise 2 : confirmer la livraison"
+          label="Code donné par le destinataire"
+          submitLabel="Confirmer"
+          help="Le destinataire vous montre son QR code ou vous dicte le code. Le code est vérifié par le serveur ; après 5 essais incorrects, la saisie est bloquée 15 minutes."
+        />
       )}
 
       {((["pending", "accepted", "paid"].includes(req.status) && (isSender || isTraveler)) || (isOpen && isSender)) && (

@@ -168,3 +168,12 @@ Exécuter `supabase/014_admin_sections.sql` (après 008 et 009). Il active : **U
 - **Remise convenue avec le GP** (`propose_handover` / `confirm_handover`, table `handover_agreements`) : l'un propose mode, lieu et moment, **l'autre confirme** ; on ne peut pas confirmer sa propre proposition ; une nouvelle proposition remet la confirmation à zéro. Chaque proposition et confirmation apparaît dans la discussion.
 - **Discussion dès la demande**, avant même la réponse du GP.
 - **Délai de 48 h** (`expire_stale_requests`) : une demande directe sans réponse est annulée automatiquement, le client est notifié et peut choisir un autre GP. L'application l'appelle à l'ouverture de « Mes colis », « Mes missions » et de la fiche colis ; aucune tâche planifiée n'est nécessaire (le plan gratuit n'en propose pas).
+
+## 017 — Colis sécurisé en deux remises + villes libres (`supabase/017_remises_securisees.sql`)
+À coller dans Supabase > SQL Editor (traduction du navigateur désactivée), **après 016**. Relançable sans risque.
+- **Chaîne du colis** : client → GP (remise 1), puis GP → destinataire (remise 2). Chaque remise est validée par un code à 6 chiffres, aussi présenté en **QR code**.
+  - Remise 1 : le client montre son QR (code `pickup_code`), le GP le **scanne ou saisit le code** (`confirm_pickup`). Le GP **ne peut plus** déclarer « colis récupéré » sans ce code (`advance_request` refuse `picked_up`). Les infos du client (adresse, destinataire) doivent être renseignées avant.
+  - Remise 2 : le code de livraison existant (`confirm_delivery`) est maintenant aussi un QR, que le client peut envoyer au destinataire (bouton « Envoyer le code au destinataire »).
+  - Sécurité : codes visibles par le seul client (le GP n'y a jamais accès), 5 essais faux = blocage 15 minutes, un QR d'un autre colis ou d'une autre remise est refusé, chaque validation est inscrite dans l'historique et notifiée.
+  - QR : contenu `gpv:<p|d>:<id du colis>:<code>`, généré dans le navigateur (bibliothèque `qrcode`), scanné par la caméra (bibliothèque `jsqr`, HTTPS requis) ; si la caméra est refusée ou absente, la saisie du code reste possible.
+- **Villes libres** : le client peut renseigner n'importe quelle ville du Maroc ou du Sénégal pour la récupération et la livraison (`pickup_city`, `delivery_city`, obligatoires à l'enregistrement des infos de livraison). Les vols restent Dakar ↔ Casablanca.

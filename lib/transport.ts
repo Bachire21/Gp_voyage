@@ -18,9 +18,9 @@ export function stepIndex(status: string): number {
 }
 
 // Prochaine action du GP (le serveur revérifie toujours la transition).
-export function nextAction(status: string): { to: "picked_up" | "in_transit" | "arrived"; label: string } | null {
+// La prise en charge (picked_up) ne se déclare plus par un bouton : elle se valide avec le code / QR du client (confirm_pickup).
+export function nextAction(status: string): { to: "in_transit" | "arrived"; label: string } | null {
   switch (EQUIV[status] ?? status) {
-    case "accepted": return { to: "picked_up", label: "J'ai récupéré le colis" };
     case "picked_up": return { to: "in_transit", label: "Je pars avec le colis" };
     case "in_transit": return { to: "arrived", label: "Je suis arrivé à destination" };
     default: return null;

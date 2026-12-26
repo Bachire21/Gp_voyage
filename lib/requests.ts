@@ -32,7 +32,9 @@ export type ParcelInput = {
 // Informations de livraison, renseignées APRÈS l'acceptation du GP (complete_request_details).
 export type DeliveryDetails = {
   handoverMode: string; // préférence : gp_collects | meeting_point | airport (facultatif)
+  pickupCity: string; // n'importe quelle ville du pays de départ
   pickupAddress: string;
+  deliveryCity: string; // n'importe quelle ville du pays d'arrivée
   deliveryAddress: string;
   recipientFirst: string;
   recipientLast: string;
@@ -49,7 +51,9 @@ export async function completeDetails(requestId: string, d: DeliveryDetails): Pr
     p_request: requestId,
     p_contact: {
       handover_mode: d.handoverMode,
+      pickup_city: d.pickupCity,
       pickup_address: d.pickupAddress,
+      delivery_city: d.deliveryCity,
       delivery_address: d.deliveryAddress,
       recipient_first_name: d.recipientFirst,
       recipient_last_name: d.recipientLast,
