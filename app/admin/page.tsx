@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, BarChart3, ChevronRight, Megaphone, Package, ShieldAlert, ShieldCheck, TrendingDown, TrendingUp, UserPlus, Users, XCircle } from "lucide-react";
+import { BadgeCheck, ChevronRight, Megaphone, Package, ShieldAlert, ShieldCheck, TrendingDown, TrendingUp, UserPlus, Users, XCircle } from "lucide-react";
 import { Dashboard, rpcAdmin } from "@/lib/admin";
 import { ago } from "@/lib/format";
+import { PageHead, Segmented } from "@/components/admin/ui";
 
 type Day = { day: string; users: number; trips: number; requests: number };
 type Week = Record<"users" | "users_prev" | "trips" | "trips_prev" | "requests" | "requests_prev" | "gp_validated" | "gp_validated_prev", number>;
@@ -50,14 +51,14 @@ function Chart({ days, k }: { days: Day[]; k: SeriesKey }) {
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${SERIES[k]} sur les 7 derniers jours : ${vals.join(", ")}`} className="chart">
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={PL} x2={W - PR} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,.18)" strokeWidth="1" strokeDasharray={t === 0 ? undefined : "3 4"} />
-          <text x={PL - 6} y={y(t) + 3.5} textAnchor="end" fontSize="10" fill="rgba(255,255,255,.8)">{t}</text>
+          <line x1={PL} x2={W - PR} y1={y(t)} y2={y(t)} className="ch-grid" strokeWidth="1" strokeDasharray={t === 0 ? undefined : "3 4"} />
+          <text x={PL - 6} y={y(t) + 3.5} textAnchor="end" fontSize="10" className="ch-txt">{t}</text>
         </g>
       ))}
-      <path d={`${line} L${x(days.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill="rgba(46, 204, 140, .22)" stroke="none" />
-      <path d={line} fill="none" stroke="#2ecc8c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      {vals.map((v, i) => (<g key={i}><circle cx={x(i)} cy={y(v)} r="3.5" fill="#fff" stroke="#2ecc8c" strokeWidth="2" />{v > 0 && <text x={x(i)} y={y(v) - 8} textAnchor="middle" fontSize="10" fill="#fff" fontWeight="700">{v}</text>}</g>))}
-      {days.map((d, i) => (<text key={d.day} x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="rgba(255,255,255,.9)">{label(d.day)}</text>))}
+      <path d={`${line} L${x(days.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} className="ch-area" stroke="none" />
+      <path d={line} fill="none" className="ch-line" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {vals.map((v, i) => (<g key={i}><circle cx={x(i)} cy={y(v)} r="3.5" className="ch-dot" strokeWidth="2" />{v > 0 && <text x={x(i)} y={y(v) - 8} textAnchor="middle" fontSize="10" className="ch-val" fontWeight="700">{v}</text>}</g>))}
+      {days.map((d, i) => (<text key={d.day} x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" className="ch-txt">{label(d.day)}</text>))}
     </svg>
   );
 }
@@ -81,52 +82,61 @@ export default function AdminDashboard() {
 
   const todo = d ? d.gp_pending + d.gp_in_review + d.gp_needs_info : 0;
 
+  const kpis = d && a ? [
+    { Icon: Users, tone: "g", v: d.users_total, l: "Utilisateurs", now: a.week.users, prev: a.week.users_prev },
+    { Icon: Megaphone, tone: "b", v: d.trips_open, l: "Annonces GP ouvertes", now: a.week.trips, prev: a.week.trips_prev },
+    { Icon: Package, tone: "o", v: d.requests_total, l: "Demandes de colis", now: a.week.requests, prev: a.week.requests_prev },
+    { Icon: BadgeCheck, tone: "g", v: d.gps_approved, l: "GP validés", now: a.week.gp_validated, prev: a.week.gp_validated_prev },
+  ] : [];
+  const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
   return (
-    <div className="stack adm">
+    <div className="stack">
+      <PageHead title="Tableau de bord" sub={`Vue d'ensemble de la plateforme · ${today}`} />
       {failed && <div className="error" role="alert">Impossible de charger les chiffres pour le moment.</div>}
-      {!failed && !d && <span className="muted">Chargement…</span>}
+      {!failed && !d && <div className="ad-skel" aria-busy="true"><span /><span /><span /></div>}
       {d && a && (
         <>
-          <section className="adm-hero">
-            <header className="adm-hero-head">
-              <BarChart3 size={40} aria-hidden="true" />
-              <div><h1>Tableau de bord</h1><p>Vue d&apos;ensemble de la plateforme</p></div>
-            </header>
-            <div className="adm-tiles">
-              <div className="adm-tile"><Users size={30} color="#1f9d62" aria-hidden="true" /><div><strong>{d.users_total}</strong><span>Utilisateurs</span><Trend now={a.week.users} prev={a.week.users_prev} /></div></div>
-              <div className="adm-tile"><Megaphone size={30} color="#1877f2" aria-hidden="true" /><div><strong>{d.trips_open}</strong><span>Annonces GP ouvertes</span><Trend now={a.week.trips} prev={a.week.trips_prev} /></div></div>
-              <div className="adm-tile"><Package size={30} color="#e8920c" aria-hidden="true" /><div><strong>{d.requests_total}</strong><span>Demandes de colis</span><Trend now={a.week.requests} prev={a.week.requests_prev} /></div></div>
-              <div className="adm-tile"><BadgeCheck size={30} color="#1f9d62" aria-hidden="true" /><div><strong>{d.gps_approved}</strong><span>GP validés</span><Trend now={a.week.gp_validated} prev={a.week.gp_validated_prev} /></div></div>
-            </div>
-            <div className="adm-chart">
-              <div className="chips" role="group" aria-label="Série affichée">
-                {(Object.keys(SERIES) as SeriesKey[]).map((k) => (
-                  <button key={k} className="chip dark" aria-pressed={series === k} onClick={() => setSeries(k)}>{SERIES[k]}</button>
-                ))}
-                <span className="adm-range">7 derniers jours</span>
+          <section className="ad-kpis" aria-label="Indicateurs">
+            {kpis.map((k) => (
+              <div key={k.l} className="ad-card ad-kpi">
+                <span className={`ad-kpi-ico ${k.tone}`}><k.Icon size={22} aria-hidden="true" /></span>
+                <div><span className="ad-kpi-l">{k.l}</span><strong>{k.v}</strong><Trend now={k.now} prev={k.prev} /></div>
               </div>
-              <Chart days={a.days} k={series} />
-            </div>
+            ))}
           </section>
 
-          <h2 className="adm-h"><span className="bar" aria-hidden="true" />Actions rapides</h2>
-          <div className="adm-actions">
-            <Link href="/admin/gp" className="card adm-action"><ShieldCheck size={32} aria-hidden="true" /><span>Valider les comptes GP</span>{todo > 0 && <em>{todo} à traiter</em>}</Link>
-            <Link href="/admin/reclamations" className="card adm-action"><ShieldAlert size={32} aria-hidden="true" /><span>Réclamations</span>{a.reports_open > 0 && <em>{a.reports_open} ouvert{a.reports_open > 1 ? "s" : ""}</em>}</Link>
+          <div className="ad-cols">
+            <section className="ad-card ad-pad" aria-label="Évolution">
+              <div className="ad-card-head">
+                <h2>Évolution sur 7 jours</h2>
+                <Segmented label="Série affichée" value={series} onChange={(v) => setSeries(v as SeriesKey)} options={(Object.keys(SERIES) as SeriesKey[]).map((k) => [k, SERIES[k]])} />
+              </div>
+              <Chart days={a.days} k={series} />
+            </section>
+
+            <section className="ad-card ad-pad" aria-label="À traiter">
+              <div className="ad-card-head"><h2>À traiter</h2></div>
+              <Link href="/admin/gp" className="ad-todo"><span className="ad-kpi-ico g"><ShieldCheck size={20} aria-hidden="true" /></span><span className="grow"><strong>Comptes GP à valider</strong><small>Dossiers en attente, en cours ou à compléter</small></span><b className={todo > 0 ? "on" : ""}>{todo}</b></Link>
+              <Link href="/admin/reclamations" className="ad-todo"><span className="ad-kpi-ico o"><ShieldAlert size={20} aria-hidden="true" /></span><span className="grow"><strong>Réclamations ouvertes</strong><small>Une réponse écrite est envoyée au client</small></span><b className={a.reports_open > 0 ? "on" : ""}>{a.reports_open}</b></Link>
+            </section>
           </div>
 
-          <h2 className="adm-h"><span className="bar" aria-hidden="true" />Activité récente</h2>
-          {a.recent.length === 0 && <div className="notice">Aucune activité récente.</div>}
-          {a.recent.map((r, i) => {
-            const ev = EVENT[r.kind] ?? { text: r.kind, Icon: UserPlus };
-            return (
-              <Link key={i} href={`/admin/gp/${r.user_id}`} className="card app-row">
-                <span className="adm-ico"><ev.Icon size={22} aria-hidden="true" /></span>
-                <span className="grow"><strong>{ev.text}</strong><span className="muted">{r.who ?? "Compte"} · {ago(r.at)}</span></span>
-                <ChevronRight size={18} aria-hidden="true" />
-              </Link>
-            );
-          })}
+          <section className="ad-card ad-pad" aria-label="Activité récente">
+            <div className="ad-card-head"><h2>Activité récente</h2></div>
+            {a.recent.length === 0 && <div className="ad-empty">Aucune activité récente.</div>}
+            {a.recent.map((r, i) => {
+              const ev = EVENT[r.kind] ?? { text: r.kind, Icon: UserPlus };
+              return (
+                <Link key={i} href={`/admin/gp/${r.user_id}`} className="ad-feed">
+                  <span className="adm-ico"><ev.Icon size={20} aria-hidden="true" /></span>
+                  <span className="grow"><strong>{ev.text}</strong><small>{r.who ?? "Compte"}</small></span>
+                  <small>{ago(r.at)}</small>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </Link>
+              );
+            })}
+          </section>
         </>
       )}
     </div>

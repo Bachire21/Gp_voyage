@@ -5,20 +5,27 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BadgeCheck, FileText, LayoutDashboard, LogOut, Megaphone, Menu, Package, Settings, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
 import { useAuthGate } from "@/components/AuthGate";
-import { fetchIsAdmin } from "@/lib/admin";
+import { fetchIsAdmin, rpcAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
 
-type Item = { href?: string; label: string; Icon: typeof Users; exact?: boolean };
-const NAV: Item[] = [
-  { href: "/admin", label: "Tableau de bord", Icon: LayoutDashboard, exact: true },
-  { href: "/admin/utilisateurs", label: "Utilisateurs", Icon: Users },
-  { href: "/admin/gp", label: "Validation des comptes GP", Icon: BadgeCheck },
-  { href: "/admin/annonces", label: "Annonces GP", Icon: Megaphone },
-  { href: "/admin/demandes", label: "Demandes de colis", Icon: Package },
-  { href: "/admin/reclamations", label: "Réclamations", Icon: ShieldAlert },
-  { href: "/admin/contenu", label: "Gestion du contenu", Icon: FileText },
-  { href: "/admin/parametres", label: "Paramètres", Icon: Settings },
+type Item = { href: string; label: string; Icon: typeof Users; exact?: boolean; badge?: "gp" | "reports" };
+const GROUPS: { title: string; items: Item[] }[] = [
+  { title: "Pilotage", items: [{ href: "/admin", label: "Tableau de bord", Icon: LayoutDashboard, exact: true }] },
+  { title: "Comptes", items: [
+    { href: "/admin/utilisateurs", label: "Utilisateurs", Icon: Users },
+    { href: "/admin/gp", label: "Validation GP", Icon: BadgeCheck, badge: "gp" },
+    { href: "/admin/annonces", label: "Annonces GP", Icon: Megaphone },
+  ] },
+  { title: "Opérations", items: [
+    { href: "/admin/demandes", label: "Demandes de colis", Icon: Package },
+    { href: "/admin/reclamations", label: "Réclamations", Icon: ShieldAlert, badge: "reports" },
+  ] },
+  { title: "Plateforme", items: [
+    { href: "/admin/contenu", label: "Gestion du contenu", Icon: FileText },
+    { href: "/admin/parametres", label: "Paramètres", Icon: Settings },
+  ] },
 ];
+const ALL = GROUPS.flatMap((g) => g.items);
 
 // Espace Administration : accès réservé, distinct des espaces Client et Travailleur GP.
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -27,6 +34,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { user, ready } = useAuthGate();
   const [state, setState] = useState<"loading" | "ok" | "denied">("loading");
   const [open, setOpen] = useState(false);
+  const [counts, setCounts] = useState<{ gp: number; reports: number }>({ gp: 0, reports: 0 });
+  const [me, setMe] = useState<string>("");
 
   const uid = user?.id;
   const isLogin = pathname === "/admin/connexion";
@@ -40,6 +49,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [ready, uid, router, isLogin]);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  // Pastilles « à traiter » : chiffres réels de la base, rechargés à chaque changement de page.
+  useEffect(() => {
+    if (state !== "ok") return;
+    Promise.all([rpcAdmin<{ gp_pending: number; gp_in_review: number; gp_needs_info: number }>("admin_dashboard"), rpcAdmin<{ reports_open: number }>("admin_activity")])
+      .then(([d, a]) => setCounts({ gp: d.gp_pending + d.gp_in_review + d.gp_needs_info, reports: a.reports_open ?? 0 }))
+      .catch(() => setCounts({ gp: 0, reports: 0 }));
+  }, [state, pathname]);
+  useEffect(() => {
+    if (state !== "ok" || !uid) return;
+    supabase().from("profiles").select("full_name").eq("id", uid).maybeSingle().then(({ data }: { data: { full_name: string } | null }) => setMe(data?.full_name ?? ""));
+  }, [state, uid]);
 
   // La page de connexion administrateur est publique (elle ne donne accès à rien sans le rôle admin).
   if (isLogin) return <>{children}</>;
@@ -56,30 +77,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  const current = ALL.find((i) => (i.exact ? pathname === i.href : pathname.startsWith(i.href)));
+  const initial = (me || user?.email || "A").trim().charAt(0).toUpperCase();
+
   const nav = (
     <nav aria-label="Menu administration" className="admin-nav">
-      {NAV.map(({ href, label, Icon, exact }) => {
-        const current = href ? (exact ? pathname === href : pathname.startsWith(href)) : false;
-        return href ? (
-          <Link key={label} href={href} className="admin-item" aria-current={current ? "page" : undefined}>
-            <Icon size={20} aria-hidden="true" /> <span>{label}</span>
-          </Link>
-        ) : (
-          <span key={label} className="admin-item soon" aria-disabled="true">
-            <Icon size={20} aria-hidden="true" /> <span>{label}</span> <small>Bientôt</small>
-          </span>
-        );
-      })}
-      <button
-        type="button"
-        className="admin-item"
-        onClick={async () => {
-          await supabase().auth.signOut();
-          window.location.assign("/admin/connexion");
-        }}
-      >
-        <LogOut size={20} aria-hidden="true" /> <span>Déconnexion</span>
-      </button>
+      {GROUPS.map((g) => (
+        <div key={g.title} className="admin-group">
+          <span className="admin-group-title">{g.title}</span>
+          {g.items.map(({ href, label, Icon, exact, badge }) => {
+            const on = exact ? pathname === href : pathname.startsWith(href);
+            const n = badge ? counts[badge] : 0;
+            return (
+              <Link key={href} href={href} className="admin-item" aria-current={on ? "page" : undefined}>
+                <Icon size={19} aria-hidden="true" /> <span>{label}</span>
+                {n > 0 && <b className="admin-count" aria-label={`${n} à traiter`}>{n > 99 ? "99+" : n}</b>}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 
@@ -89,9 +106,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <button type="button" className="admin-burger" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
         </button>
-        <span className="admin-brand"><ShieldCheck size={34} aria-hidden="true" /><span><strong>GP VOYAGE</strong><small>Administration</small></span></span>
+        <span className="admin-crumb">Administration<span aria-hidden="true"> / </span><strong>{current?.label ?? ""}</strong></span>
+        <span className="admin-top-right">
+          <Link href="/" className="admin-site" target="_blank" rel="noopener">Voir le site</Link>
+          <span className="admin-avatar" aria-hidden="true">{initial}</span>
+        </span>
       </header>
-      <aside className="admin-side" data-open={open}>{nav}</aside>
+      <aside className="admin-side" data-open={open}>
+        <div className="admin-brandbox"><ShieldCheck size={30} aria-hidden="true" /><span><strong>GP VOYAGE</strong><small>Administration</small></span></div>
+        {nav}
+        <div className="admin-foot">
+          <div className="admin-who"><span className="admin-avatar" aria-hidden="true">{initial}</span><span><strong>{me || "Administrateur"}</strong><small>{user?.email ?? ""}</small></span></div>
+          <button type="button" className="admin-logout" onClick={async () => { await supabase().auth.signOut(); window.location.assign("/admin/connexion"); }}>
+            <LogOut size={18} aria-hidden="true" /> Déconnexion
+          </button>
+        </div>
+      </aside>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <div className="admin-main">{children}</div>
     </div>

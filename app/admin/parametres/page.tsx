@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PageHead } from "@/components/admin/ui";
+import { PrefsPicker } from "@/components/Prefs";
 import Toggle from "@/components/Toggle";
 import { rpcAdmin } from "@/lib/admin";
 
@@ -33,7 +35,7 @@ export default function Parametres() {
 
   return (
     <div className="stack">
-      <h1>Paramètres</h1>
+      <PageHead title="Paramètres" sub="Règles de la plateforme et préférences d'affichage" />
       {failed && <div className="error" role="alert">Impossible de charger les paramètres. Vérifiez que les scripts 009 et 014 ont été exécutés.</div>}
       {!failed && docs === null && <span className="muted">Chargement…</span>}
       {docs !== null && (
@@ -49,6 +51,7 @@ export default function Parametres() {
         </div>
       )}
       {msg && <div className={msg.type === "ok" ? "notice" : "error"} role={msg.type === "ok" ? "status" : "alert"}>{msg.text}</div>}
+      <PrefsPicker />
       <div className="card stack">
         <strong>Bannière d&apos;accueil</strong>
         <span className="muted">Images, textes et durée de défilement se gèrent dans la gestion du contenu.</span>

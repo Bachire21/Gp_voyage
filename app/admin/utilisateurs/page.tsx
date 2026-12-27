@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Search } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { rpcAdmin } from "@/lib/admin";
+import { PageHead, Pill, Segmented, State, Table } from "@/components/admin/ui";
 
 type U = { id: string; full_name: string; email: string | null; role: string; account_type: string; verification: string; avatar_path: string | null; avatar_url: string | null; created_at: string };
 const FILTERS: [string, string][] = [["", "Tous"], ["client", "Clients"], ["gp", "GP"], ["admin", "Admins"]];
@@ -28,33 +29,33 @@ export default function Utilisateurs() {
 
   return (
     <div className="stack">
-      <h1>Utilisateurs</h1>
-      <form className="hsearch" role="search" onSubmit={(e) => { e.preventDefault(); setApplied(q.trim()); }}>
-        <Search size={20} aria-hidden="true" />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom ou e-mail" aria-label="Rechercher un utilisateur" maxLength={80} />
-        <button type="submit">Chercher</button>
-      </form>
-      <div className="chips" role="group" aria-label="Filtrer par type de compte">
-        {FILTERS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={type === k} onClick={() => setType(k)}>{l}</button>)}
+      <PageHead title="Utilisateurs" sub="Comptes clients, GP et administrateurs (lecture seule)" />
+      <div className="ad-toolbar">
+        <form className="ad-search" role="search" onSubmit={(e) => { e.preventDefault(); setApplied(q.trim()); }}>
+          <Search size={18} aria-hidden="true" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom ou e-mail" aria-label="Rechercher un utilisateur" maxLength={80} />
+          <button type="submit">Chercher</button>
+        </form>
+        <Segmented label="Filtrer par type de compte" value={type} onChange={setType} options={FILTERS} />
       </div>
-      {failed && <div className="error" role="alert">Impossible de charger les utilisateurs. Vérifiez que le script 014_admin_sections.sql a été exécuté.</div>}
-      {!failed && rows === null && <span className="muted">Chargement…</span>}
-      {rows?.length === 0 && <div className="notice">Aucun utilisateur trouvé.</div>}
-      {rows && rows.length > 0 && <span className="muted">{rows.length} compte{rows.length > 1 ? "s" : ""} (100 plus récents maximum)</span>}
-      {rows?.map((u) => {
-        const inner = (
-          <>
-            <Avatar path={u.avatar_path} external={u.avatar_url} size={48} name={u.full_name} />
-            <span className="gp-row-main">
-              <strong>{u.full_name}</strong>
-              <span className="muted">{u.email ?? "—"}</span>
-              <span className="muted">{kind(u)}{u.account_type === "gp" && u.verification === "approved" ? " · vérifié" : ""} · inscrit le {new Date(u.created_at).toLocaleDateString("fr-FR")}</span>
-            </span>
-            {u.account_type === "gp" && <ChevronRight size={18} aria-hidden="true" />}
-          </>
-        );
-        return u.account_type === "gp" ? <Link key={u.id} href={`/admin/gp/${u.id}`} className="card gp-row">{inner}</Link> : <div key={u.id} className="card gp-row">{inner}</div>;
-      })}
+      <State failed={failed} loading={!failed && rows === null} empty={rows?.length === 0} failText="Impossible de charger les utilisateurs. Vérifiez que le script 014_admin_sections.sql a été exécuté." emptyText="Aucun utilisateur trouvé." />
+      {rows && rows.length > 0 && (
+        <>
+          <span className="ad-count">{rows.length} compte{rows.length > 1 ? "s" : ""} (100 plus récents maximum)</span>
+          <Table caption="Utilisateurs" head={["Utilisateur", "E-mail", "Type", "Vérification", "Inscrit le", ""]}>
+            {rows.map((u) => (
+              <tr key={u.id}>
+                <td data-label="Utilisateur"><span className="ad-who"><Avatar path={u.avatar_path} external={u.avatar_url} size={36} name={u.full_name} /><strong>{u.full_name}</strong></span></td>
+                <td data-label="E-mail" className="ad-mono">{u.email ?? "—"}</td>
+                <td data-label="Type"><Pill tone={u.role === "admin" ? "bad" : u.account_type === "gp" ? "move" : "other"}>{kind(u)}</Pill></td>
+                <td data-label="Vérification">{u.account_type === "gp" ? <Pill tone={u.verification === "approved" ? "done" : "wait"}>{u.verification === "approved" ? "Vérifié" : "Non vérifié"}</Pill> : "—"}</td>
+                <td data-label="Inscrit le">{new Date(u.created_at).toLocaleDateString("fr-FR")}</td>
+                <td className="ad-act">{u.account_type === "gp" && <Link href={`/admin/gp/${u.id}`} className="ad-link">Dossier <ChevronRight size={14} aria-hidden="true" /></Link>}</td>
+              </tr>
+            ))}
+          </Table>
+        </>
+      )}
     </div>
   );
 }
