@@ -49,7 +49,7 @@ export default function Annonces() {
       <div className="ad-toolbar">
         <Segmented label="Filtrer par statut" value={status} onChange={(k) => { setRows(null); setStatus(k); }} options={FILTERS} />
       </div>
-      {msg && <div className={msg.type === "ok" ? "notice" : "error"} role={msg.type === "ok" ? "status" : "alert"}>{msg.text}</div>}
+      {msg && <div className={msg.type} role={msg.type === "ok" ? "status" : "alert"}>{msg.text}</div>}
       <State failed={failed} loading={!failed && rows === null} empty={rows?.length === 0} failText="Impossible de charger les annonces. Vérifiez que le script 014_admin_sections.sql a été exécuté." emptyText="Aucune annonce." />
       {rows && rows.length > 0 && (
         <Table caption="Annonces des voyageurs GP" head={["Trajet", "Voyageur GP", "Départ", "Capacité", "Tarif", "Statut", "À surveiller", "Actions"]}>

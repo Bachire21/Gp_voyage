@@ -850,6 +850,30 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .admin-site { white-space: nowrap; }
 @media (max-width: 899px) { .crumb-root { display: none; } .ad-kpis { grid-template-columns: 1fr 1fr; gap: 10px; } .ad-kpi { flex-direction: column; gap: 8px; padding: 12px; } .ad-kpi strong { font-size: 26px; } .admin-site { display: none; } }
 
+.ad-grid2 { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 1000px) { .ad-grid2 { grid-template-columns: 1fr 1fr; } }
+.ad-form { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .ad-form { grid-template-columns: 1fr 1fr; } .ad-form .full { grid-column: 1 / -1; } }
+.ad-form .field { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.ad-form input, .ad-form select, .ad-form textarea { font-weight: 400; font-size: 15px; color: var(--ink); width: 100%; }
+.ad-form input[type="checkbox"] { width: 20px; min-height: 0; }
+.ad-check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.ad-h2 { margin: 6px 0 0; font-size: 18px; }
+.ad-preview { display: flex; flex-direction: column; gap: 6px; }
+
+/* Événements et annonces (affichés dans l'application) */
+.ev-list { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; }
+.ev { position: relative; display: flex; align-items: stretch; border-radius: 16px; overflow: hidden; border: 1px solid #cfe5d8; background: linear-gradient(135deg, #e8f5ee, #fff7e0); box-shadow: var(--shadow); }
+.ev-info { background: #e6f0fb; border-color: #c4dbf2; }
+.ev-alert { background: #fdebe3; border-color: #f2c5b3; }
+.ev-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 6px 12px 14px; color: var(--ink); }
+.ev-emoji { font-size: 30px; line-height: 1; flex: none; }
+.ev-text { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
+.ev-text strong { font-size: 16px; }
+.ev-x { width: 44px; border: 0; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; flex: none; }
+.noticebar { background: #fff3c4; color: #5c4b00; text-align: center; padding: 8px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #ecd98a; }
+.support a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -936,4 +960,8 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 [data-theme="dark"] .ad-pill.other { background: #303332; color:  #9ea9a3; }
 [data-theme="dark"] .dt th { background: #232826; }
 [data-theme="dark"] .dt tbody tr:hover { background: #202623; }
+[data-theme="dark"] .ev { border: 1px solid #3d5446; background: linear-gradient(135deg, #253a2f, #483b15); }
+[data-theme="dark"] .ev-info { background: #1b2d40; border-color: #2e4760; }
+[data-theme="dark"] .ev-alert { background: #442618; border-color: #714432; }
+[data-theme="dark"] .noticebar { background: #62541d; color:  #ead98a; }
 /* === FIN THEME SOMBRE === */

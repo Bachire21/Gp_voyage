@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SupportContact from "@/components/SupportContact";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata = { title: "Aide et assistance · GP VOYAGE" };
@@ -51,6 +52,7 @@ export default function Aide() {
           </details>
         ))}
       </div>
+      <SupportContact title="Nous contacter" />
       <div className="stack">
         <Link href="/politique-colis" className="inline-link">Annulation, remise et réclamations</Link>
         <Link href="/conditions" className="inline-link">Conditions d&apos;utilisation</Link>

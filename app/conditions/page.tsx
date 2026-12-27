@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SupportContact from "@/components/SupportContact";
 
 export const metadata = { title: "Conditions d'utilisation · GP VOYAGE" };
 
@@ -18,7 +19,7 @@ export default function Conditions() {
       <h2>5. Suspension</h2>
       <p>L&apos;administration peut suspendre un compte en cas de fraude, de comportement abusif ou de non-respect des présentes conditions.</p>
       <h2>6. Contact</h2>
-      <p>[Adresse de contact à renseigner par l&apos;éditeur]</p>
+      <SupportContact fallback={<p>[Adresse de contact à renseigner par l&apos;éditeur]</p>} />
     </main>
   );
 }

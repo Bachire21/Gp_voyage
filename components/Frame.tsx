@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import TabBar from "@/components/TabBar";
+import NoticeBar from "@/components/NoticeBar";
 import { useSpace } from "@/lib/useSpace";
 
 // Cadre commun : l'espace Administration a sa propre mise en page (sans barre du bas, pleine largeur).
@@ -24,6 +25,7 @@ export default function Frame({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {!admin && <NoticeBar />}
       <div className={bare ? "shell admin-frame" : "shell"}>{children}</div>
       {!bare && pathname !== "/gp/connexion" && !pathname.startsWith("/messages/") && <TabBar />}
     </>
