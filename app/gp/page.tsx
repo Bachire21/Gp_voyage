@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, BarChart3, Camera, Loader2, PencilLine, Clock, FilePen, MapPin, Package, Plane, Send, Star, Users, XCircle, CalendarDays, Weight } from "lucide-react";
 import Header from "@/components/Header";
-import EventBanner from "@/components/EventBanner";
 import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
 import { expireStaleRequests } from "@/lib/requests";
@@ -88,7 +87,6 @@ export default function GpHome() {
     <>
       <Header gp />
       <main className="stack gp-home">
-        <EventBanner audience="gp" />
         {failed && <div className="error" role="alert">Impossible de charger vos informations pour le moment.</div>}
 
         <section className="gp-profile">

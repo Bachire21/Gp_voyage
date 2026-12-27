@@ -1,5 +1,6 @@
 "use client";
 
+import EventBanner from "@/components/EventBanner";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, ChevronRight, Settings, User as UserIcon } from "lucide-react";
@@ -99,6 +100,7 @@ export default function Header({ gp = false }: { gp?: boolean }) {
             )}
           </div>
         </div>
+        <EventBanner audience={gp ? "gp" : "client"} />
       </header>
 
       {open && (

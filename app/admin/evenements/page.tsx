@@ -6,6 +6,7 @@ import { rpcAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
 import { AppEvent, EVENT_TEMPLATES } from "@/lib/events";
 import { PageHead, Pill, State, Table } from "@/components/admin/ui";
+import { EventItem } from "@/components/EventBanner";
 
 const AUD: Record<string, string> = { all: "Tout le monde", client: "Clients", gp: "Voyageurs GP" };
 const KIND: Record<string, string> = { event: "Événement", info: "Information", alert: "Alerte" };
@@ -59,7 +60,7 @@ export default function Evenements() {
 
   return (
     <div className="stack">
-      <PageHead title="Événements et annonces" sub="Un bandeau s'affiche sur l'accueil entre la date de début et la date de fin, puis disparaît tout seul"
+      <PageHead title="Événements et annonces" sub="Un bandeau animé s'affiche dans l'en-tête de l'accueil entre la date de début et la date de fin, puis disparaît tout seul"
         actions={!f && <button type="button" className="btn" onClick={() => { setMsg(null); setF(blank()); }}><Plus size={18} aria-hidden="true" />&nbsp;Nouvel événement</button>} />
       {msg && <div className={msg.type} role={msg.type === "ok" ? "status" : "alert"}>{msg.text}</div>}
 
@@ -103,7 +104,7 @@ export default function Evenements() {
           </div>
           <div className="ad-preview" aria-label="Aperçu">
             <span className="ad-label">Aperçu</span>
-            <div className={`ev ev-${f.kind}`}><div className="ev-main"><span className="ev-emoji" aria-hidden="true">{f.emoji || (f.kind === "alert" ? "⚠️" : f.kind === "info" ? "ℹ️" : "🎉")}</span><span className="ev-text"><strong>{f.title || "Titre"}</strong><span>{f.message || "Message"}</span></span></div></div>
+            <div className="ad-ticker"><EventItem e={{ title: f.title || "Titre", message: f.message || "Message", kind: f.kind as "event" | "info" | "alert", emoji: f.emoji || null, link_url: null }} /></div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button className="btn" disabled={busy}>{busy ? <><Loader2 size={16} className="spin" aria-hidden="true" /> Enregistrement…</> : "Enregistrer"}</button>
