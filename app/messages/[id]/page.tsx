@@ -3,7 +3,7 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Check, ChevronLeft, Clock, FileDown, Package, Send } from "lucide-react";
+import { AlertCircle, Check, ChevronLeft, Clock, FileDown, MessageCircle, Package, Phone, Send } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { useAuthGate } from "@/components/AuthGate";
 import { INVOICE_STATUSES, downloadInvoice } from "@/lib/invoice";
@@ -46,6 +46,7 @@ export default function Chat({ params }: { params: Promise<{ id: string }> }) {
   const [error, setError] = useState<string | null>(null);
   const [invoiceErr, setInvoiceErr] = useState<string | null>(null);
   const [invoiceBusy, setInvoiceBusy] = useState(false);
+  const [phone, setPhone] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -75,7 +76,11 @@ export default function Chat({ params }: { params: Promise<{ id: string }> }) {
         .eq("id", id)
         .maybeSingle();
       if (error || !data) setError("Conversation introuvable.");
-      else setReq(data as unknown as Req);
+      else {
+        setReq(data as unknown as Req);
+        // Numéro de l'autre partie : fourni par le serveur seulement une fois la demande acceptée.
+        supabase().rpc("counterpart_phone", { p_request: id }).then((r: { error: unknown; data: unknown }) => setPhone(!r.error && typeof r.data === "string" ? r.data : null), () => setPhone(null));
+      }
     })();
     loadMsgs();
     // Pas de temps réel activé : actualisation toutes les 5 secondes tant que l'écran est visible.
@@ -133,6 +138,12 @@ export default function Chat({ params }: { params: Promise<{ id: string }> }) {
           <strong>{other?.full_name ?? "Conversation"}</strong>
           <small>{req ? `${req.from_city} → ${req.to_city}` : ""}</small>
         </span>
+        {phone && (
+          <>
+            <a className="icon-btn" href={`tel:${phone}`} aria-label={`Appeler ${other?.full_name ?? ""}`.trim()} title="Appeler"><Phone size={22} aria-hidden="true" /></a>
+            <a className="icon-btn" href={`https://wa.me/${phone.replace(/\D/g, "")}`} target="_blank" rel="noopener" aria-label="Appeler ou écrire sur WhatsApp" title="WhatsApp"><MessageCircle size={22} aria-hidden="true" /></a>
+          </>
+        )}
         {canInvoice && (
           <button type="button" className="icon-btn" onClick={invoice} disabled={invoiceBusy} aria-label="Télécharger la facture en PDF" title="Télécharger la facture en PDF">
             <FileDown size={22} aria-hidden="true" />

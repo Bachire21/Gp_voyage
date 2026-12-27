@@ -40,6 +40,8 @@ export type DeliveryDetails = {
   recipientLast: string;
   recipientPhone: string; // déjà normalisé (+212… / +221…)
   recipientNote: string;
+  pickupCoords?: { lat: number; lng: number } | null; // position sur la carte (facultative)
+  deliveryCoords?: { lat: number; lng: number } | null;
 };
 
 const detailsOf = (p: ParcelInput) => ({ parcel_type: p.parcelType, quantity: p.quantity, dimensions: p.dimensions, instructions: p.instructions, desired_date: p.desiredDate });
@@ -59,6 +61,8 @@ export async function completeDetails(requestId: string, d: DeliveryDetails): Pr
       recipient_last_name: d.recipientLast,
       recipient_phone: d.recipientPhone,
       recipient_note: d.recipientNote,
+      ...(d.pickupCoords ? { pickup_lat: d.pickupCoords.lat, pickup_lng: d.pickupCoords.lng } : {}),
+      ...(d.deliveryCoords ? { delivery_lat: d.deliveryCoords.lat, delivery_lng: d.deliveryCoords.lng } : {}),
     },
   });
   if (error) throw new Error(error.message);

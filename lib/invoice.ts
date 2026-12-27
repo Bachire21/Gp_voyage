@@ -11,9 +11,19 @@ type Row = {
   from_city: string;
   to_city: string;
   created_at: string;
+  sender_id: string;
+  description: string | null;
+  quantity: number | null;
+  dimensions: string | null;
+  declared_value_eur: number | null;
   sender: { full_name: string } | null;
-  trips: { flight_date: string; profiles: { full_name: string } | null } | null;
+  trips: { flight_date: string; price_per_kg: number | null; traveler_id: string; profiles: { full_name: string } | null } | null;
 };
+type Contacts = {
+  pickup_city: string | null; pickup_address: string | null; delivery_city: string | null; delivery_address: string | null;
+  recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null;
+};
+type Agreement = { mode: string; place: string; when_text: string | null; confirmed_at: string | null };
 
 // Statuts à partir desquels un tarif est convenu (une facture a un sens).
 export const INVOICE_STATUSES = ["accepted", "paid", "handed_over", "picked_up", "in_transit", "arrived", "delivered", "closed"];
@@ -25,9 +35,10 @@ const day = (iso: string) => new Date(iso.slice(0, 10) + "T12:00:00").toLocaleDa
 
 // Génère et télécharge la facture PDF d'une demande, à partir des données réelles (les droits de lecture sont ceux de la base).
 export async function downloadInvoice(requestId: string): Promise<void> {
-  const { data, error } = await supabase()
+  const sb = supabase();
+  const { data, error } = await sb
     .from("shipment_requests")
-    .select("id, status, weight_kg, parcel_type, transport_price, service_fee, currency, from_city, to_city, created_at, sender:profiles!sender_id(full_name), trips(flight_date, profiles!traveler_id(full_name))")
+    .select("id, status, weight_kg, parcel_type, transport_price, service_fee, currency, from_city, to_city, created_at, sender_id, description, quantity, dimensions, declared_value_eur, sender:profiles!sender_id(full_name), trips(flight_date, price_per_kg, traveler_id, profiles!traveler_id(full_name))")
     .eq("id", requestId)
     .maybeSingle();
   if (error || !data) throw new Error("Impossible de lire cette demande.");
@@ -35,72 +46,152 @@ export async function downloadInvoice(requestId: string): Promise<void> {
   if (r.transport_price === null || r.service_fee === null || !r.currency || !INVOICE_STATUSES.includes(r.status)) {
     throw new Error("La facture sera disponible une fois le tarif accepté.");
   }
+  // Informations complémentaires : chacune est facultative, la facture reste valable si l'une manque.
+  const { data: au } = await sb.auth.getUser();
+  const me = au?.user?.id ?? null;
+  const imSender = me === r.sender_id;
+  const [ctR, agR, phR, opR] = await Promise.all([
+    sb.from("request_contacts").select("pickup_city, pickup_address, delivery_city, delivery_address, recipient_first_name, recipient_last_name, recipient_phone").eq("request_id", requestId).maybeSingle(),
+    sb.from("handover_agreements").select("mode, place, when_text, confirmed_at").eq("request_id", requestId).maybeSingle(),
+    me ? sb.from("profile_private").select("phone").eq("user_id", me).maybeSingle() : Promise.resolve({ data: null }),
+    sb.rpc("counterpart_phone", { p_request: requestId }),
+  ]);
+  const ct = (ctR.data ?? null) as Contacts | null;
+  const ag = (agR.data ?? null) as Agreement | null;
+  const myPhone = (phR.data as { phone?: string } | null)?.phone ?? null;
+  const otherPhone = typeof opR.data === "string" ? opR.data : null;
+  const clientPhone = imSender ? myPhone : otherPhone;
+  const gpPhone = imSender ? otherPhone : myPhone;
+  const clientEmail = imSender ? au?.user?.email ?? null : null;
+
   const transport = Number(r.transport_price);
   const fee = Number(r.service_fee);
   const ref = `GPV-${r.id.slice(0, 8).toUpperCase()}`;
+  const unit = r.trips?.price_per_kg ? Number(r.trips.price_per_kg) : transport / Number(r.weight_kg);
 
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210;
-  doc.setFillColor(10, 85, 53);
-  doc.rect(0, 0, W, 34, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.text("GP VOYAGE", 16, 16);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text("Maroc - Sénégal : voyagez, envoyez, connectez-vous", 16, 24);
-  doc.setFontSize(18);
-  doc.setFont("helvetica", "bold");
-  doc.text("FACTURE", W - 16, 18, { align: "right" });
-
-  doc.setTextColor(30, 40, 35);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  let y = 48;
-  const line = (label: string, value: string) => {
+  const LIMIT = 270;
+  const band = () => {
+    doc.setFillColor(10, 85, 53);
+    doc.rect(0, 0, W, 34, "F");
+    doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
-    doc.text(label, 16, y);
+    doc.setFontSize(22);
+    doc.text("GP VOYAGE", 16, 16);
+    doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text(value, 70, y);
-    y += 7;
+    doc.text("Maroc - Sénégal : voyagez, envoyez, connectez-vous", 16, 24);
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.text("FACTURE", W - 16, 18, { align: "right" });
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text(ref, W - 16, 26, { align: "right" });
+    doc.setTextColor(30, 40, 35);
   };
+  band();
+  let y = 46;
+  const room = (h: number) => { if (y + h > LIMIT) { doc.addPage(); band(); y = 46; } };
+  const section = (title: string) => {
+    room(16);
+    y += 3;
+    doc.setFillColor(228, 240, 234);
+    doc.rect(16, y - 5, W - 32, 8, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text(title, 19, y + 0.5);
+    y += 8;
+  };
+  const line = (label: string, value: string | null | undefined) => {
+    const v = (value ?? "").trim() || "Non renseigné";
+    const rows = doc.splitTextToSize(v, W - 32 - 54) as string[];
+    room(rows.length * 5 + 3);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.5);
+    doc.text(label, 19, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(rows, 73, y);
+    y += rows.length * 5 + 2;
+  };
+
+  section("Facture");
   line("Référence", ref);
   line("Date d'émission", day(new Date().toISOString()));
   line("Demande créée le", day(r.created_at));
-  line("Client", r.sender?.full_name ?? "—");
-  line("Voyageur GP", r.trips?.profiles?.full_name ?? "—");
-  line("Trajet", `${r.from_city} -> ${r.to_city}`);
-  if (r.trips) line("Date du vol", day(r.trips.flight_date));
-  line("Poids du colis", `${r.weight_kg} kg`);
+  line("Statut du colis", STATUS_FR[r.status] ?? r.status);
 
-  y += 6;
-  doc.setFillColor(228, 240, 234);
-  doc.rect(16, y - 5, W - 32, 9, "F");
+  section("Client (expéditeur)");
+  line("Nom", r.sender?.full_name);
+  line("Téléphone", clientPhone);
+  if (clientEmail) line("E-mail", clientEmail);
+
+  section("Voyageur GP (transporteur)");
+  line("Nom", r.trips?.profiles?.full_name);
+  line("Téléphone", gpPhone);
+
+  section("Trajet");
+  line("Vol", `${r.from_city} -> ${r.to_city}`);
+  if (r.trips) line("Date du vol", day(r.trips.flight_date));
+
+  section("Colis");
+  line("Type", r.parcel_type);
+  line("Description", r.description);
+  line("Quantité", r.quantity ? String(r.quantity) : null);
+  line("Poids", `${r.weight_kg} kg`);
+  line("Dimensions", r.dimensions);
+  line("Valeur déclarée", r.declared_value_eur !== null ? `${r.declared_value_eur} EUR` : null);
+
+  section("Remise 1 : du client au GP");
+  line("Ville", ct?.pickup_city);
+  line("Adresse", ct?.pickup_address);
+  section("Remise 2 : du GP au destinataire");
+  line("Ville", ct?.delivery_city);
+  line("Adresse", ct?.delivery_address);
+  line("Destinataire", [ct?.recipient_first_name, ct?.recipient_last_name].filter(Boolean).join(" "));
+  line("Téléphone", ct?.recipient_phone);
+  if (ag) line("Remise convenue", `${MODE_FR[ag.mode] ?? ag.mode} : ${ag.place}${ag.when_text ? ` (${ag.when_text})` : ""}${ag.confirmed_at ? "" : " - en attente de confirmation"}`);
+
+  section("Détail du prix");
+  room(40);
   doc.setFont("helvetica", "bold");
-  doc.text("Désignation", 20, y + 1);
-  doc.text("Montant", W - 20, y + 1, { align: "right" });
-  y += 12;
+  doc.text("Désignation", 19, y);
+  doc.text("Montant", W - 19, y, { align: "right" });
+  y += 7;
   doc.setFont("helvetica", "normal");
-  doc.text(`Transport du colis (${r.weight_kg} kg) par le voyageur GP`, 20, y);
-  doc.text(fmt(transport, r.currency), W - 20, y, { align: "right" });
-  y += 8;
-  doc.text("Frais de service GP Voyage", 20, y);
-  doc.text(fmt(fee, r.currency), W - 20, y, { align: "right" });
-  y += 5;
+  doc.text(`Transport : ${r.weight_kg} kg x ${fmt(unit, r.currency)} / kg (tarif fixé par le GP)`, 19, y);
+  doc.text(fmt(transport, r.currency), W - 19, y, { align: "right" });
+  y += 7;
+  doc.text("Frais de service GP Voyage", 19, y);
+  doc.text(fmt(fee, r.currency), W - 19, y, { align: "right" });
+  y += 4;
   doc.setDrawColor(10, 85, 53);
   doc.line(16, y, W - 16, y);
-  y += 9;
+  y += 8;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
-  doc.text("TOTAL", 20, y);
-  doc.text(fmt(transport + fee, r.currency), W - 20, y, { align: "right" });
+  doc.text("TOTAL", 19, y);
+  doc.text(fmt(transport + fee, r.currency), W - 19, y, { align: "right" });
+  y += 9;
 
+  room(24);
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(95, 110, 102);
-  doc.text("Document généré par GP Voyage à partir des informations de la demande. Il ne remplace pas une facture fiscale.", 16, 281);
-  doc.text("Gardez vos échanges et vos paiements sur la plateforme.", 16, 286);
+  const notes = [
+    "Paiement : GP VOYAGE n'encaisse aucun paiement. Le règlement se fait directement entre le client et le voyageur GP, à la remise validée.",
+    "GP VOYAGE est un intermédiaire : ce document est généré à partir des informations de la demande et ne remplace pas une facture fiscale.",
+    "Annulation, remise et réclamations : voir la page « Annulation, remise et réclamations » de l'application.",
+  ];
+  for (const n of notes) {
+    const rows = doc.splitTextToSize(n, W - 32) as string[];
+    room(rows.length * 4 + 2);
+    doc.text(rows, 16, y);
+    y += rows.length * 4 + 2;
+  }
   doc.save(`Facture-${ref}.pdf`);
 }
+
+const MODE_FR: Record<string, string> = { gp_collects: "Le GP vient récupérer le colis", meeting_point: "Point de rendez-vous", airport: "Remise à l'aéroport" };
+const STATUS_FR: Record<string, string> = { accepted: "Acceptée", paid: "Payée", handed_over: "Remis", picked_up: "Pris en charge", in_transit: "En vol", arrived: "Arrivé", delivered: "Livré", closed: "Clôturé" };

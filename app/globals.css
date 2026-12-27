@@ -709,3 +709,9 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .handover-step { display: flex; align-items: center; gap: 10px; }
 .handover-step .dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: #e8efe9; color: #0f5132; flex: none; }
 .handover-step .dot.done { background: #0f5132; color: #fff; }
+
+/* Barre de discussion : plus d'icônes (appeler, WhatsApp, facture, colis) sans écraser le nom */
+.chat-bar { gap: 4px; }
+.chat-bar .icon-btn { width: 40px; min-width: 40px; }
+.chat-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) { .chat-bar .avatar-round { width: 32px !important; height: 32px !important; } }

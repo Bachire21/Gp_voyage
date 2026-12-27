@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { mapLink } from "@/lib/geo";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
 import StatusTimeline from "@/components/StatusTimeline";
 import InvoiceButton from "@/components/InvoiceButton";
@@ -53,7 +54,7 @@ type Proposal = {
 type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string };
 const OPEN = ["awaiting_gp", "proposals_received"];
 type MyReport = { id: string; reason: string; status: string; created_at: string; resolution_note?: string | null };
-type Contacts = { pickup_city?: string | null; delivery_city?: string | null; handover_mode?: string | null; pickup_address: string | null; delivery_address: string | null; recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null };
+type Contacts = { pickup_lat?: number | null; pickup_lng?: number | null; delivery_lat?: number | null; delivery_lng?: number | null; pickup_city?: string | null; delivery_city?: string | null; handover_mode?: string | null; pickup_address: string | null; delivery_address: string | null; recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null };
 type Msg = { id: string; author_id: string; body: string; created_at: string };
 
 export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
@@ -136,7 +137,8 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     const { data: r } = await supabase().from("reviews").select("id").eq("request_id", id).eq("author_id", u.user.id);
     setReviewed((r?.length ?? 0) > 0);
     const cols = "pickup_address, delivery_address, recipient_first_name, recipient_last_name, recipient_phone, recipient_note";
-    let ct = (await supabase().from("request_contacts").select(`pickup_city, delivery_city, handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
+    let ct = (await supabase().from("request_contacts").select(`pickup_lat, pickup_lng, delivery_lat, delivery_lng, pickup_city, delivery_city, handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
+    if (!ct) ct = (await supabase().from("request_contacts").select(`pickup_city, delivery_city, handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
     if (!ct) ct = (await supabase().from("request_contacts").select(`handover_mode, ${cols}`).eq("request_id", id).maybeSingle()).data;
     if (!ct) ct = (await supabase().from("request_contacts").select(cols).eq("request_id", id).maybeSingle()).data; // colonne absente tant que le script 015 n'est pas exécuté
     setContacts((ct as Contacts) ?? null);
@@ -443,8 +445,8 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         {contacts?.pickup_address && contacts.recipient_phone && !editDetails ? (
           <div className="contact-grid">
             {handoverLabel(contacts.handover_mode) && <div className="row"><span className="muted">Préférence du client</span><span>{handoverLabel(contacts.handover_mode)}</span></div>}
-            <div className="row"><span className="muted">Récupération</span><span>{[contacts.pickup_city, contacts.pickup_address].filter(Boolean).join(" — ")}</span></div>
-            <div className="row"><span className="muted">Livraison</span><span>{[contacts.delivery_city, contacts.delivery_address].filter(Boolean).join(" — ")}</span></div>
+            <div className="row"><span className="muted">Récupération</span><span>{[contacts.pickup_city, contacts.pickup_address].filter(Boolean).join(" — ")}{contacts.pickup_lat != null && contacts.pickup_lng != null && <> · <a className="inline-link" href={mapLink(Number(contacts.pickup_lat), Number(contacts.pickup_lng))} target="_blank" rel="noopener">voir sur la carte</a></>}</span></div>
+            <div className="row"><span className="muted">Livraison</span><span>{[contacts.delivery_city, contacts.delivery_address].filter(Boolean).join(" — ")}{contacts.delivery_lat != null && contacts.delivery_lng != null && <> · <a className="inline-link" href={mapLink(Number(contacts.delivery_lat), Number(contacts.delivery_lng))} target="_blank" rel="noopener">voir sur la carte</a></>}</span></div>
             <div className="row"><span className="muted">Destinataire</span><span>{contacts.recipient_first_name} {contacts.recipient_last_name}</span></div>
             <div className="row"><span className="muted">Téléphone</span><a className="inline-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} href={`tel:${contacts.recipient_phone}`}>{contacts.recipient_phone}</a></div>
             {contacts.recipient_note && <div className="row"><span className="muted">Précisions</span><span>{contacts.recipient_note}</span></div>}

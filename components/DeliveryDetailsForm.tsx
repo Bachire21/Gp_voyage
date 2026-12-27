@@ -6,9 +6,11 @@ import FormField from "@/components/FormField";
 import { Country, DIAL, nameError, normalizePhone, phoneOk } from "@/lib/validation";
 import { DeliveryDetails, HANDOVER_MODES, completeDetails } from "@/lib/requests";
 import { CITIES } from "@/lib/cities";
+import AddressField, { Coords } from "@/components/AddressField";
 
 export type SavedContacts = {
   handover_mode?: string | null; pickup_city?: string | null; delivery_city?: string | null; pickup_address: string | null; delivery_address: string | null;
+  pickup_lat?: number | null; pickup_lng?: number | null; delivery_lat?: number | null; delivery_lng?: number | null;
   recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null;
 } | null;
 
@@ -23,6 +25,8 @@ export default function DeliveryDetailsForm({ requestId, fromCity, toCity, initi
   const [deliveryCity, setDeliveryCity] = useState(initial?.delivery_city ?? "");
   const [pickup, setPickup] = useState(initial?.pickup_address ?? "");
   const [delivery, setDelivery] = useState(initial?.delivery_address ?? "");
+  const [pCoords, setPCoords] = useState<Coords>(initial?.pickup_lat != null && initial?.pickup_lng != null ? { lat: Number(initial.pickup_lat), lng: Number(initial.pickup_lng) } : null);
+  const [dCoords, setDCoords] = useState<Coords>(initial?.delivery_lat != null && initial?.delivery_lng != null ? { lat: Number(initial.delivery_lat), lng: Number(initial.delivery_lng) } : null);
   const [first, setFirst] = useState(initial?.recipient_first_name ?? "");
   const [last, setLast] = useState(initial?.recipient_last_name ?? "");
   const [phone, setPhone] = useState(initial?.recipient_phone ?? "");
@@ -47,7 +51,7 @@ export default function DeliveryDetailsForm({ requestId, fromCity, toCity, initi
     if (Object.keys(v).length) return;
     setBusy(true);
     setErr(null);
-    const d: DeliveryDetails = { handoverMode: handover, pickupCity: pickupCity.trim(), pickupAddress: pickup.trim(), deliveryCity: deliveryCity.trim(), deliveryAddress: delivery.trim(), recipientFirst: first.trim(), recipientLast: last.trim(), recipientPhone: phoneNorm, recipientNote: note.trim() };
+    const d: DeliveryDetails = { handoverMode: handover, pickupCity: pickupCity.trim(), pickupAddress: pickup.trim(), deliveryCity: deliveryCity.trim(), deliveryAddress: delivery.trim(), recipientFirst: first.trim(), recipientLast: last.trim(), recipientPhone: phoneNorm, recipientNote: note.trim(), pickupCoords: pCoords, deliveryCoords: dCoords };
     try {
       await completeDetails(requestId, d);
       onDone(); // succès affiché seulement après la confirmation du serveur
@@ -63,11 +67,13 @@ export default function DeliveryDetailsForm({ requestId, fromCity, toCity, initi
       <strong>1. Récupération chez le client ({originCountry})</strong>
       <FormField id="d-pcity" label="Ville de récupération" list="cities-origin" autoComplete="off" value={pickupCity} onChange={(e) => setPickupCity(e.target.value)} error={errors.pickupCity} hint={`N'importe quelle ville du ${originCountry === "Maroc" ? "Maroc" : "Sénégal"} : le colis voyage ensuite depuis ${fromCity}.`} />
       <datalist id="cities-origin">{CITIES[originCountry].map((c) => <option key={c} value={c} />)}</datalist>
-      <FormField id="d-pickup" label="Adresse ou point de récupération" value={pickup} onChange={(e) => setPickup(e.target.value)} error={errors.pickup} />
+      <AddressField id="d-pickup" label="Adresse ou point de récupération" value={pickup} coords={pCoords} country={originCountry} locate error={errors.pickup}
+        onChange={(t, c, city) => { setPickup(t); setPCoords(c); if (city && !pickupCity.trim()) setPickupCity(city); }} />
       <strong>2. Livraison au destinataire ({destCountry})</strong>
       <FormField id="d-dcity" label="Ville de livraison" list="cities-dest" autoComplete="off" value={deliveryCity} onChange={(e) => setDeliveryCity(e.target.value)} error={errors.deliveryCity} hint={`N'importe quelle ville : le colis arrive à ${toCity}, puis le GP et le destinataire conviennent de la remise.`} />
       <datalist id="cities-dest">{CITIES[destCountry].map((c) => <option key={c} value={c} />)}</datalist>
-      <FormField id="d-delivery" label="Adresse ou point de livraison" value={delivery} onChange={(e) => setDelivery(e.target.value)} error={errors.delivery} />
+      <AddressField id="d-delivery" label="Adresse ou point de livraison" value={delivery} coords={dCoords} country={destCountry} error={errors.delivery}
+        onChange={(t, c, city) => { setDelivery(t); setDCoords(c); if (city && !deliveryCity.trim()) setDeliveryCity(city); }} />
       <strong>Destinataire</strong>
       <FormField id="d-first" label="Prénom" autoComplete="off" value={first} onChange={(e) => setFirst(e.target.value)} error={errors.first} />
       <FormField id="d-last" label="Nom" autoComplete="off" value={last} onChange={(e) => setLast(e.target.value)} error={errors.last} />
