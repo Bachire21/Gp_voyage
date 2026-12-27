@@ -106,7 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <button type="button" className="admin-burger" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
         </button>
-        <span className="admin-crumb">Administration<span aria-hidden="true"> / </span><strong>{current?.label ?? ""}</strong></span>
+        <span className="admin-crumb"><span className="crumb-root">Administration<span aria-hidden="true"> / </span></span><strong>{current?.label ?? ""}</strong></span>
         <span className="admin-top-right">
           <Link href="/" className="admin-site" target="_blank" rel="noopener">Voir le site</Link>
           <span className="admin-avatar" aria-hidden="true">{initial}</span>

@@ -848,7 +848,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 
 .dt td strong, .ad-mono strong { white-space: nowrap; }
 .admin-site { white-space: nowrap; }
-@media (max-width: 899px) { .admin-crumb > span { display: none; } .admin-site { display: none; } }
+@media (max-width: 899px) { .crumb-root { display: none; } .ad-kpis { grid-template-columns: 1fr 1fr; gap: 10px; } .ad-kpi { flex-direction: column; gap: 8px; padding: 12px; } .ad-kpi strong { font-size: 26px; } .admin-site { display: none; } }
 
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
