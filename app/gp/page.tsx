@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, BarChart3, Camera, Clock, FilePen, MapPin, Package, Plane, Send, Star, Users, XCircle, CalendarDays, Weight } from "lucide-react";
+import { BadgeCheck, BarChart3, Camera, Loader2, PencilLine, Clock, FilePen, MapPin, Package, Plane, Send, Star, Users, XCircle, CalendarDays, Weight } from "lucide-react";
 import Header from "@/components/Header";
 import EventBanner from "@/components/EventBanner";
 import Avatar from "@/components/Avatar";
@@ -30,6 +30,9 @@ export default function GpHome() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [failed, setFailed] = useState(false);
   const [statsFailed, setStatsFailed] = useState(false);
+  const [editBio, setEditBio] = useState<string | null>(null);
+  const [bioBusy, setBioBusy] = useState(false);
+  const [bioMsg, setBioMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     if (!uid) return;
@@ -64,6 +67,23 @@ export default function GpHome() {
 
   const approved = d?.status === "approved";
 
+  // La présentation ne change à l'écran qu'après la confirmation du serveur ; le statut de vérification reste intact.
+  async function saveBio() {
+    if (editBio === null) return;
+    const v = editBio.trim();
+    if (v.length < 20) { setBioMsg({ type: "error", text: "La présentation doit faire au moins 20 caractères." }); return; }
+    setBioBusy(true); setBioMsg(null);
+    const { error } = await supabase().rpc("gp_update_bio", { p_bio: v });
+    setBioBusy(false);
+    if (error) {
+      setBioMsg({ type: "error", text: /gp_update_bio|schema cache|function/i.test(error.message) ? "Modification indisponible : le script 021_gp_presentation.sql n'a pas encore été exécuté." : error.message });
+      return;
+    }
+    setD((x) => (x ? { ...x, bio_pro: v } : x));
+    setEditBio(null);
+    setBioMsg({ type: "ok", text: "Présentation modifiée." });
+  }
+
   return (
     <>
       <Header gp />
@@ -81,7 +101,23 @@ export default function GpHome() {
             <h1>{me?.full_name ?? "…"} {me?.verification === "approved" && <BadgeCheck size={22} className="verified" aria-label="GP vérifié" />}</h1>
             {approved && <span className="badge"><BadgeCheck size={14} aria-hidden="true" /> GP vérifié</span>}
             <p className="muted">{d ? GP_KIND_LABEL[d.kind] ?? d.kind : "Voyageur GP"}{city ? ` · ${city}` : ""}</p>
-            {d?.bio_pro && <p className="gp-bio">{d.bio_pro}</p>}
+            {editBio === null ? (
+              <>
+                {d?.bio_pro && <p className="gp-bio">{d.bio_pro}</p>}
+                {d && <button type="button" className="inline-link gp-bio-edit" onClick={() => { setBioMsg(null); setEditBio(d.bio_pro); }}><PencilLine size={16} aria-hidden="true" /> Modifier ma présentation</button>}
+              </>
+            ) : (
+              <div className="stack gp-bio-form">
+                <label htmlFor="bio-pro">Ma présentation professionnelle</label>
+                <textarea id="bio-pro" rows={5} maxLength={1000} value={editBio} onChange={(e) => setEditBio(e.target.value)} />
+                <span className="ff-hint" style={{ textAlign: "right" }}>{editBio.trim().length}/1000 · 20 caractères minimum</span>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button type="button" className="btn" onClick={saveBio} disabled={bioBusy}>{bioBusy ? <><Loader2 size={18} className="spin" aria-hidden="true" />&nbsp;Enregistrement…</> : "Enregistrer"}</button>
+                  <button type="button" className="btn secondary" onClick={() => { setEditBio(null); setBioMsg(null); }} disabled={bioBusy}>Annuler</button>
+                </div>
+              </div>
+            )}
+            {bioMsg && <div className={bioMsg.type} role={bioMsg.type === "error" ? "alert" : "status"}>{bioMsg.text}</div>}
           </div>
         </section>
 

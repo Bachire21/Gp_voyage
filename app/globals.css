@@ -874,6 +874,10 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .noticebar { background: #fff3c4; color: #5c4b00; text-align: center; padding: 8px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #ecd98a; }
 .support a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 
+.gp-bio-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: none; border: 0; font-weight: 600; cursor: pointer; }
+.gp-bio-form { width: 100%; text-align: left; }
+.gp-bio-form textarea { width: 100%; }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
