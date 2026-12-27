@@ -52,7 +52,7 @@ type Proposal = {
 };
 type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string };
 const OPEN = ["awaiting_gp", "proposals_received"];
-type MyReport = { id: string; reason: string; status: string; created_at: string };
+type MyReport = { id: string; reason: string; status: string; created_at: string; resolution_note?: string | null };
 type Contacts = { pickup_city?: string | null; delivery_city?: string | null; handover_mode?: string | null; pickup_address: string | null; delivery_address: string | null; recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null };
 type Msg = { id: string; author_id: string; body: string; created_at: string };
 
@@ -147,8 +147,13 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     }
     supabase().from("handover_agreements").select("mode, place, when_text, proposed_by, proposed_at, confirmed_at").eq("request_id", id).maybeSingle()
       .then((ha: { error: unknown; data: unknown }) => setAgreement(!ha.error && ha.data && typeof ha.data === "object" && !Array.isArray(ha.data) ? (ha.data as Agreement) : null), () => setAgreement(null));
-    supabase().from("reports").select("id, reason, status, created_at").eq("request_id", id).eq("author_id", u.user.id).order("created_at", { ascending: false })
-      .then((rp: { error: unknown; data: unknown }) => setMyReports(!rp.error && Array.isArray(rp.data) ? (rp.data as MyReport[]) : []), () => setMyReports([]));
+    supabase().from("reports").select("id, reason, status, created_at, resolution_note").eq("request_id", id).eq("author_id", u.user.id).order("created_at", { ascending: false })
+      .then(async (rp: { error: unknown; data: unknown }) => {
+        if (!rp.error && Array.isArray(rp.data)) return setMyReports(rp.data as MyReport[]);
+        // colonne absente (018 non exécuté) : lecture sans la réponse
+        const fb = await supabase().from("reports").select("id, reason, status, created_at").eq("request_id", id).eq("author_id", u.user.id).order("created_at", { ascending: false });
+        setMyReports(!fb.error && Array.isArray(fb.data) ? (fb.data as MyReport[]) : []);
+      }, () => setMyReports([]));
   }, [id, router]);
 
   useEffect(() => {
@@ -574,7 +579,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
       {req.trips && (isSender || isTraveler) && (
       <section className="card stack">
         <h2>Messages et facture</h2>
-        <div className="notice">Gardez vos échanges et vos paiements sur GP. Ne payez jamais en dehors de la plateforme.</div>
+        <div className="notice">Gardez vos échanges sur GP VOYAGE. Ne donnez jamais un code de remise avant d'avoir remis ou reçu le colis.</div>
         <Link href={`/messages/${id}`} className="btn"><MessageCircle size={18} aria-hidden="true" />&nbsp;Ouvrir la discussion{msgs.length > 0 ? ` (${msgs.length})` : ""}</Link>
         {req.transport_price !== null && INVOICE_STATUSES.includes(req.status) && <InvoiceButton requestId={id} />}
       </section>
@@ -587,6 +592,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
             <div key={r.id} className="stack" style={{ gap: 4 }}>
               <div className="row"><span className="muted">{dateFr(r.created_at)}</span><strong>{r.status === "open" ? "Transmis" : "Traité"}</strong></div>
               <span>{r.reason}</span>
+              {r.resolution_note && <div className="notice"><strong>Réponse de l&apos;équipe :</strong> {r.resolution_note}</div>}
             </div>
           ))}
         </section>

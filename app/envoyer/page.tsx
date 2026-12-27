@@ -345,7 +345,7 @@ function Wizard() {
           <button className="btn" onClick={send} disabled={busy}>
             {busy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Envoi…</> : "Envoyer la demande"}
           </button>
-          <span className="muted">Le paiement en ligne sera ajouté dans une prochaine version : pour l&apos;instant, la demande est envoyée au voyageur sans paiement.</span>
+          <span className="muted">Le paiement en ligne sera ajouté dans une prochaine version : pour l&apos;instant, la demande est envoyée au voyageur sans paiement. <a className="inline-link" href="/politique-colis" target="_blank" rel="noopener">Annulation, remise et réclamations</a>.</span>
         </section>
       )}
     </main>
