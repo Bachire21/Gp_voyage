@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthGate from "@/components/AuthGate";
 import Frame from "@/components/Frame";
+import PrefsProvider from "@/components/Prefs";
 
 export const metadata: Metadata = {
   title: "GP VOYAGE",
@@ -17,11 +18,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        {/* Thème appliqué avant l'affichage (pas de flash blanc en mode sombre) */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("gpv-theme");var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}` }} />
+      </head>
       <body>
-        <AuthGate>
-          <Frame>{children}</Frame>
-        </AuthGate>
+        <PrefsProvider>
+          <AuthGate>
+            <Frame>{children}</Frame>
+          </AuthGate>
+        </PrefsProvider>
       </body>
     </html>
   );

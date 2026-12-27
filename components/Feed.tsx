@@ -8,6 +8,7 @@ import { useAuthGate } from "@/components/AuthGate";
 import { fetchSavedIds } from "@/lib/tripActions";
 import { supabase } from "@/lib/supabase";
 import { withPhotos } from "@/lib/trips";
+import { tr } from "@/lib/i18n";
 
 const PAGE = 5;
 
@@ -67,7 +68,7 @@ export default function Feed() {
   return (
     <section aria-labelledby="feed-title" className="feed">
       <div className="feed-head">
-        <h2 id="feed-title"><span className="bar" aria-hidden="true" />Annonces récentes</h2>
+        <h2 id="feed-title"><span className="bar" aria-hidden="true" />{tr("Annonces récentes")}</h2>
         <Link href="/trajets" className="more">Voir tout <ArrowRight size={18} aria-hidden="true" /></Link>
       </div>
 
@@ -91,7 +92,7 @@ export default function Feed() {
       {moreFailed && <div className="notice">Impossible de charger la suite pour le moment.</div>}
       {more && (
         <button type="button" className="btn secondary" onClick={loadMore} disabled={loadingMore}>
-          {loadingMore ? "Chargement…" : "Voir plus d'annonces"}
+          {loadingMore ? tr("Chargement…") : tr("Voir plus d'annonces")}
         </button>
       )}
       {!user && posts && posts.length > 0 && (

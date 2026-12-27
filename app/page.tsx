@@ -5,6 +5,7 @@ import QuickAccess from "@/components/QuickAccess";
 import Feed from "@/components/Feed";
 import HeroBanner from "@/components/HeroBanner";
 import HomeSearch from "@/components/HomeSearch";
+import { tr } from "@/lib/i18n";
 
 export default function Home() {
   return (
@@ -17,7 +18,7 @@ export default function Home() {
         <Feed />
         <Link href="/publier" className="text-link">
           <Plane size={18} aria-hidden="true" />
-          Vous voyagez bientôt ? Publier un trajet
+          {tr("Vous voyagez bientôt ? Publier un trajet")}
         </Link>
       </main>
     </>

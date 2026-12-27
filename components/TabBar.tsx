@@ -8,6 +8,7 @@ import { useSpace } from "@/lib/useSpace";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
+import { tr } from "@/lib/i18n";
 
 type Tab = {
   href: string;
@@ -77,7 +78,7 @@ export default function TabBar() {
   }
 
   return (
-    <nav className="tabbar" aria-label="Navigation principale">
+    <nav className="tabbar" aria-label={tr("Navigation principale")}>
       <div className="tabbar-inner">
         {tabs.map((tab) => {
           const current = tab.active(pathname);
@@ -93,7 +94,7 @@ export default function TabBar() {
                 <tab.Icon size={24} strokeWidth={current ? 2.4 : 1.9} aria-hidden="true" />
                 {tab.href === "/messages" && unread > 0 && <span className="icon-badge" aria-label={`${unread} message${unread > 1 ? "s" : ""} non lu${unread > 1 ? "s" : ""}`}>{unread > 9 ? "9+" : unread}</span>}
               </span>
-              <span>{tab.label}</span>
+              <span>{tr(tab.label)}</span>
             </Link>
           );
         })}

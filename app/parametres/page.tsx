@@ -9,6 +9,8 @@ import { passwordOk } from "@/lib/validation";
 import PasswordField from "@/components/PasswordField";
 import Toggle from "@/components/Toggle";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { tr } from "@/lib/i18n";
+import { PrefsPicker } from "@/components/Prefs";
 
 type BoolKey = "notif_enabled" | "notif_parcels" | "notif_bookings" | "show_location" | "show_member_since";
 
@@ -34,7 +36,7 @@ export default function Parametres() {
     if (!loading && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, [loading]);
 
-  if (loading) return <main className="muted">Chargement…</main>;
+  if (loading) return <main className="muted">{tr("Chargement…")}</main>;
   if (error || !profile || !user) return <main><div className="error" role="alert">{error ?? "Profil introuvable."}</div></main>;
 
   const hasPassword = (user.app_metadata?.providers as string[] | undefined)?.includes("email") ?? false;
@@ -113,59 +115,61 @@ export default function Parametres() {
 
   return (
     <main className="stack">
-      <Link href="/profil" className="back"><ArrowLeft size={20} aria-hidden="true" /> Retour</Link>
-      <h1>Paramètres</h1>
+      <Link href="/profil" className="back"><ArrowLeft size={20} aria-hidden="true" /> {tr("Retour")}</Link>
+      <h1>{tr("Paramètres")}</h1>
       {toast && <div className={toast.type} role={toast.type === "error" ? "alert" : "status"}>{toast.text}</div>}
 
+      <PrefsPicker />
+
       <section className="card stack" id="compte">
-        <h2>Compte</h2>
-        <div className="kv"><span className="muted">Adresse e-mail</span><span>{user.email}</span></div>
-        <div className="kv"><span className="muted">Téléphone</span><span>{p.phone ?? "Non renseigné"}</span></div>
-        <Link href="/profil/modifier" className="btn secondary">Modifier mes informations</Link>
-        <span className="muted">La modification de l&apos;adresse e-mail sera disponible prochainement.</span>
+        <h2>{tr("Compte")}</h2>
+        <div className="kv"><span className="muted">{tr("Adresse e-mail")}</span><span>{user.email}</span></div>
+        <div className="kv"><span className="muted">{tr("Téléphone")}</span><span>{p.phone ?? tr("Non renseigné")}</span></div>
+        <Link href="/profil/modifier" className="btn secondary">{tr("Modifier mes informations")}</Link>
+        <span className="muted">{tr("La modification de l'adresse e-mail sera disponible prochainement.")}</span>
       </section>
 
       <section className="card stack" id="notifications">
-        <h2>Notifications</h2>
-        <Toggle id="n1" label="Activer les notifications" checked={p.notif_enabled} disabled={disabledAll} onChange={(v) => setFlag("notif_enabled", v)} />
-        <Toggle id="n2" label="Colis" hint="Demandes reçues, colis livrés, demandes refusées." checked={p.notif_parcels} disabled={disabledAll || !p.notif_enabled} onChange={(v) => setFlag("notif_parcels", v)} />
-        <Toggle id="n3" label="Réservations" hint="Demandes acceptées par un voyageur." checked={p.notif_bookings} disabled={disabledAll || !p.notif_enabled} onChange={(v) => setFlag("notif_bookings", v)} />
-        <span className="muted">Elles s&apos;affichent dans la cloche de l&apos;application. Les e-mails et notifications sur le téléphone ne sont pas encore disponibles.</span>
+        <h2>{tr("Notifications")}</h2>
+        <Toggle id="n1" label={tr("Activer les notifications")} checked={p.notif_enabled} disabled={disabledAll} onChange={(v) => setFlag("notif_enabled", v)} />
+        <Toggle id="n2" label={tr("Colis")} hint={tr("Demandes reçues, colis livrés, demandes refusées.")} checked={p.notif_parcels} disabled={disabledAll || !p.notif_enabled} onChange={(v) => setFlag("notif_parcels", v)} />
+        <Toggle id="n3" label={tr("Réservations")} hint={tr("Demandes acceptées par un voyageur.")} checked={p.notif_bookings} disabled={disabledAll || !p.notif_enabled} onChange={(v) => setFlag("notif_bookings", v)} />
+        <span className="muted">{tr("Elles s'affichent dans la cloche de l'application. Les e-mails et notifications sur le téléphone ne sont pas encore disponibles.")}</span>
       </section>
 
       <section className="card stack" id="confidentialite">
-        <h2>Confidentialité</h2>
-        <Toggle id="c1" label="Afficher ma ville et mon pays" hint="Visible sur mon profil public." checked={p.show_location} disabled={disabledAll} onChange={(v) => setFlag("show_location", v)} />
-        <Toggle id="c2" label="Afficher ma date d'inscription" hint="Visible sur mon profil public." checked={p.show_member_since} disabled={disabledAll} onChange={(v) => setFlag("show_member_since", v)} />
-        <span className="muted">Votre nom, votre photo et votre présentation sont publics. Votre e-mail et votre téléphone ne le sont jamais.</span>
-        <Link href={`/profil/${profile.id}`} className="inline-link">Voir mon profil public</Link>
+        <h2>{tr("Confidentialité")}</h2>
+        <Toggle id="c1" label={tr("Afficher ma ville et mon pays")} hint={tr("Visible sur mon profil public.")} checked={p.show_location} disabled={disabledAll} onChange={(v) => setFlag("show_location", v)} />
+        <Toggle id="c2" label={tr("Afficher ma date d'inscription")} hint={tr("Visible sur mon profil public.")} checked={p.show_member_since} disabled={disabledAll} onChange={(v) => setFlag("show_member_since", v)} />
+        <span className="muted">{tr("Votre nom, votre photo et votre présentation sont publics. Votre e-mail et votre téléphone ne le sont jamais.")}</span>
+        <Link href={`/profil/${profile.id}`} className="inline-link">{tr("Voir mon profil public")}</Link>
       </section>
 
       <section className="card stack" id="securite">
-        <h2>Sécurité</h2>
+        <h2>{tr("Sécurité")}</h2>
         <form className="stack" onSubmit={changePassword} noValidate>
-          <h3>{hasPassword ? "Modifier mon mot de passe" : "Définir un mot de passe"}</h3>
+          <h3>{hasPassword ? tr("Modifier mon mot de passe") : tr("Définir un mot de passe")}</h3>
           {!hasPassword && <span className="muted">Votre compte utilise Google. Vous pouvez aussi vous connecter avec un mot de passe.</span>}
-          {hasPassword && <PasswordField id="cur" label="Mot de passe actuel" autoComplete="current-password" value={cur} onChange={setCur} error={pwErr.cur} />}
-          <PasswordField id="pw" label="Nouveau mot de passe" autoComplete="new-password" value={pw} onChange={setPw} error={pwErr.pw} showRules />
-          <PasswordField id="pw2" label="Confirmation" autoComplete="new-password" value={pw2} onChange={setPw2} error={pwErr.pw2} />
+          {hasPassword && <PasswordField id="cur" label={tr("Mot de passe actuel")} autoComplete="current-password" value={cur} onChange={setCur} error={pwErr.cur} />}
+          <PasswordField id="pw" label={tr("Nouveau mot de passe")} autoComplete="new-password" value={pw} onChange={setPw} error={pwErr.pw} showRules />
+          <PasswordField id="pw2" label={tr("Confirmation")} autoComplete="new-password" value={pw2} onChange={setPw2} error={pwErr.pw2} />
           {pwMsg && <div className={pwMsg.type} role={pwMsg.type === "error" ? "alert" : "status"}>{pwMsg.text}</div>}
           <button className="btn" disabled={pwBusy}>
-            {pwBusy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Enregistrement…</> : "Enregistrer le mot de passe"}
+            {pwBusy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Enregistrement…</> : tr("Enregistrer le mot de passe")}
           </button>
         </form>
-        <h3>Appareils connectés</h3>
+        <h3>{tr("Appareils connectés")}</h3>
         <span className="muted">La liste détaillée des appareils n&apos;est pas disponible. Vous pouvez en revanche vous déconnecter ailleurs.</span>
-        <button type="button" className="btn secondary" onClick={() => setConfirm("others")}>Déconnecter mes autres appareils</button>
-        <button type="button" className="btn secondary" onClick={() => setConfirm("all")}>Me déconnecter de tous les appareils</button>
-        <button type="button" className="btn secondary" onClick={() => setConfirm("here")}>Me déconnecter</button>
+        <button type="button" className="btn secondary" onClick={() => setConfirm("others")}>{tr("Déconnecter mes autres appareils")}</button>
+        <button type="button" className="btn secondary" onClick={() => setConfirm("all")}>{tr("Me déconnecter de tous les appareils")}</button>
+        <button type="button" className="btn secondary" onClick={() => setConfirm("here")}>{tr("Me déconnecter")}</button>
       </section>
 
       {confirm && (
         <ConfirmDialog
-          title={confirm === "others" ? "Déconnecter les autres appareils ?" : confirm === "all" ? "Se déconnecter partout ?" : "Se déconnecter ?"}
-          text={confirm === "others" ? "Cet appareil reste connecté. Tous les autres devront se reconnecter." : confirm === "all" ? "Tous vos appareils, y compris celui-ci, seront déconnectés." : "Vous devrez saisir à nouveau votre mot de passe pour revenir."}
-          confirmLabel={confirm === "others" ? "Déconnecter les autres" : "Me déconnecter"}
+          title={confirm === "others" ? tr("Déconnecter les autres appareils ?") : confirm === "all" ? tr("Se déconnecter partout ?") : tr("Se déconnecter ?")}
+          text={confirm === "others" ? "Cet appareil reste connecté. Tous les autres devront se reconnecter." : confirm === "all" ? "Tous vos appareils, y compris celui-ci, seront déconnectés." : tr("Vous devrez saisir à nouveau votre mot de passe pour revenir.")}
+          confirmLabel={confirm === "others" ? tr("Déconnecter les autres") : tr("Me déconnecter")}
           busy={outBusy}
           onConfirm={() => signOut(confirm === "others" ? "others" : confirm === "all" ? "global" : "local")}
           onCancel={() => setConfirm(null)}

@@ -10,6 +10,7 @@ import { useMyProfile } from "@/lib/useMyProfile";
 import Avatar from "@/components/Avatar";
 import PageBar from "@/components/PageBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { tr } from "@/lib/i18n";
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string; author: { full_name: string } | null };
 
@@ -48,7 +49,7 @@ export default function Profil() {
     window.location.assign("/");
   }
 
-  if (loading) return <main className="muted">Chargement…</main>;
+  if (loading) return <main className="muted">{tr("Chargement…")}</main>;
   if (error || !profile) return <main><div className="error" role="alert">{error ?? "Profil introuvable."}</div></main>;
 
   const isGp = profile.account_type === "gp";
@@ -56,7 +57,7 @@ export default function Profil() {
 
   return (
     <>
-    <PageBar title="Mon profil" right={<Link href="/parametres" className="icon-btn" aria-label="Paramètres"><Settings size={22} aria-hidden="true" /></Link>} />
+    <PageBar title={tr("Mon profil")} right={<Link href="/parametres" className="icon-btn" aria-label={tr("Paramètres")}><Settings size={22} aria-hidden="true" /></Link>} />
     <main className="stack">
       <section className={`card profile-card${isGp ? " gp-prof" : ""}`}>
         <div className="pc-avatar">
@@ -67,44 +68,44 @@ export default function Profil() {
         <h2 className="profile-name">{profile.full_name}</h2>
         {user?.email && <span className="muted">{user.email}</span>}
         {isAdmin ? (
-          <span className="badge">Administrateur</span>
+          <span className="badge">{tr("Administrateur")}</span>
         ) : isGp ? (
           <span className={profile.verification === "approved" ? "badge" : "notice"}>
-            {profile.verification === "approved" && <><BadgeCheck size={14} aria-hidden="true" /> GP vérifié</>}
-            {profile.verification === "pending" && "Vérification en cours"}
-            {profile.verification === "rejected" && "Vérification refusée"}
-            {profile.verification === "none" && "Identité non vérifiée"}
+            {profile.verification === "approved" && <><BadgeCheck size={14} aria-hidden="true" /> {tr("GP vérifié")}</>}
+            {profile.verification === "pending" && tr("Vérification en cours")}
+            {profile.verification === "rejected" && tr("Vérification refusée")}
+            {profile.verification === "none" && tr("Identité non vérifiée")}
           </span>
         ) : (
-          <span className="badge client-badge">Client</span>
+          <span className="badge client-badge">{tr("Client")}</span>
         )}
         {profile.bio ? (
           <p className="profile-bio">{profile.bio}</p>
         ) : (
-          <Link href="/profil/modifier" className="inline-link">Ajouter une présentation</Link>
+          <Link href="/profil/modifier" className="inline-link">{tr("Ajouter une présentation")}</Link>
         )}
         <span className="muted">Membre depuis {monthYear(profile.created_at)}</span>
         <div className="profile-actions">
-          <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;Modifier mon profil</Link>
-          <Link href={`/profil/${profile.id}`} className="btn secondary">Voir mon profil public</Link>
+          <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;{tr("Modifier mon profil")}</Link>
+          <Link href={`/profil/${profile.id}`} className="btn secondary">{tr("Voir mon profil public")}</Link>
         </div>
               </div>
       </section>
 
       {!isGp && (
         <section className="stats" aria-label="Mes chiffres">
-          <div className="card stat"><strong>{stats?.sent ?? "–"}</strong><span className="muted">Colis envoyés</span></div>
-          <div className="card stat"><strong>{stats?.delivered ?? "–"}</strong><span className="muted">Colis livrés</span></div>
+          <div className="card stat"><strong>{stats?.sent ?? "–"}</strong><span className="muted">{tr("Colis envoyés")}</span></div>
+          <div className="card stat"><strong>{stats?.delivered ?? "–"}</strong><span className="muted">{tr("Colis livrés")}</span></div>
           <div className="card stat">
             <strong>{profile.rating_avg ? Number(profile.rating_avg).toFixed(1) : "–"}</strong>
-            <span className="muted">{profile.deliveries_count > 0 ? `${profile.deliveries_count} avis` : "Aucun avis"}</span>
+            <span className="muted">{profile.deliveries_count > 0 ? `${profile.deliveries_count} avis` : tr("Aucun avis")}</span>
           </div>
         </section>
       )}
 
       {reviews.length > 0 && (
         <section className="stack">
-          <h2>Avis reçus</h2>
+          <h2>{tr("Avis reçus")}</h2>
           {reviews.map((r) => (
             <div key={r.id} className="card stack">
               <div className="row">
@@ -119,9 +120,9 @@ export default function Profil() {
 
       {isGp && (
         <div className="profile-actions">
-          <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;Modifier mon profil</Link>
-          <Link href={`/profil/${profile.id}`} className="btn secondary">Voir mon profil public</Link>
-          {profile.verification !== "approved" && profile.verification !== "pending" && <Link href="/dossier-gp" className="btn secondary">Compléter mon dossier GP</Link>}
+          <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;{tr("Modifier mon profil")}</Link>
+          <Link href={`/profil/${profile.id}`} className="btn secondary">{tr("Voir mon profil public")}</Link>
+          {profile.verification !== "approved" && profile.verification !== "pending" && <Link href="/dossier-gp" className="btn secondary">{tr("Compléter mon dossier GP")}</Link>}
         </div>
       )}
 
@@ -143,15 +144,15 @@ export default function Profil() {
         <MenuItem href="/connexion" Icon={ArrowLeftRight} label="Changer de compte" />
         <button type="button" className="menu-item danger" onClick={() => setConfirmOut(true)}>
           <LogOut size={22} aria-hidden="true" />
-          <span>Déconnexion</span>
+          <span>{tr("Déconnexion")}</span>
         </button>
       </nav>
 
       {confirmOut && (
         <ConfirmDialog
-          title="Se déconnecter ?"
-          text="Vous devrez saisir à nouveau votre mot de passe pour revenir."
-          confirmLabel="Me déconnecter"
+          title={tr("Se déconnecter ?")}
+          text={tr("Vous devrez saisir à nouveau votre mot de passe pour revenir.")}
+          confirmLabel={tr("Me déconnecter")}
           busy={outBusy}
           onConfirm={logout}
           onCancel={() => setConfirmOut(false)}
@@ -166,7 +167,7 @@ function MenuItem({ href, Icon, label }: { href: string; Icon: typeof Bell; labe
   return (
     <Link href={href} className="menu-item">
       <Icon size={22} aria-hidden="true" />
-      <span>{label}</span>
+      <span>{tr(label)}</span>
       <ChevronRight size={18} aria-hidden="true" className="menu-chev" />
     </Link>
   );

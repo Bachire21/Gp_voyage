@@ -8,6 +8,7 @@ import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
 import { Notif, NotifPrefs, fetchNotifs, markRead } from "@/lib/notifications";
 import { useAuthGate } from "@/components/AuthGate";
+import { tr } from "@/lib/i18n";
 
 export default function Header({ gp = false }: { gp?: boolean }) {
   const { user, guard } = useAuthGate();
@@ -82,7 +83,7 @@ export default function Header({ gp = false }: { gp?: boolean }) {
               onClick={toggleBell}
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-label={toHandle > 0 ? `Notifications, ${toHandle} non lue${toHandle > 1 ? "s" : ""}` : "Notifications"}
+              aria-label={toHandle > 0 ? `Notifications, ${toHandle} non lue${toHandle > 1 ? "s" : ""}` : tr("Notifications")}
             >
               <Bell size={22} aria-hidden="true" />
               {toHandle > 0 && (
