@@ -43,6 +43,9 @@ export async function downloadInvoice(requestId: string): Promise<void> {
     .maybeSingle();
   if (error || !data) throw new Error("Impossible de lire cette demande.");
   const r = data as unknown as Row;
+  // Devise de la valeur déclarée (colonne ajoutée par le script 022) : EUR pour les anciennes demandes.
+  const dc = await sb.from("shipment_requests").select("declared_currency").eq("id", requestId).maybeSingle();
+  const decCur = CUR[(dc.data as { declared_currency?: string } | null)?.declared_currency ?? "EUR"] ?? "EUR";
   if (r.transport_price === null || r.service_fee === null || !r.currency || !INVOICE_STATUSES.includes(r.status)) {
     throw new Error("La facture sera disponible une fois le tarif accepté.");
   }
@@ -141,7 +144,7 @@ export async function downloadInvoice(requestId: string): Promise<void> {
   line("Quantité", r.quantity ? String(r.quantity) : null);
   line("Poids", `${r.weight_kg} kg`);
   line("Dimensions", r.dimensions);
-  line("Valeur déclarée", r.declared_value_eur !== null ? `${r.declared_value_eur} EUR` : null);
+  line("Valeur déclarée", r.declared_value_eur !== null && Number(r.declared_value_eur) > 0 ? `${r.declared_value_eur} ${decCur}` : null);
 
   section("Remise 1 : du client au GP");
   line("Ville", ct?.pickup_city);

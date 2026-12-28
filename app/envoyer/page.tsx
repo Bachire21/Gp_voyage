@@ -7,7 +7,7 @@ import { Apple, ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Loader2, Minu
 import { useAuthGate } from "@/components/AuthGate";
 import FormField from "@/components/FormField";
 import TripCard from "@/components/TripCard";
-import { dateFr, money } from "@/lib/format";
+import { SYMBOL, dateFr, money } from "@/lib/format";
 import { validateImage } from "@/lib/image";
 import { PARCEL_TYPES, ParcelInput, createOpenRequest, createRequest, estimate, parcelTypeLabel, uploadPhotos, RESPONSE_HOURS } from "@/lib/requests";
 import { DIRECTIONS, TripRow, getTrip, searchTrips } from "@/lib/trips";
@@ -80,6 +80,10 @@ function Wizard() {
   const [from, to] = sens.split("-");
   const destCountry: Country = to === "Casablanca" ? "Maroc" : "Sénégal";
   const originCountry: Country = from === "Casablanca" ? "Maroc" : "Sénégal";
+  // Valeur déclarée : DH au départ de Casablanca, FCFA au départ de Dakar. Les documents n'en ont pas besoin.
+  const decCur = from === "Casablanca" ? "MAD" : "XOF";
+  const decMax = decCur === "MAD" ? 1500 : 100000;
+  const isDoc = parcelType === "documents";
 
   function addPhotos(list: FileList | null) {
     setPhotoError(null);
@@ -110,9 +114,11 @@ function Wizard() {
     else if (chosen && w > Number(chosen.kg_left)) e.weight = `Ce voyageur n'a que ${chosen.kg_left} kg disponibles.`;
     if (description.trim().length < 3) e.description = "Décrivez le contenu du colis.";
     const d = Number(declared);
-    if (declared === "" || Number.isNaN(d) || d < 0) e.declared = "Indiquez la valeur déclarée.";
-    else if (d > 150) e.declared = "Valeur déclarée : 150 € maximum.";
-    if (dimensions.length > 60) e.dimensions = "60 caractères maximum.";
+    if (!isDoc) {
+      if (declared === "" || Number.isNaN(d) || d < 0) e.declared = "Indiquez la valeur déclarée.";
+      else if (d > decMax) e.declared = `Valeur déclarée : ${money(decMax, decCur)} maximum.`;
+    }
+    if (!isDoc && dimensions.length > 60) e.dimensions = "60 caractères maximum.";
     if (instructions.length > 300) e.instructions = "300 caractères maximum.";
     if (desiredDate && (desiredDate < today() || (chosen && desiredDate > chosen.flight_date))) {
       e.desiredDate = chosen ? "La date doit être comprise entre aujourd'hui et la date du vol." : "La date ne peut pas être passée.";
@@ -149,10 +155,10 @@ function Wizard() {
     const input: ParcelInput = {
       weight: w,
       description: description.trim(),
-      declared: Number(declared),
+      declared: isDoc ? 0 : Number(declared),
       parcelType,
       quantity: Number(quantity),
-      dimensions: dimensions.trim(),
+      dimensions: isDoc ? "" : dimensions.trim(),
       instructions: instructions.trim(),
       desiredDate,
     };
@@ -277,9 +283,15 @@ function Wizard() {
           {chosen && w >= 0.5 && w <= Number(chosen.kg_left) && (
             <div className="live-est" role="status">Transport estimé : <strong>{money(estimate(w, chosen.price_per_kg).transport, chosen.currency)}</strong> ({w} kg × {money(chosen.price_per_kg, chosen.currency)})</div>
           )}
-          <h2>Détails <span className="muted">(facultatifs, sauf la valeur)</span></h2>
-          <FormField id="declared" label="Valeur déclarée (€, maximum 150)" type="number" inputMode="decimal" min="0" max="150" value={declared} onChange={(e) => setDeclared(e.target.value)} error={errors.declared} />
-          <FormField id="dimensions" label="Dimensions (facultatif)" placeholder="Ex. 40 × 30 × 20 cm" value={dimensions} onChange={(e) => setDimensions(e.target.value)} error={errors.dimensions} />
+          <h2>Détails</h2>
+          {isDoc ? (
+            <div className="notice">Enveloppe, casier judiciaire, extrait d&apos;acte… : pas besoin de valeur déclarée ni de dimensions.</div>
+          ) : (
+            <>
+              <FormField id="declared" label={`Valeur déclarée (${SYMBOL[decCur]}, maximum ${money(decMax, decCur)})`} type="number" inputMode="decimal" min="0" max={decMax} value={declared} onChange={(e) => setDeclared(e.target.value)} error={errors.declared} />
+              <FormField id="dimensions" label="Dimensions (facultatif)" placeholder="Ex. 40 × 30 × 20 cm" value={dimensions} onChange={(e) => setDimensions(e.target.value)} error={errors.dimensions} />
+            </>
+          )}
           <div className="ff">
             <label htmlFor="instructions">Instructions particulières (facultatif)</label>
             <textarea id="instructions" rows={2} placeholder="Ex. fragile, à garder au frais…" value={instructions} onChange={(e) => setInstructions(e.target.value)} aria-invalid={errors.instructions ? true : undefined} />
@@ -351,7 +363,7 @@ function Wizard() {
           <h2>Récapitulatif de votre demande</h2>
           <div className="kv"><span className="muted">Trajet</span><span>{from} → {to}</span></div>
           <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × · {w} kg · {description.trim()}</span></div>
-          <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), "EUR")}</span></div>
+          {!isDoc && <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), decCur)}</span></div>}
           {desiredDate && <div className="kv"><span className="muted">Date souhaitée</span><span>{dateFr(desiredDate)}</span></div>}
           {photos.length > 0 && <div className="kv"><span className="muted">Photos</span><span>{photos.length}</span></div>}
           <div className="notice">Pas besoin de saisir l&apos;adresse ni le destinataire maintenant : vous les renseignerez une fois qu&apos;un GP aura accepté, et vous conviendrez avec lui de la remise du colis dans la discussion.</div>
@@ -370,7 +382,7 @@ function Wizard() {
           <div className="kv"><span className="muted">Trajet</span><span>{chosen.from_city} → {chosen.to_city}</span></div>
           <div className="kv"><span className="muted">Date du vol</span><span>{dateFr(chosen.flight_date)}</span></div>
           <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × · {w} kg · {description.trim()}</span></div>
-          <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), "EUR")}</span></div>
+          {!isDoc && <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), decCur)}</span></div>}
           {desiredDate && <div className="kv"><span className="muted">Date souhaitée</span><span>{dateFr(desiredDate)}</span></div>}
           {photos.length > 0 && <div className="kv"><span className="muted">Photos</span><span>{photos.length}</span></div>}
           <div className="stack" style={{ gap: 6, fontSize: 14 }}>

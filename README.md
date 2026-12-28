@@ -218,3 +218,6 @@ Identifiants techniques volontairement inchangés : préfixe des références/fa
 
 ### Envoyer un colis : formulaire amélioré
 Sections (Trajet, Mon colis, Détails, Photos et date), sens du trajet en deux gros boutons, type de colis en tuiles avec icônes, compteurs +/− pour le poids et la quantité, estimation du transport en direct quand le voyageur est choisi. Aucune modification de la base.
+
+### 022 : valeur déclarée en DH / FCFA
+`supabase/022_valeur_declaree.sql` : colonne `declared_currency` (posée par un déclencheur selon la ville de départ : DH au départ de Casablanca, FCFA au départ de Dakar), plafond 1 500 DH / 100 000 FCFA (≈ l'ancien maximum de 150 €), valeur 0 acceptée. Pour les « Documents » (enveloppe, casier, extrait), le formulaire ne demande ni valeur ni dimensions. **À exécuter avant d'utiliser le nouveau formulaire.** (La colonne garde son ancien nom `declared_value_eur`.)
