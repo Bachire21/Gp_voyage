@@ -84,6 +84,10 @@ function Wizard() {
   const decCur = from === "Casablanca" ? "MAD" : "XOF";
   const decMax = decCur === "MAD" ? 1500 : 100000;
   const isDoc = parcelType === "documents";
+  // Une enveloppe pèse peu : minimum 0,1 kg pour les documents, 0,5 kg pour les autres colis.
+  const minW = isDoc ? 0.1 : 0.5;
+  const stepW = isDoc ? 0.1 : 0.5;
+  const r1 = (n: number) => Math.round(n * 10) / 10;
 
   function addPhotos(list: FileList | null) {
     setPhotoError(null);
@@ -109,7 +113,7 @@ function Wizard() {
     if (!parcelType) e.parcelType = "Choisissez le type de colis.";
     const q = Number(quantity);
     if (!Number.isInteger(q) || q < 1 || q > 100) e.quantity = "Quantité entre 1 et 100.";
-    if (!weight || !(w >= 0.5)) e.weight = "Indiquez un poids d'au moins 0,5 kg.";
+    if (!weight || !(w >= minW)) e.weight = `Indiquez un poids d'au moins ${String(minW).replace(".", ",")} kg.`;
     else if (w > 50) e.weight = "Poids maximum : 50 kg.";
     else if (chosen && w > Number(chosen.kg_left)) e.weight = `Ce voyageur n'a que ${chosen.kg_left} kg disponibles.`;
     if (description.trim().length < 3) e.description = "Décrivez le contenu du colis.";
@@ -264,9 +268,9 @@ function Wizard() {
             <div className="ff">
               <label htmlFor="weight">Poids estimé (kg)</label>
               <div className="stepper">
-                <button type="button" aria-label="Moins 0,5 kg" onClick={() => setWeight(String(Math.max(0.5, (Number(weight) || 0.5) - 0.5)))}><Minus size={18} aria-hidden="true" /></button>
-                <input id="weight" type="number" inputMode="decimal" min="0.5" step="0.5" placeholder="0" value={weight} onChange={(e) => setWeight(e.target.value)} aria-invalid={errors.weight ? true : undefined} />
-                <button type="button" aria-label="Plus 0,5 kg" onClick={() => setWeight(String(Math.min(50, (Number(weight) || 0) + 0.5)))}><Plus size={18} aria-hidden="true" /></button>
+                <button type="button" aria-label="Moins" onClick={() => setWeight(String(Math.max(minW, r1((Number(weight) || minW) - stepW))))}><Minus size={18} aria-hidden="true" /></button>
+                <input id="weight" type="number" inputMode="decimal" min={minW} step={stepW} placeholder="0" value={weight} onChange={(e) => setWeight(e.target.value)} aria-invalid={errors.weight ? true : undefined} />
+                <button type="button" aria-label="Plus" onClick={() => setWeight(String(Math.min(50, r1((Number(weight) || 0) + stepW))))}><Plus size={18} aria-hidden="true" /></button>
               </div>
               {errors.weight && <span className="ff-err" role="alert">{errors.weight}</span>}
             </div>
@@ -280,7 +284,7 @@ function Wizard() {
               {errors.quantity && <span className="ff-err" role="alert">{errors.quantity}</span>}
             </div>
           </div>
-          {chosen && w >= 0.5 && w <= Number(chosen.kg_left) && (
+          {chosen && w >= minW && w <= Number(chosen.kg_left) && (
             <div className="live-est" role="status">Transport estimé : <strong>{money(estimate(w, chosen.price_per_kg).transport, chosen.currency)}</strong> ({w} kg × {money(chosen.price_per_kg, chosen.currency)})</div>
           )}
           <h2>Détails</h2>
