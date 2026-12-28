@@ -33,6 +33,7 @@ export type TripRow = {
   kg_left: number;
   price_per_kg: number;
   currency: string;
+  doc_price?: number | null;
   trip_photos?: { path: string }[];
   profiles: { full_name: string; verification: string; rating_avg: number | null; deliveries_count: number } | null;
 };
@@ -59,7 +60,7 @@ export async function searchTrips({ from, to, date, kg }: TripCriteria): Promise
     return q;
   });
   if (error) throw new Error(error.message);
-  return (data as unknown as TripRow[]) ?? [];
+  return attachDocPrices((data as unknown as TripRow[]) ?? []);
 }
 
 // Un trajet ouvert précis (parcours « Envoyer un colis avec ce GP »).
@@ -73,7 +74,8 @@ export async function getTrip(id: string): Promise<TripRow | null> {
       .maybeSingle()
   );
   if (error) throw new Error(error.message);
-  return (data as unknown as TripRow) ?? null;
+  const row = (data as unknown as TripRow) ?? null;
+  return row ? (await attachDocPrices([row]))[0] : null;
 }
 
 // Les photos d'annonces (script 010) peuvent ne pas être installées : on réessaie sans elles plutôt que de masquer les annonces.
@@ -81,4 +83,13 @@ export async function withPhotos(run: (photos: boolean) => PromiseLike<{ data: u
   let r = await run(true);
   if (r.error) r = await run(false);
   return r;
+}
+
+// Tarif fixe « document administratif » (script 023) : lu à part, pour que tout continue de marcher si le script n'est pas encore installé.
+export async function attachDocPrices(rows: TripRow[]): Promise<TripRow[]> {
+  if (rows.length === 0) return rows;
+  const { data, error } = await supabase().from("trips").select("id, doc_price").in("id", rows.map((r) => r.id));
+  if (error || !data) return rows;
+  const m = new Map((data as { id: string; doc_price: number | null }[]).map((d) => [d.id, d.doc_price]));
+  return rows.map((r) => ({ ...r, doc_price: m.get(r.id) ?? null }));
 }

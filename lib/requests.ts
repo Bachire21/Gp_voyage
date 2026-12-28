@@ -8,6 +8,19 @@ export function estimate(weightKg: number, pricePerKg: number) {
   return { transport, fee, total: transport + fee };
 }
 
+// Document administratif : tarif fixe par document (jamais au kilo). Poids retenu : 0,1 kg par document.
+export const DOC_KG = 0.1;
+export const docWeight = (qty: number) => Math.round(Math.max(1, qty) * DOC_KG * 10) / 10;
+export function estimateFlat(qty: number, unitPrice: number) {
+  const transport = Math.round(Math.max(1, qty) * Number(unitPrice) * 100) / 100;
+  const fee = Math.round(transport * 0.1 * 100) / 100;
+  return { transport, fee, total: transport + fee };
+}
+// Estimation d'une demande : par document pour les documents administratifs, au kilo sinon.
+export function estimateReq(r: { parcel_type: string | null; quantity: number | null; weight_kg: number }, unit: number) {
+  return r.parcel_type === "documents" ? estimateFlat(r.quantity ?? 1, unit) : estimate(r.weight_kg, unit);
+}
+
 export const PARCEL_TYPES: [string, string][] = [
   ["vetements", "Vêtements"],
   ["alimentaire", "Alimentaire"],

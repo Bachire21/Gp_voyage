@@ -9,7 +9,7 @@ import FormField from "@/components/FormField";
 import TripCard from "@/components/TripCard";
 import { SYMBOL, dateFr, money } from "@/lib/format";
 import { validateImage } from "@/lib/image";
-import { PARCEL_TYPES, ParcelInput, createOpenRequest, createRequest, estimate, parcelTypeLabel, uploadPhotos, RESPONSE_HOURS } from "@/lib/requests";
+import { PARCEL_TYPES, ParcelInput, createOpenRequest, createRequest, docWeight, estimate, estimateFlat, parcelTypeLabel, uploadPhotos, RESPONSE_HOURS } from "@/lib/requests";
 import { DIRECTIONS, TripRow, getTrip, searchTrips } from "@/lib/trips";
 import { Country, DIAL, nameError, normalizePhone, phoneOk } from "@/lib/validation";
 
@@ -76,7 +76,7 @@ function Wizard() {
   const previews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
-  const w = Number(weight);
+  const qtyN = Number(quantity);
   const [from, to] = sens.split("-");
   const destCountry: Country = to === "Casablanca" ? "Maroc" : "Sénégal";
   const originCountry: Country = from === "Casablanca" ? "Maroc" : "Sénégal";
@@ -84,9 +84,10 @@ function Wizard() {
   const decCur = from === "Casablanca" ? "MAD" : "XOF";
   const decMax = decCur === "MAD" ? 1500 : 100000;
   const isDoc = parcelType === "documents";
-  // Une enveloppe pèse peu : minimum 0,1 kg pour les documents, 0,5 kg pour les autres colis.
-  const minW = isDoc ? 0.1 : 0.5;
-  const stepW = isDoc ? 0.1 : 0.5;
+  // Documents : pas de poids saisi (0,1 kg par document), prix fixe par document.
+  const w = isDoc ? docWeight(Number.isInteger(qtyN) && qtyN >= 1 ? qtyN : 1) : Number(weight);
+  const minW = 0.5;
+  const stepW = 0.5;
   const r1 = (n: number) => Math.round(n * 10) / 10;
 
   function addPhotos(list: FileList | null) {
@@ -113,9 +114,10 @@ function Wizard() {
     if (!parcelType) e.parcelType = "Choisissez le type de colis.";
     const q = Number(quantity);
     if (!Number.isInteger(q) || q < 1 || q > 100) e.quantity = "Quantité entre 1 et 100.";
-    if (!weight || !(w >= minW)) e.weight = `Indiquez un poids d'au moins ${String(minW).replace(".", ",")} kg.`;
-    else if (w > 50) e.weight = "Poids maximum : 50 kg.";
-    else if (chosen && w > Number(chosen.kg_left)) e.weight = `Ce voyageur n'a que ${chosen.kg_left} kg disponibles.`;
+    if (!isDoc && (!weight || !(w >= minW))) e.weight = `Indiquez un poids d'au moins ${String(minW).replace(".", ",")} kg.`;
+    else if (!isDoc && w > 50) e.weight = "Poids maximum : 50 kg.";
+    else if (chosen && !isDoc && w > Number(chosen.kg_left)) e.weight = `Ce voyageur n'a que ${chosen.kg_left} kg disponibles.`;
+    if (isDoc && chosen && !chosen.doc_price) e.parcelType = "Ce voyageur n'a pas indiqué de tarif pour les documents administratifs.";
     if (description.trim().length < 3) e.description = "Décrivez le contenu du colis.";
     const d = Number(declared);
     if (!isDoc) {
@@ -146,7 +148,8 @@ function Wizard() {
     setTrips(null);
     setSearchError(null);
     try {
-      setTrips(await searchTrips({ from, to, kg: w }));
+      const found = await searchTrips({ from, to, kg: isDoc ? null : w });
+      setTrips(isDoc ? found.filter((t) => t.doc_price) : found);
     } catch {
       setSearchError("Impossible de charger les voyageurs pour le moment.");
     }
@@ -189,7 +192,7 @@ function Wizard() {
 
   if (!ready || !user) return <main className="muted">Chargement…</main>;
 
-  const est = chosen ? estimate(w, chosen.price_per_kg) : null;
+  const est = chosen ? (isDoc ? (chosen.doc_price ? estimateFlat(qtyN >= 1 ? qtyN : 1, chosen.doc_price) : null) : estimate(w, chosen.price_per_kg)) : null;
 
   if (created) {
     return (
@@ -264,8 +267,8 @@ function Wizard() {
             <textarea id="description" name="description" rows={3} placeholder="Ex. 3 robes, 2 paires de chaussures…" value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={errors.description ? true : undefined} />
             {errors.description && <span className="ff-err" role="alert">{errors.description}</span>}
           </div>
-          <div className="two-col">
-            <div className="ff">
+          <div className={isDoc ? "" : "two-col"}>
+            {!isDoc && <div className="ff">
               <label htmlFor="weight">Poids estimé (kg)</label>
               <div className="stepper">
                 <button type="button" aria-label="Moins" onClick={() => setWeight(String(Math.max(minW, r1((Number(weight) || minW) - stepW))))}><Minus size={18} aria-hidden="true" /></button>
@@ -273,9 +276,9 @@ function Wizard() {
                 <button type="button" aria-label="Plus" onClick={() => setWeight(String(Math.min(50, r1((Number(weight) || 0) + stepW))))}><Plus size={18} aria-hidden="true" /></button>
               </div>
               {errors.weight && <span className="ff-err" role="alert">{errors.weight}</span>}
-            </div>
+            </div>}
             <div className="ff">
-              <label htmlFor="quantity">Quantité</label>
+              <label htmlFor="quantity">{isDoc ? "Nombre de documents" : "Quantité"}</label>
               <div className="stepper">
                 <button type="button" aria-label="Moins un" onClick={() => setQuantity(String(Math.max(1, (Number(quantity) || 1) - 1)))}><Minus size={18} aria-hidden="true" /></button>
                 <input id="quantity" type="number" inputMode="numeric" min="1" max="100" value={quantity} onChange={(e) => setQuantity(e.target.value)} aria-invalid={errors.quantity ? true : undefined} />
@@ -284,7 +287,11 @@ function Wizard() {
               {errors.quantity && <span className="ff-err" role="alert">{errors.quantity}</span>}
             </div>
           </div>
-          {chosen && w >= minW && w <= Number(chosen.kg_left) && (
+          {isDoc && <div className="notice">Les documents administratifs ne sont pas facturés au kilo : le voyageur applique un prix fixe par document.</div>}
+          {isDoc && chosen && chosen.doc_price ? (
+            <div className="live-est" role="status">Transport estimé : <strong>{money(estimateFlat(qtyN >= 1 ? qtyN : 1, chosen.doc_price).transport, chosen.currency)}</strong> ({qtyN >= 1 ? qtyN : 1} × {money(chosen.doc_price, chosen.currency)})</div>
+          ) : null}
+          {!isDoc && chosen && w >= minW && w <= Number(chosen.kg_left) && (
             <div className="live-est" role="status">Transport estimé : <strong>{money(estimate(w, chosen.price_per_kg).transport, chosen.currency)}</strong> ({w} kg × {money(chosen.price_per_kg, chosen.currency)})</div>
           )}
           <h2>Détails</h2>
@@ -340,7 +347,7 @@ function Wizard() {
 
       {step === "voyageur" && (
         <section className="stack">
-          <p className="muted">Voyageurs sur {sens.replace("-", " → ")} avec au moins {w} kg disponibles.</p>
+          <p className="muted">Voyageurs sur {sens.replace("-", " → ")} {isDoc ? "qui acceptent les documents administratifs." : `avec au moins ${w} kg disponibles.`}</p>
           {searchError && <div className="error" role="alert">{searchError}</div>}
           {!searchError && trips === null && <span className="muted">Chargement…</span>}
           {trips?.length === 0 && (
@@ -366,7 +373,7 @@ function Wizard() {
         <section className="card stack">
           <h2>Récapitulatif de votre demande</h2>
           <div className="kv"><span className="muted">Trajet</span><span>{from} → {to}</span></div>
-          <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × · {w} kg · {description.trim()}</span></div>
+          <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × {isDoc ? "" : `· ${w} kg `}· {description.trim()}</span></div>
           {!isDoc && <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), decCur)}</span></div>}
           {desiredDate && <div className="kv"><span className="muted">Date souhaitée</span><span>{dateFr(desiredDate)}</span></div>}
           {photos.length > 0 && <div className="kv"><span className="muted">Photos</span><span>{photos.length}</span></div>}
@@ -385,12 +392,12 @@ function Wizard() {
           <div className="kv"><span className="muted">Voyageur</span><strong>{chosen.profiles?.full_name ?? "Voyageur"}</strong></div>
           <div className="kv"><span className="muted">Trajet</span><span>{chosen.from_city} → {chosen.to_city}</span></div>
           <div className="kv"><span className="muted">Date du vol</span><span>{dateFr(chosen.flight_date)}</span></div>
-          <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × · {w} kg · {description.trim()}</span></div>
+          <div className="kv"><span className="muted">Colis</span><span>{parcelTypeLabel(parcelType)} · {quantity} × {isDoc ? "" : `· ${w} kg `}· {description.trim()}</span></div>
           {!isDoc && <div className="kv"><span className="muted">Valeur déclarée</span><span>{money(Number(declared), decCur)}</span></div>}
           {desiredDate && <div className="kv"><span className="muted">Date souhaitée</span><span>{dateFr(desiredDate)}</span></div>}
           {photos.length > 0 && <div className="kv"><span className="muted">Photos</span><span>{photos.length}</span></div>}
           <div className="stack" style={{ gap: 6, fontSize: 14 }}>
-            <div className="row"><span className="muted">Transport ({w} kg × {money(chosen.price_per_kg, chosen.currency)})</span><span>{money(est.transport, chosen.currency)}</span></div>
+            <div className="row"><span className="muted">{isDoc ? `Transport (${qtyN} × ${money(chosen.doc_price ?? 0, chosen.currency)})` : `Transport (${w} kg × ${money(chosen.price_per_kg, chosen.currency)})`}</span><span>{money(est.transport, chosen.currency)}</span></div>
             <div className="row"><span className="muted">Frais de service GP (10 %)</span><span>{money(est.fee, chosen.currency)}</span></div>
             <div className="row"><strong>Total estimé</strong><span className="price">{money(est.total, chosen.currency)}</span></div>
           </div>

@@ -221,3 +221,6 @@ Sections (Trajet, Mon colis, Détails, Photos et date), sens du trajet en deux g
 
 ### 022 : valeur déclarée en DH / FCFA
 `supabase/022_valeur_declaree.sql` : colonne `declared_currency` (posée par un déclencheur selon la ville de départ : DH au départ de Casablanca, FCFA au départ de Dakar), plafond 1 500 DH / 100 000 FCFA (≈ l'ancien maximum de 150 €), valeur 0 acceptée. Pour les « Documents » (enveloppe, casier, extrait), le formulaire ne demande ni valeur ni dimensions. **À exécuter avant d'utiliser le nouveau formulaire.** (La colonne garde son ancien nom `declared_value_eur`.)
+
+### 023 : documents administratifs à prix fixe
+`supabase/023_documents_tarif_fixe.sql` : colonne facultative `trips.doc_price` (tarif par document, dans la devise du trajet). Les documents (enveloppe, casier, extrait…) ne sont jamais facturés au kilo : prix = nombre de documents × tarif du GP (+ 10 % de frais), poids technique 0,1 kg par document. Demande directe : refusée si le GP n'a pas de tarif document. Demande ouverte : la proposition du GP est un prix par document. Le GP renseigne le tarif en publiant une annonce. **À exécuter avant d'utiliser cette fonction** (sinon les documents restent indisponibles).

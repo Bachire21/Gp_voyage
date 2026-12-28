@@ -24,6 +24,7 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
   const { id } = use(params);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [docPrice, setDocPrice] = useState<number | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -35,7 +36,12 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
           .single()
       );
       if (error) setError(error.message);
-      else setTrip(data as unknown as Trip);
+      else {
+        setTrip(data as unknown as Trip);
+        // Tarif document (script 023) : lecture à part, sans bloquer la page s'il n'est pas installé.
+        const d = await supabase().from("trips").select("doc_price").eq("id", id).maybeSingle();
+        if (!d.error) setDocPrice((d.data as { doc_price: number | null } | null)?.doc_price ?? null);
+      }
     })();
   }, [id]);
 
@@ -66,6 +72,7 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
         <div className="row"><span className="muted">Date du vol</span><strong>{dateFr(trip.flight_date)}</strong></div>
         <div className="row"><span className="muted">Kilos disponibles</span><strong>{trip.kg_left} kg</strong></div>
         <div className="row"><span className="muted">Prix au kilo</span><span className="price">{money(trip.price_per_kg, trip.currency)}</span></div>
+        {docPrice ? <div className="row"><span className="muted">Document administratif (prix fixe)</span><span className="price">{money(docPrice, trip.currency)}</span></div> : null}
         {trip.pickup_notes && <div className="row"><span className="muted">Remise</span><span>{trip.pickup_notes}</span></div>}
       </section>
 

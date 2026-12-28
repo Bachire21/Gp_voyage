@@ -24,6 +24,12 @@ function Body({ t }: { t: TripRow }) {
         <span className="muted">Prix au kilo</span>
         <span className="price">{money(t.price_per_kg, t.currency)}</span>
       </div>
+      {t.doc_price ? (
+        <div className="row">
+          <span className="muted">Document administratif</span>
+          <span className="price">{money(t.doc_price, t.currency)} / doc.</span>
+        </div>
+      ) : null}
     </>
   );
 }

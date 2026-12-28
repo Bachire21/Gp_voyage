@@ -70,7 +70,9 @@ export async function downloadInvoice(requestId: string): Promise<void> {
   const transport = Number(r.transport_price);
   const fee = Number(r.service_fee);
   const ref = `GPV-${r.id.slice(0, 8).toUpperCase()}`;
-  const unit = r.trips?.price_per_kg ? Number(r.trips.price_per_kg) : transport / Number(r.weight_kg);
+  const isDocInv = r.parcel_type === "documents";
+  const qtyInv = Math.max(1, Number(r.quantity ?? 1));
+  const unit = isDocInv ? transport / qtyInv : r.trips?.price_per_kg ? Number(r.trips.price_per_kg) : transport / Number(r.weight_kg);
 
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -163,7 +165,7 @@ export async function downloadInvoice(requestId: string): Promise<void> {
   doc.text("Montant", W - 19, y, { align: "right" });
   y += 7;
   doc.setFont("helvetica", "normal");
-  doc.text(`Transport : ${r.weight_kg} kg x ${fmt(unit, r.currency)} / kg (tarif fixé par le GP)`, 19, y);
+  doc.text(isDocInv ? `Transport : ${qtyInv} document${qtyInv > 1 ? "s" : ""} x ${fmt(unit, r.currency)} / document (tarif fixe fixé par le GP)` : `Transport : ${r.weight_kg} kg x ${fmt(unit, r.currency)} / kg (tarif fixé par le GP)`, 19, y);
   doc.text(fmt(transport, r.currency), W - 19, y, { align: "right" });
   y += 7;
   doc.text("Frais de service SAMA-GP", 19, y);

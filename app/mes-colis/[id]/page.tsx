@@ -12,7 +12,7 @@ import { INVOICE_STATUSES } from "@/lib/invoice";
 import { MessageCircle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
-import { estimate, expireStaleRequests, handoverLabel, parcelTypeLabel, RESPONSE_HOURS, responseDeadline } from "@/lib/requests";
+import { estimateReq, expireStaleRequests, handoverLabel, parcelTypeLabel, RESPONSE_HOURS, responseDeadline } from "@/lib/requests";
 import DeliveryDetailsForm from "@/components/DeliveryDetailsForm";
 import HandoverCard, { Agreement } from "@/components/HandoverCard";
 import CodeEntry from "@/components/CodeEntry";
@@ -51,7 +51,7 @@ type Proposal = {
   trips: { flight_date: string; currency: string } | null;
   profiles: { full_name: string; rating_avg: number | null; deliveries_count: number } | null;
 };
-type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string };
+type MyTrip = { id: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string; doc_price?: number | null };
 const OPEN = ["awaiting_gp", "proposals_received"];
 type MyReport = { id: string; reason: string; status: string; created_at: string; resolution_note?: string | null };
 type Contacts = { pickup_lat?: number | null; pickup_lng?: number | null; delivery_lat?: number | null; delivery_lng?: number | null; pickup_city?: string | null; delivery_city?: string | null; handover_mode?: string | null; pickup_address: string | null; delivery_address: string | null; recipient_first_name: string | null; recipient_last_name: string | null; recipient_phone: string | null; recipient_note: string | null };
@@ -124,7 +124,13 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
           .gte("kg_left", row.weight_kg)
           .gte("flight_date", new Date().toISOString().slice(0, 10))
           .order("flight_date");
-        setMyTrips(((mt as MyTrip[]) ?? []).filter((t) => !row.desired_date || row.desired_date <= t.flight_date));
+        let mine2 = ((mt as MyTrip[]) ?? []).filter((t) => !row.desired_date || row.desired_date <= t.flight_date);
+        if (row.parcel_type === "documents" && mine2.length) {
+          // Tarif document (script 023), lu à part : absent si le script n'est pas installé.
+          const dp = await sb.from("trips").select("id, doc_price").in("id", mine2.map((t) => t.id));
+          if (!dp.error && dp.data) { const m = new Map((dp.data as { id: string; doc_price: number | null }[]).map((d) => [d.id, d.doc_price])); mine2 = mine2.map((t) => ({ ...t, doc_price: m.get(t.id) ?? null })); }
+        }
+        setMyTrips(mine2);
       }
     }
     let { data: c } = await supabase().from("delivery_codes").select("code, pickup_code").eq("request_id", id).maybeSingle();
@@ -186,7 +192,9 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
   const pending = proposals.filter((p) => p.status === "pending");
   const mine = proposals.find((p) => p.traveler_id === uid);
   const selTrip = myTrips.find((t) => t.id === (propTrip || myTrips[0]?.id));
-  const priceNum = Number(propPrice || selTrip?.price_per_kg || 0);
+  const isDocReq = req.parcel_type === "documents";
+  const unitWord = isDocReq ? "document" : "kg";
+  const priceNum = Number(propPrice || (isDocReq ? selTrip?.doc_price : selTrip?.price_per_kg) || 0);
 
   async function sendMsg(e: React.FormEvent) {
     e.preventDefault();
@@ -335,7 +343,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
           <h2>Propositions des GP</h2>
           {pending.length === 0 && <div className="notice">Aucune proposition pour le moment. Les GP compatibles ont été prévenus.</div>}
           {pending.map((p) => {
-            const est = estimate(req.weight_kg, p.price_per_kg);
+            const est = estimateReq(req, p.price_per_kg);
             const cur = p.trips?.currency ?? "EUR";
             return (
               <div key={p.id} className="card stack" style={{ marginBottom: 0 }}>
@@ -343,7 +351,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
                   <Link href={`/profil/${p.traveler_id}`} className="inline-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}><strong>{p.profiles?.full_name ?? "GP"}</strong></Link>
                   <span className="muted">{p.profiles?.rating_avg ? `${p.profiles.rating_avg} sur 5` : "Nouveau voyageur"}</span>
                 </div>
-                {p.trips && <span className="muted">Vol le {dateFr(p.trips.flight_date)} · {money(p.price_per_kg, cur)} / kg</span>}
+                {p.trips && <span className="muted">Vol le {dateFr(p.trips.flight_date)} · {money(p.price_per_kg, cur)} / {unitWord}</span>}
                 {p.message && <span>« {p.message} »</span>}
                 <div className="row"><span className="muted">Transport + frais (10 %)</span><span className="price">{money(est.total, cur)}</span></div>
                 <button className="btn" disabled={busy} onClick={() => setChoosing(p)}>Choisir ce GP</button>
@@ -358,7 +366,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
           <h2>Votre proposition</h2>
           {mine && mine.status === "pending" && isOpen && (
             <>
-              <div className="row"><span className="muted">Tarif proposé</span><strong>{money(mine.price_per_kg, mine.trips?.currency ?? "EUR")} / kg</strong></div>
+              <div className="row"><span className="muted">Tarif proposé</span><strong>{money(mine.price_per_kg, mine.trips?.currency ?? "EUR")} / {unitWord}</strong></div>
               {mine.message && <span className="muted">« {mine.message} »</span>}
               <span className="muted">En attente du choix du client.</span>
               <button className="btn secondary" disabled={busy} onClick={() => withdraw(mine.id)}>Retirer ma proposition</button>
@@ -378,14 +386,14 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
                 </select>
               </label>
               <label className="field">
-                Tarif par kilo ({selTrip?.currency})
-                <input type="number" inputMode="decimal" min="0.5" step="0.5" value={propPrice || selTrip?.price_per_kg || ""} onChange={(e) => setPropPrice(e.target.value)} />
+                {isDocReq ? "Tarif par document" : "Tarif par kilo"} ({selTrip?.currency})
+                <input type="number" inputMode="decimal" min="0.5" step="0.5" value={propPrice || (isDocReq ? selTrip?.doc_price : selTrip?.price_per_kg) || ""} onChange={(e) => setPropPrice(e.target.value)} />
               </label>
               <label className="field">
                 Message pour le client (facultatif)
                 <textarea maxLength={300} value={propMsg} onChange={(e) => setPropMsg(e.target.value)} />
               </label>
-              {selTrip && priceNum > 0 && <div className="row"><span className="muted">Total pour le client (10 % de frais inclus)</span><span className="price">{money(estimate(req.weight_kg, priceNum).total, selTrip.currency)}</span></div>}
+              {selTrip && priceNum > 0 && <div className="row"><span className="muted">Total pour le client (10 % de frais inclus)</span><span className="price">{money(estimateReq(req, priceNum).total, selTrip.currency)}</span></div>}
               <button className="btn" disabled={busy || !(priceNum > 0)}>Envoyer ma proposition</button>
               <span className="muted">Le client choisit une seule proposition. Les coordonnées du destinataire sont visibles après sa sélection.</span>
             </form>
@@ -396,7 +404,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
       {choosing && (
         <ConfirmDialog
           title="Choisir ce GP ?"
-          text={`Tarif final : ${money(estimate(req.weight_kg, choosing.price_per_kg).total, choosing.trips?.currency ?? "EUR")} (frais de service inclus). ${choosing.profiles?.full_name ?? "Ce GP"} est sélectionné et les autres propositions sont refusées.`}
+          text={`Tarif final : ${money(estimateReq(req, choosing.price_per_kg).total, choosing.trips?.currency ?? "EUR")} (frais de service inclus). ${choosing.profiles?.full_name ?? "Ce GP"} est sélectionné et les autres propositions sont refusées.`}
           confirmLabel="Oui, choisir"
           onConfirm={choose}
           onCancel={() => setChoosing(null)}

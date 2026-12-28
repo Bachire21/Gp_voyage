@@ -15,6 +15,7 @@ export default function Publier() {
   const [date, setDate] = useState("");
   const [kg, setKg] = useState("8");
   const [price, setPrice] = useState("9");
+  const [docPrice, setDocPrice] = useState("");
   const [currency, setCurrency] = useState("MAD");
   const [photos, setPhotos] = useState<File[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export default function Publier() {
       kg_total: Number(kg),
       kg_left: Number(kg),
       price_per_kg: Number(price),
+      ...(docPrice.trim() ? { doc_price: Number(docPrice) } : {}),
       currency,
       pickup_notes: notes || null,
     }).select("id").single();
@@ -133,6 +135,11 @@ export default function Publier() {
             </select>
           </label>
         </div>
+        <label className="field">
+          Tarif par document administratif (facultatif)
+          <input type="number" inputMode="decimal" min="1" step="0.5" placeholder="Ex. 50" value={docPrice} onChange={(e) => setDocPrice(e.target.value)} />
+          <span className="muted">Enveloppe, casier judiciaire, extrait d&apos;acte… : un prix fixe par document, sans poids. Laissez vide si vous n&apos;en transportez pas.</span>
+        </label>
         <label className="field">
           Lieux de remise possibles
           <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex. Dakar centre, près de l'aéroport" />
