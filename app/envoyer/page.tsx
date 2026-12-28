@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, ImagePlus, Loader2, X } from "lucide-react";
+import { Apple, ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Loader2, Minus, Package, Plus, Shirt, Smartphone, Sparkles, X } from "lucide-react";
 import { useAuthGate } from "@/components/AuthGate";
 import FormField from "@/components/FormField";
 import TripCard from "@/components/TripCard";
@@ -17,6 +17,7 @@ type Errors = Record<string, string | undefined>;
 type StepKey = "colis" | "voyageur" | "envoi";
 const LABEL: Record<StepKey, string> = { colis: "Mon colis", voyageur: "Voyageur", envoi: "Envoi" };
 const MAX_PHOTOS = 3;
+const TYPE_ICON: Record<string, typeof Package> = { vetements: Shirt, alimentaire: Apple, electronique: Smartphone, cosmetique: Sparkles, documents: FileText, autre: Package };
 const today = () => new Date().toISOString().slice(0, 10);
 
 // Parcours « Envoyer un colis » en deux temps : (1) demande courte : colis → voyageur compatible → envoi ;
@@ -219,19 +220,33 @@ function Wizard() {
           {tripId ? (
             chosen && <div className="notice">Trajet choisi : {chosen.from_city} → {chosen.to_city}, vol le {dateFr(chosen.flight_date)} avec {chosen.profiles?.full_name ?? "ce voyageur"}.</div>
           ) : (
-            <div className="ff">
-              <label htmlFor="sens">Sens du trajet</label>
-              <select id="sens" value={sens} onChange={(e) => setSens(e.target.value)}>
-                {DIRECTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-              </select>
-            </div>
+            <>
+              <h2>Trajet</h2>
+              <div className="dir-pick" role="radiogroup" aria-label="Sens du trajet">
+                {DIRECTIONS.map((d) => {
+                  const [a, z] = d.value.split("-");
+                  return (
+                    <button key={d.value} type="button" role="radio" aria-checked={sens === d.value} className={sens === d.value ? "on" : ""} onClick={() => setSens(d.value)}>
+                      <span>{a}</span><ArrowRight size={16} aria-hidden="true" /><span>{z}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
+          <h2>Mon colis</h2>
           <div className="ff">
-            <label htmlFor="ptype">Type de colis</label>
-            <select id="ptype" value={parcelType} onChange={(e) => setParcelType(e.target.value)} aria-invalid={errors.parcelType ? true : undefined}>
-              <option value="">Choisir…</option>
-              {PARCEL_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
+            <span className="ff-label" id="ptype-l">Type de colis</span>
+            <div className="type-pick" role="radiogroup" aria-labelledby="ptype-l">
+              {PARCEL_TYPES.map(([v, l]) => {
+                const Ic = TYPE_ICON[v] ?? Package;
+                return (
+                  <button key={v} type="button" role="radio" aria-checked={parcelType === v} data-ptype={v} className={parcelType === v ? "on" : ""} onClick={() => setParcelType(v)}>
+                    <Ic size={22} aria-hidden="true" /><span>{l}</span>
+                  </button>
+                );
+              })}
+            </div>
             {errors.parcelType && <span className="ff-err" role="alert">{errors.parcelType}</span>}
           </div>
           <div className="ff">
@@ -239,15 +254,38 @@ function Wizard() {
             <textarea id="description" name="description" rows={3} placeholder="Ex. 3 robes, 2 paires de chaussures…" value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={errors.description ? true : undefined} />
             {errors.description && <span className="ff-err" role="alert">{errors.description}</span>}
           </div>
-          <FormField id="quantity" label="Quantité (nombre de colis ou d'objets)" type="number" inputMode="numeric" min="1" max="100" value={quantity} onChange={(e) => setQuantity(e.target.value)} error={errors.quantity} />
-          <FormField id="weight" label="Poids estimé (kg)" type="number" inputMode="decimal" min="0.5" step="0.5" value={weight} onChange={(e) => setWeight(e.target.value)} error={errors.weight} />
-          <FormField id="dimensions" label="Dimensions (facultatif)" placeholder="Ex. 40 × 30 × 20 cm" value={dimensions} onChange={(e) => setDimensions(e.target.value)} error={errors.dimensions} />
+          <div className="two-col">
+            <div className="ff">
+              <label htmlFor="weight">Poids estimé (kg)</label>
+              <div className="stepper">
+                <button type="button" aria-label="Moins 0,5 kg" onClick={() => setWeight(String(Math.max(0.5, (Number(weight) || 0.5) - 0.5)))}><Minus size={18} aria-hidden="true" /></button>
+                <input id="weight" type="number" inputMode="decimal" min="0.5" step="0.5" placeholder="0" value={weight} onChange={(e) => setWeight(e.target.value)} aria-invalid={errors.weight ? true : undefined} />
+                <button type="button" aria-label="Plus 0,5 kg" onClick={() => setWeight(String(Math.min(50, (Number(weight) || 0) + 0.5)))}><Plus size={18} aria-hidden="true" /></button>
+              </div>
+              {errors.weight && <span className="ff-err" role="alert">{errors.weight}</span>}
+            </div>
+            <div className="ff">
+              <label htmlFor="quantity">Quantité</label>
+              <div className="stepper">
+                <button type="button" aria-label="Moins un" onClick={() => setQuantity(String(Math.max(1, (Number(quantity) || 1) - 1)))}><Minus size={18} aria-hidden="true" /></button>
+                <input id="quantity" type="number" inputMode="numeric" min="1" max="100" value={quantity} onChange={(e) => setQuantity(e.target.value)} aria-invalid={errors.quantity ? true : undefined} />
+                <button type="button" aria-label="Plus un" onClick={() => setQuantity(String(Math.min(100, (Number(quantity) || 0) + 1)))}><Plus size={18} aria-hidden="true" /></button>
+              </div>
+              {errors.quantity && <span className="ff-err" role="alert">{errors.quantity}</span>}
+            </div>
+          </div>
+          {chosen && w >= 0.5 && w <= Number(chosen.kg_left) && (
+            <div className="live-est" role="status">Transport estimé : <strong>{money(estimate(w, chosen.price_per_kg).transport, chosen.currency)}</strong> ({w} kg × {money(chosen.price_per_kg, chosen.currency)})</div>
+          )}
+          <h2>Détails <span className="muted">(facultatifs, sauf la valeur)</span></h2>
           <FormField id="declared" label="Valeur déclarée (€, maximum 150)" type="number" inputMode="decimal" min="0" max="150" value={declared} onChange={(e) => setDeclared(e.target.value)} error={errors.declared} />
+          <FormField id="dimensions" label="Dimensions (facultatif)" placeholder="Ex. 40 × 30 × 20 cm" value={dimensions} onChange={(e) => setDimensions(e.target.value)} error={errors.dimensions} />
           <div className="ff">
             <label htmlFor="instructions">Instructions particulières (facultatif)</label>
             <textarea id="instructions" rows={2} placeholder="Ex. fragile, à garder au frais…" value={instructions} onChange={(e) => setInstructions(e.target.value)} aria-invalid={errors.instructions ? true : undefined} />
             {errors.instructions && <span className="ff-err" role="alert">{errors.instructions}</span>}
           </div>
+          <h2>Photos et date</h2>
           <div className="ff">
             <span className="ff-label">Photos du colis (facultatif, {MAX_PHOTOS} maximum)</span>
             <div className="photos">

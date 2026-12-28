@@ -215,3 +215,6 @@ Identifiants techniques volontairement inchangés : préfixe des références/fa
 
 ### Thème et langue dans l'en-tête
 `components/HeaderPrefs.tsx` : bouton clair/sombre et menu de langue (Français, English, العربية) à côté du profil, sur les écrans Client et GP. Les réglages restent aussi dans Paramètres.
+
+### Envoyer un colis : formulaire amélioré
+Sections (Trajet, Mon colis, Détails, Photos et date), sens du trajet en deux gros boutons, type de colis en tuiles avec icônes, compteurs +/− pour le poids et la quantité, estimation du transport en direct quand le voyageur est choisi. Aucune modification de la base.

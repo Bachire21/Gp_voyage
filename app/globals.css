@@ -941,6 +941,21 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 @media (max-width: 380px) { .brand-name { font-size: 19px; } .hp-btn { width: 34px; height: 34px; } .header-actions .icon-btn.avatar-btn { width: 40px; height: 40px; } }
 [dir="rtl"] .hp-menu { right: auto; left: 0; }
 
+/* Envoyer un colis : choix du sens, du type, compteurs */
+.dir-pick { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.dir-pick button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 2px solid #d7e3dc; border-radius: 14px; background: #fff; font: inherit; font-weight: 700; color: #33443c; cursor: pointer; }
+.dir-pick button.on { border-color: #0b5d3b; background: #e6f1eb; color: #0b5d3b; }
+.type-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.type-pick button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 74px; padding: 8px 4px; border: 2px solid #d7e3dc; border-radius: 14px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #33443c; cursor: pointer; }
+.type-pick button.on { border-color: #0b5d3b; background: #e6f1eb; color: #0b5d3b; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two-col .ff { min-width: 0; }
+.stepper { display: flex; align-items: stretch; border: 1.5px solid #cfdcd5; border-radius: 12px; background: #fff; overflow: hidden; }
+.stepper button { flex: none; width: 40px; border: 0; background: #eef3f0; color: #0b5d3b; cursor: pointer; display: grid; place-items: center; }
+.stepper input { flex: 1; min-width: 0; width: 100%; border: 0 !important; border-radius: 0 !important; text-align: center; box-shadow: none !important; background: transparent; }
+.live-est { background: #e6f1eb; color: #0b5d3b; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+@media (min-width: 480px) { .dir-pick { grid-template-columns: 1fr 1fr; } }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -1037,4 +1052,11 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 [data-theme="dark"] .hp-menu { background: #17211c; color:  #b3ccc1; }
 [data-theme="dark"] .hp-menu button:hover { background: #29322d; }
 [data-theme="dark"] .hp-menu button.on { background: #2b3b33; color:  #85e9c0; }
+[data-theme="dark"] .dir-pick button { border: 2px solid #3e4c44; background: #17211c; color:  #a9beb4; }
+[data-theme="dark"] .dir-pick button.on { background: #2b3b33; color:  #85e9c0; }
+[data-theme="dark"] .type-pick button { border: 2px solid #3e4c44; background: #17211c; color:  #a9beb4; }
+[data-theme="dark"] .type-pick button.on { background: #2b3b33; color:  #85e9c0; }
+[data-theme="dark"] .stepper { border: 1.5px solid #47554d; background: #17211c; }
+[data-theme="dark"] .stepper button { background: #29322d; color:  #85e9c0; }
+[data-theme="dark"] .live-est { background: #2b3b33; color:  #85e9c0; }
 /* === FIN THEME SOMBRE === */
