@@ -212,3 +212,6 @@ Couverture et avatar, badge « Identité contrôlée par SAMA-GP » (seulement s
 ## Renommage : SAMA-GP
 L'application s'appelle désormais **SAMA-GP** (ex GP VOYAGE). Nouveau logo : `public/logo-mark.png` (emblème), `public/logo-sama-gp.png` (logo complet), icônes PWA `public/icon-*.png`, `app/icon.png`, `app/apple-icon.png`.
 Identifiants techniques volontairement inchangés : préfixe des références/factures `GPV-`, préfixe QR `gpv:`, clés de stockage `gpv-*`, dépôt GitHub et adresse Vercel.
+
+### Thème et langue dans l'en-tête
+`components/HeaderPrefs.tsx` : bouton clair/sombre et menu de langue (Français, English, العربية) à côté du profil, sur les écrans Client et GP. Les réglages restent aussi dans Paramètres.

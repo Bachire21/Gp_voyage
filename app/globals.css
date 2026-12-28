@@ -930,6 +930,17 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .pp-init { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-weight: 700; flex: none; }
 @media (min-width: 700px) { .pp-cover { height: 160px; } }
 
+/* Thème et langue dans l'en-tête */
+.hp-btn { width: 38px; height: 38px; border-radius: 19px; }
+.header-actions { gap: 2px; }
+.hp-wrap { position: relative; display: inline-flex; }
+.hp-menu { position: absolute; top: 44px; right: 0; z-index: 60; min-width: 150px; background: #fff; color: #1d2b25; border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.22); display: flex; flex-direction: column; }
+.hp-menu button { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; padding: 11px 12px; border-radius: 10px; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: start; }
+.hp-menu button:hover { background: #eef3f0; }
+.hp-menu button.on { color: #0b5d3b; background: #e6f1eb; }
+@media (max-width: 380px) { .brand-name { font-size: 19px; } .hp-btn { width: 34px; height: 34px; } .header-actions .icon-btn.avatar-btn { width: 40px; height: 40px; } }
+[dir="rtl"] .hp-menu { right: auto; left: 0; }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -1023,4 +1034,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 [data-theme="dark"] .evt-info { background-image: linear-gradient(100deg, #8dbdf2 0%, #1e3650 35%, #8dbdf2 70%, #1e3650 100%); color:  #86b3ea; }
 [data-theme="dark"] .pp-avatar { background: #17211c; }
 [data-theme="dark"] .pp-track { background: #323b35; }
+[data-theme="dark"] .hp-menu { background: #17211c; color:  #b3ccc1; }
+[data-theme="dark"] .hp-menu button:hover { background: #29322d; }
+[data-theme="dark"] .hp-menu button.on { background: #2b3b33; color:  #85e9c0; }
 /* === FIN THEME SOMBRE === */

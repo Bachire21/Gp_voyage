@@ -4,6 +4,7 @@ import EventBanner from "@/components/EventBanner";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, ChevronRight, Settings, User as UserIcon } from "lucide-react";
+import HeaderPrefs from "@/components/HeaderPrefs";
 import BrandMark from "@/components/BrandMark";
 import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
@@ -91,6 +92,7 @@ export default function Header({ gp = false }: { gp?: boolean }) {
                 <span className="icon-badge" aria-hidden="true">{toHandle > 9 ? "9+" : toHandle}</span>
               )}
             </button>
+            <HeaderPrefs />
             {gp ? (
               <Link href="/parametres" className="icon-btn" aria-label="Paramètres"><Settings size={22} aria-hidden="true" /></Link>
             ) : (
