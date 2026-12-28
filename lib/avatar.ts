@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// La photo enregistrée dans GP Voyage passe avant la photo Google éventuelle.
+// La photo enregistrée dans SAMA-GP passe avant la photo Google éventuelle.
 export function avatarUrl(sb: SupabaseClient, path: string | null | undefined, external?: string | null) {
   return path ? sb.storage.from("avatars").getPublicUrl(path).data.publicUrl : external ?? null;
 }
@@ -16,7 +16,7 @@ export async function saveAvatar(sb: SupabaseClient, uid: string, blob: Blob, ol
   return path;
 }
 
-// Retire la photo (celle de GP Voyage comme celle de Google).
+// Retire la photo (celle de SAMA-GP comme celle de Google).
 export async function removeAvatar(sb: SupabaseClient, uid: string, oldPath: string | null) {
   const upd = await sb.from("profiles").update({ avatar_path: null, avatar_url: null }).eq("id", uid);
   if (upd.error) throw new Error(upd.error.message);

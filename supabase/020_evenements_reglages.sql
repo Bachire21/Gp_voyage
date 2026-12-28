@@ -1,4 +1,4 @@
--- GP VOYAGE – 020 : événements et annonces dans l'application, coordonnées d'assistance, message de maintenance.
+-- SAMA-GP – 020 : événements et annonces dans l'application, coordonnées d'assistance, message de maintenance.
 -- À coller dans Supabase > SQL Editor (traduction du navigateur désactivée), après 014. Relançable sans risque.
 
 -- ---------- Événements (Noël, Magal de Touba, Tabaski, annonces…) ----------

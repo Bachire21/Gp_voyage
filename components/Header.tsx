@@ -70,10 +70,10 @@ export default function Header({ gp = false }: { gp?: boolean }) {
     <>
       <header className="app-header">
         <div className="topbar">
-          <Link href="/" className="brand" aria-label="GP VOYAGE, Maroc et Sénégal, accueil">
+          <Link href="/" className="brand" aria-label="SAMA-GP, Maroc et Sénégal, accueil">
             <BrandMark size={46} />
             <span className="brand-text">
-              <span className="brand-name">GP VOYAGE</span>
+              <span className="brand-name">SAMA-GP</span>
               <span className="brand-sub">Maroc ↔ Sénégal</span>
             </span>
           </Link>

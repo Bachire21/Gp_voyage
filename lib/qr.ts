@@ -9,7 +9,7 @@ export type QrParsed = { ok: true; kind: QrKind; requestId: string; code: string
 
 export function parseQr(text: string): QrParsed {
   const m = /^gpv:([pd]):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):(\d{6})$/i.exec(text.trim());
-  if (!m) return { ok: false, error: "Ce QR code n'est pas un code GP VOYAGE." };
+  if (!m) return { ok: false, error: "Ce QR code n'est pas un code SAMA-GP." };
   return { ok: true, kind: m[1] as QrKind, requestId: m[2].toLowerCase(), code: m[3] };
 }
 

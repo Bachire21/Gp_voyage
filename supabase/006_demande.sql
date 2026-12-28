@@ -1,4 +1,4 @@
--- GP VOYAGE – 006 : demande de colis complète (type, quantité, adresses, date souhaitée, destinataire, photos).
+-- SAMA-GP – 006 : demande de colis complète (type, quantité, adresses, date souhaitée, destinataire, photos).
 -- À exécuter APRÈS 005_transport.sql. Peut être relancé sans danger.
 
 -- ---------- Informations générales du colis (lisibles par l'expéditeur et le GP concerné) ----------

@@ -139,7 +139,7 @@ export default function Profil() {
         <MenuItem href="/parametres" Icon={Settings} label="Paramètres" />
         <MenuItem href="/parametres#securite" Icon={ShieldCheck} label="Sécurité et confidentialité" />
         <MenuItem href="/aide" Icon={CircleHelp} label="Aide & Support" />
-        <MenuItem href="/a-propos" Icon={Info} label="À propos de GP Voyage" />
+        <MenuItem href="/a-propos" Icon={Info} label="À propos de SAMA-GP" />
         {isAdmin && <MenuItem href="/admin" Icon={ShieldCheck} label="Espace administration" />}
         <MenuItem href="/connexion" Icon={ArrowLeftRight} label="Changer de compte" />
         <button type="button" className="menu-item danger" onClick={() => setConfirmOut(true)}>

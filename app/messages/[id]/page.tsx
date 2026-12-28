@@ -165,7 +165,7 @@ export default function Chat({ params }: { params: Promise<{ id: string }> }) {
           if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
       >
-        <div className="chat-note">Gardez vos échanges sur GP VOYAGE. Ne donnez jamais un code de remise avant d'avoir remis ou reçu le colis.</div>
+        <div className="chat-note">Gardez vos échanges sur SAMA-GP. Ne donnez jamais un code de remise avant d'avoir remis ou reçu le colis.</div>
         {msgs === null && !error && <span className="muted chat-center">Chargement…</span>}
         {msgs?.length === 0 && pending.length === 0 && <span className="muted chat-center">Aucun message. Écrivez le premier !</span>}
         {all.map((m) => {

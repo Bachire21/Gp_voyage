@@ -114,7 +114,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </span>
       </header>
       <aside className="admin-side" data-open={open}>
-        <div className="admin-brandbox"><ShieldCheck size={30} aria-hidden="true" /><span><strong>GP VOYAGE</strong><small>Administration</small></span></div>
+        <div className="admin-brandbox"><ShieldCheck size={30} aria-hidden="true" /><span><strong>SAMA-GP</strong><small>Administration</small></span></div>
         {nav}
         <div className="admin-foot">
           <div className="admin-who"><span className="admin-avatar" aria-hidden="true">{initial}</span><span><strong>{me || "Administrateur"}</strong><small>{user?.email ?? ""}</small></span></div>

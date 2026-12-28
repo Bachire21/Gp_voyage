@@ -2,7 +2,7 @@ import Link from "next/link";
 import SupportContact from "@/components/SupportContact";
 import { ArrowLeft } from "lucide-react";
 
-export const metadata = { title: "Aide et assistance · GP VOYAGE" };
+export const metadata = { title: "Aide et assistance · SAMA-GP" };
 
 const FAQ: { q: string; a: string }[] = [
   {
@@ -27,11 +27,11 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Le paiement en ligne est-il disponible ?",
-    a: "Non, pas encore. Il n'est pas actif pour le moment sur GP Voyage.",
+    a: "Non, pas encore. Il n'est pas actif pour le moment sur SAMA-GP.",
   },
   {
     q: "Comment signaler un problème ?",
-    a: "Ouvrez le colis concerné dans « Mes colis », touchez « Signaler un problème », choisissez le type de problème et décrivez-le. L'autre personne et l'équipe GP VOYAGE sont alertées, et vous suivez le statut dans « Mes signalements ».",
+    a: "Ouvrez le colis concerné dans « Mes colis », touchez « Signaler un problème », choisissez le type de problème et décrivez-le. L'autre personne et l'équipe SAMA-GP sont alertées, et vous suivez le statut dans « Mes signalements ».",
   },
   {
     q: "Mes informations sont-elles protégées ?",

@@ -1,4 +1,4 @@
--- GP VOYAGE – 008 : espace Administrateur, validation des comptes GP, journal des décisions.
+-- SAMA-GP – 008 : espace Administrateur, validation des comptes GP, journal des décisions.
 -- À exécuter APRÈS 007_mode_b.sql. Peut être relancé sans danger.
 -- Toutes les décisions passent par des fonctions serveur qui vérifient le rôle administrateur dans la base.
 

@@ -1,4 +1,4 @@
--- GP VOYAGE : connexion / inscription Client avec Google
+-- SAMA-GP : connexion / inscription Client avec Google
 -- À exécuter dans Supabase > SQL Editor APRÈS 002_inscription.sql. Peut être relancé sans risque.
 
 -- Photo Google : adresse externe, posée uniquement par le serveur à la création du compte,

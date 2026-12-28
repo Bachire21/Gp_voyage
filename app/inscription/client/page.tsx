@@ -152,7 +152,7 @@ export default function InscriptionClient() {
               pour accéder à votre espace Client.
             </p>
           ) : (
-            <p>Bienvenue sur GP Voyage, {v.first.trim()}. Votre compte Client est prêt.</p>
+            <p>Bienvenue sur SAMA-GP, {v.first.trim()}. Votre compte Client est prêt.</p>
           )}
           {done.photoFailed && (
             <div className="notice">

@@ -1,4 +1,4 @@
--- GP VOYAGE – 018 : réponse de l'équipe aux réclamations.
+-- SAMA-GP – 018 : réponse de l'équipe aux réclamations.
 -- À coller dans Supabase > SQL Editor (traduction du navigateur désactivée). Relançable sans risque.
 
 alter table reports add column if not exists resolution_note text;

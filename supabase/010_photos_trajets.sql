@@ -1,4 +1,4 @@
--- GP VOYAGE · 010 : photos des annonces de trajet (publiques, jusqu'à 4 par annonce)
+-- SAMA-GP · 010 : photos des annonces de trajet (publiques, jusqu'à 4 par annonce)
 -- Peut être exécuté plusieurs fois sans danger.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

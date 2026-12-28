@@ -89,7 +89,7 @@ export default function DossierGp() {
     <main className="stack">
       <h1>Mon dossier GP</h1>
       {d && <div className="notice"><strong>{GP_STATUS_LABEL[d.status]}</strong>{(d.status === "pending" || d.status === "in_review") && " — votre dossier est en cours d'examen. Vous serez prévenu de la décision."}</div>}
-      {sent && <div className="ok" role="status">Dossier envoyé. Il sera examiné par l&apos;équipe GP VOYAGE.</div>}
+      {sent && <div className="ok" role="status">Dossier envoyé. Il sera examiné par l&apos;équipe SAMA-GP.</div>}
       {d?.status === "needs_info" && d.admin_message && <div className="error"><strong>Informations demandées :</strong> {d.admin_message}</div>}
       {d?.status === "rejected" && <div className="error"><strong>Dossier refusé.</strong>{d.admin_message ? ` Motif : ${d.admin_message}` : ""}</div>}
       {d?.status === "approved" && (

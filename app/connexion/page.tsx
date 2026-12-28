@@ -29,7 +29,7 @@ function Gate({ espace }: { espace: Espace }) {
     <div className="gate">
       <header className="gate-hero bgphoto">
         <BrandMark size={64} />
-        <div className="gate-brand">GP VOYAGE</div>
+        <div className="gate-brand">SAMA-GP</div>
         <p className="gate-tag">{tr("Voyagez • Envoyez • Connectez-vous")}</p>
       </header>
       <main className="gate-body">

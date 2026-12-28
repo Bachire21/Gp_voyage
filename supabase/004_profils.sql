@@ -1,4 +1,4 @@
--- GP VOYAGE : profils personnalisables, paramètres, profil public
+-- SAMA-GP : profils personnalisables, paramètres, profil public
 -- À exécuter dans Supabase > SQL Editor APRÈS 002 et 003. Peut être relancé sans risque.
 
 -- ---------- Présentation personnelle (publique) ----------

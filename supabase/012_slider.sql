@@ -1,4 +1,4 @@
--- GP VOYAGE · 012 : bannière d'accueil défilante, gérée par l'administrateur
+-- SAMA-GP · 012 : bannière d'accueil défilante, gérée par l'administrateur
 -- Peut être exécuté plusieurs fois sans danger.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

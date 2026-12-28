@@ -1,4 +1,4 @@
--- GP VOYAGE · 011 : fonctions de la nouvelle maquette
+-- SAMA-GP · 011 : fonctions de la nouvelle maquette
 -- Annonces enregistrées, messages non lus, signalement d'annonce, statistiques GP, activité administrateur.
 -- Peut être exécuté plusieurs fois sans danger.
 

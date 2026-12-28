@@ -1,4 +1,4 @@
--- GP VOYAGE · 009 : documents d'identité facultatifs pendant la phase de test
+-- SAMA-GP · 009 : documents d'identité facultatifs pendant la phase de test
 -- Réglage unique : pour les rendre de nouveau obligatoires avant l'ouverture au public, exécuter :
 --   update app_settings set value = 'true' where key = 'gp_docs_required';
 -- Peut être exécuté plusieurs fois sans danger.

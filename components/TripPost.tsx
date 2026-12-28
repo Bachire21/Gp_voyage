@@ -58,7 +58,7 @@ export default function TripPost({ post, saved, onSavedChange }: { post: Post; s
   }
   async function share() {
     try {
-      const r = await shareTrip(post.id, `GP VOYAGE · ${title}`);
+      const r = await shareTrip(post.id, `SAMA-GP · ${title}`);
       if (r === "copied") flash("ok", "Lien copié.");
     } catch {
       flash("error", "Partage impossible sur cet appareil.");

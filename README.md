@@ -83,7 +83,7 @@ where id = (select id from auth.users where email = 'vous@exemple.com');
 Le code est prêt : il manque seulement la configuration chez Google et Supabase. **Aucune clé ne se met dans le code ni dans Vercel.** L'identifiant et le secret Google se saisissent uniquement dans Supabase.
 
 1. Dans Supabase, exécutez `supabase/003_google.sql` (SQL Editor). Il peut être relancé sans risque.
-2. Allez sur <https://console.cloud.google.com>, créez un projet (par exemple « GP Voyage »).
+2. Allez sur <https://console.cloud.google.com>, créez un projet (par exemple « SAMA-GP »).
 3. **APIs & Services → OAuth consent screen** : type **External**, nom de l'application, e-mail d'assistance, e-mail de contact. Portées : `openid`, `email`, `profile` (aucune vérification Google n'est nécessaire pour ces portées). Cliquez ensuite sur **Publish app** : en mode « Testing », seuls 100 comptes de test peuvent se connecter.
 4. **APIs & Services → Credentials → Create credentials → OAuth client ID** : type **Web application**.
    - *Authorized JavaScript origins* : l'adresse de votre site (`https://gpvoyage-ten.vercel.app`).
@@ -181,7 +181,7 @@ Exécuter `supabase/014_admin_sections.sql` (après 008 et 009). Il active : **U
 ## 018 — Réponse de l'équipe aux réclamations + politique (`supabase/018_reclamations.sql`)
 À coller dans Supabase > SQL Editor (traduction du navigateur désactivée). Relançable sans risque.
 - `reports.resolution_note/resolved_at/resolved_by` ; fonction `admin_report_resolve` : administrateur seul, **réponse écrite obligatoire**, journalisée (`admin_audit_log`), le client est notifié (réclamation liée à un colis). Le client lit le statut et la réponse dans « Mes signalements » de la fiche colis (sans 018, le statut seul s'affiche).
-- Page publique **`/politique-colis`** « Annulation, remise et réclamations », valable au Maroc et au Sénégal (intermédiaire, annulation, délai de 48 h, objets interdits, deux remises avec code/QR, retards, paiement et remboursement, colis perdu ou abîmé, réclamations). Inspirée de la logique de Glovo (simple intermédiaire, preuves, réclamation d'abord au livreur), **adaptée** : GP VOYAGE ne gère aucun paiement ni remboursement et n'est pas un assureur. **Version provisoire : à faire relire par un juriste dans chaque pays.** Liée depuis Conditions, Aide et l'envoi d'un colis.
+- Page publique **`/politique-colis`** « Annulation, remise et réclamations », valable au Maroc et au Sénégal (intermédiaire, annulation, délai de 48 h, objets interdits, deux remises avec code/QR, retards, paiement et remboursement, colis perdu ou abîmé, réclamations). Inspirée de la logique de Glovo (simple intermédiaire, preuves, réclamation d'abord au livreur), **adaptée** : SAMA-GP ne gère aucun paiement ni remboursement et n'est pas un assureur. **Version provisoire : à faire relire par un juriste dans chaque pays.** Liée depuis Conditions, Aide et l'envoi d'un colis.
 
 ## 019 — Adresses sur carte, appels, facture complète (`supabase/019_adresses_appels.sql`)
 À coller dans Supabase > SQL Editor (traduction du navigateur désactivée), après 017. Relançable sans risque.
@@ -207,4 +207,8 @@ Barre latérale foncée groupée (Pilotage, Comptes, Opérations, Plateforme) av
 À coller dans Supabase > SQL Editor (traduction du navigateur désactivée). Relançable sans risque. Sur l'accueil GP, « Modifier ma présentation » met à jour `gp_profiles.bio_pro` (20 à 1000 caractères) **sans redéposer le dossier et sans toucher au statut de vérification**. Chacun ne modifie que le sien.
 
 ## Profil public amélioré (`/profil/[id]`)
-Couverture et avatar, badge « Identité contrôlée par GP VOYAGE » (seulement si le GP est validé), statistiques réelles (note, avis, annonces ouvertes), **annonces à venir du GP** (cartes cliquables), **avis détaillés** (moyenne, répartition 5→1, auteur, date, étoiles, « Voir plus »), bouton **Partager** (feuille de partage ou copie du lien). Aucun SQL ; la ville et la date d'inscription n'apparaissent que si la personne les a autorisées.
+Couverture et avatar, badge « Identité contrôlée par SAMA-GP » (seulement si le GP est validé), statistiques réelles (note, avis, annonces ouvertes), **annonces à venir du GP** (cartes cliquables), **avis détaillés** (moyenne, répartition 5→1, auteur, date, étoiles, « Voir plus »), bouton **Partager** (feuille de partage ou copie du lien). Aucun SQL ; la ville et la date d'inscription n'apparaissent que si la personne les a autorisées.
+
+## Renommage : SAMA-GP
+L'application s'appelle désormais **SAMA-GP** (ex GP VOYAGE). Nouveau logo : `public/logo-mark.png` (emblème), `public/logo-sama-gp.png` (logo complet), icônes PWA `public/icon-*.png`, `app/icon.png`, `app/apple-icon.png`.
+Identifiants techniques volontairement inchangés : préfixe des références/factures `GPV-`, préfixe QR `gpv:`, clés de stockage `gpv-*`, dépôt GitHub et adresse Vercel.

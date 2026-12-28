@@ -1,4 +1,4 @@
-export const metadata = { title: "Politique de confidentialité · GP VOYAGE" };
+export const metadata = { title: "Politique de confidentialité · SAMA-GP" };
 
 export default function Confidentialite() {
   return (

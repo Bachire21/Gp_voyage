@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Package, Plane } from "lucide-react";
 
-export const metadata = { title: "Créer un compte · GP VOYAGE" };
+export const metadata = { title: "Créer un compte · SAMA-GP" };
 
 export default function Inscription() {
   return (
@@ -13,7 +13,7 @@ export default function Inscription() {
         <span className="choice-icon" aria-hidden="true"><Package size={26} /></span>
         <span className="choice-body">
           <strong>Créer un compte Client</strong>
-          <span className="muted">Vous souhaitez envoyer ou recevoir des colis ? Rejoignez GP Voyage.</span>
+          <span className="muted">Vous souhaitez envoyer ou recevoir des colis ? Rejoignez SAMA-GP.</span>
           <span className="btn choice-btn">S&apos;inscrire comme Client</span>
         </span>
         <ChevronRight size={20} aria-hidden="true" className="choice-chev" />

@@ -31,7 +31,7 @@ export default function ReportTripDialog({ tripId, onClose }: { tripId: string; 
         {done ? (
           <>
             <h2 style={{ margin: 0 }}>Signalement envoyé</h2>
-            <p className="muted" style={{ margin: 0 }}>Merci. L&apos;équipe GP VOYAGE examinera cette annonce.</p>
+            <p className="muted" style={{ margin: 0 }}>Merci. L&apos;équipe SAMA-GP examinera cette annonce.</p>
             <button className="btn" onClick={onClose}>Fermer</button>
           </>
         ) : (

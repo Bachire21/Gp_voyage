@@ -185,7 +185,7 @@ export default function InscriptionGp() {
             </p>
           )}
           {!done.confirmEmail && done.dossierSent && (
-            <p>Merci {v.first.trim()}. Votre compte est créé et votre dossier est en attente de vérification par l&apos;équipe GP VOYAGE. Vous ne pourrez publier un trajet qu&apos;après validation.</p>
+            <p>Merci {v.first.trim()}. Votre compte est créé et votre dossier est en attente de vérification par l&apos;équipe SAMA-GP. Vous ne pourrez publier un trajet qu&apos;après validation.</p>
           )}
           {!done.confirmEmail && !done.dossierSent && (
             <>
@@ -267,7 +267,7 @@ export default function InscriptionGp() {
         {step === 2 && (
           <>
             <h2>Documents</h2>
-            <p className="muted" style={{ margin: 0 }}>Vos documents restent privés : seuls les administrateurs de GP VOYAGE peuvent les consulter. Image ou PDF, {DOC_MAX / 1024 / 1024} Mo maximum.</p>
+            <p className="muted" style={{ margin: 0 }}>Vos documents restent privés : seuls les administrateurs de SAMA-GP peuvent les consulter. Image ou PDF, {DOC_MAX / 1024 / 1024} Mo maximum.</p>
             <div className="ff">
               <label htmlFor="idDoc">Pièce d&apos;identité (facultative pendant la phase de test)</label>
               <input id="idDoc" name="idDoc" type="file" accept="image/*,application/pdf" onChange={(e) => setIdDoc(e.target.files?.[0] ?? null)} />

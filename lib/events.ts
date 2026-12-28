@@ -23,8 +23,8 @@ export async function fetchPublicSettings(): Promise<PublicSettings> {
 
 // Modèles d'événements fréquents : texte seulement. Les fêtes religieuses changent de date chaque année : l'administrateur choisit les dates.
 export const EVENT_TEMPLATES: { label: string; emoji: string; title: string; message: string }[] = [
-  { label: "Noël", emoji: "🎄", title: "Joyeux Noël !", message: "GP VOYAGE vous souhaite un joyeux Noël. Envoyez vos cadeaux à vos proches par un voyageur GP de confiance." },
-  { label: "Nouvel An", emoji: "🎆", title: "Bonne année !", message: "Toute l'équipe GP VOYAGE vous souhaite une bonne et heureuse année." },
+  { label: "Noël", emoji: "🎄", title: "Joyeux Noël !", message: "SAMA-GP vous souhaite un joyeux Noël. Envoyez vos cadeaux à vos proches par un voyageur GP de confiance." },
+  { label: "Nouvel An", emoji: "🎆", title: "Bonne année !", message: "Toute l'équipe SAMA-GP vous souhaite une bonne et heureuse année." },
   { label: "Magal de Touba", emoji: "🕌", title: "Grand Magal de Touba", message: "Bon Magal à tous les pèlerins. Pensez à publier ou réserver votre trajet tôt : la demande est forte." },
   { label: "Tabaski (Aïd el-Kébir)", emoji: "🐑", title: "Bonne fête de Tabaski", message: "Que cette fête vous apporte paix et joie. Anticipez vos envois de colis pour vos familles." },
   { label: "Korité (Aïd el-Fitr)", emoji: "🌙", title: "Bonne fête de Korité", message: "Bonne fête de fin de Ramadan à toutes et à tous." },

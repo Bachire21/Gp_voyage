@@ -5,7 +5,7 @@ import Frame from "@/components/Frame";
 import PrefsProvider from "@/components/Prefs";
 
 export const metadata: Metadata = {
-  title: "GP VOYAGE",
+  title: "SAMA-GP",
   description: "Trouvez un voyageur GP pour envoyer votre colis entre le Maroc et le Sénégal.",
 };
 

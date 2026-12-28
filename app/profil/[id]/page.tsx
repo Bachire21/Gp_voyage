@@ -78,7 +78,7 @@ export default function ProfilPublic() {
   async function share() {
     const url = window.location.href;
     try {
-      if (navigator.share) { await navigator.share({ title: p && p !== "none" ? `${p.full_name} sur GP VOYAGE` : "GP VOYAGE", url }); return; }
+      if (navigator.share) { await navigator.share({ title: p && p !== "none" ? `${p.full_name} sur SAMA-GP` : "SAMA-GP", url }); return; }
       await navigator.clipboard.writeText(url);
       setNote("Lien du profil copié.");
     } catch (e) {
@@ -106,7 +106,7 @@ export default function ProfilPublic() {
         <div className="pp-id">
           <h1 className="profile-name">{p.full_name} {verifiedGp && <BadgeCheck size={22} className="verified" aria-label="GP vérifié" />}</h1>
           <div className="pp-badges">
-            {verifiedGp && <span className="badge"><ShieldCheck size={14} aria-hidden="true" /> Identité contrôlée par GP VOYAGE</span>}
+            {verifiedGp && <span className="badge"><ShieldCheck size={14} aria-hidden="true" /> Identité contrôlée par SAMA-GP</span>}
             {isGp && !verifiedGp && <span className="badge-soft">Voyageur GP</span>}
             {!isGp && <span className="badge client-badge">Client</span>}
           </div>

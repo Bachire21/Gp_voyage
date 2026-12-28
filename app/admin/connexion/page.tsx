@@ -73,7 +73,7 @@ export default function AdminConnexion() {
         </ul>
         <Link href="/" className="text-link">Retour au site</Link>
       </main>
-      <footer className="gate-foot">© GP VOYAGE · Maroc ↔ Sénégal</footer>
+      <footer className="gate-foot">© SAMA-GP · Maroc ↔ Sénégal</footer>
     </div>
   );
 }

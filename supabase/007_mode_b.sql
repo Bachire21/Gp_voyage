@@ -1,4 +1,4 @@
--- GP VOYAGE – 007 : mode B (le client publie une demande, les GP compatibles proposent un tarif).
+-- SAMA-GP – 007 : mode B (le client publie une demande, les GP compatibles proposent un tarif).
 -- À exécuter APRÈS 006_demande.sql. Peut être relancé sans danger.
 -- Le mode A (le client choisit son GP) continue de fonctionner comme avant.
 

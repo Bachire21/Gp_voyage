@@ -1,4 +1,4 @@
--- GP VOYAGE – 005 : suivi du transport, historique, notifications, livraison sécurisée.
+-- SAMA-GP – 005 : suivi du transport, historique, notifications, livraison sécurisée.
 -- À exécuter APRÈS schema.sql, 002, 003 et 004. Peut être relancé sans danger.
 -- (Les avertissements « destructive operation » portent sur des fonctions remplacées : aucune donnée n'est supprimée.)
 

@@ -2,7 +2,7 @@ import RequestsView from "@/components/RequestsView";
 
 const STATUSES = ["delivered", "closed", "refused", "cancelled"];
 
-export const metadata = { title: "Mon historique · GP VOYAGE" };
+export const metadata = { title: "Mon historique · SAMA-GP" };
 
 export default function Historique() {
   return (

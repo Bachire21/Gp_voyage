@@ -1,4 +1,4 @@
--- GP VOYAGE · 013 : messages non lus par conversation (liste des conversations du client)
+-- SAMA-GP · 013 : messages non lus par conversation (liste des conversations du client)
 -- Dépend de 011. Peut être exécuté plusieurs fois sans danger.
 
 create or replace function unread_by_request() returns table (request_id uuid, n integer)

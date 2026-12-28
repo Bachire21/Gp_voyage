@@ -13,7 +13,7 @@ type View = { key: string; image: string; title: string; subtitle: string; cta_l
 const DEFAULT_VIEW: View = {
   key: "default",
   image: "/hero-default.jpg",
-  title: "Voyagez sereinement avec GP Voyage",
+  title: "Voyagez sereinement avec SAMA-GP",
   subtitle: "Trouvez un GP fiable pour vos colis en toute confiance.",
   cta_label: "Découvrir",
   cta_href: "/trajets",

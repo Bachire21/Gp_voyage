@@ -2,7 +2,7 @@ import RequestsView from "@/components/RequestsView";
 
 const STATUSES = ["accepted", "paid", "handed_over", "picked_up", "in_transit", "arrived", "disputed"];
 
-export const metadata = { title: "Mes réservations · GP VOYAGE" };
+export const metadata = { title: "Mes réservations · SAMA-GP" };
 
 export default function Reservations() {
   return (

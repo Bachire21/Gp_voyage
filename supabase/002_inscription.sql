@@ -1,4 +1,4 @@
--- GP VOYAGE : inscription Client / Travailleur GP
+-- SAMA-GP : inscription Client / Travailleur GP
 -- À exécuter dans Supabase > SQL Editor APRÈS schema.sql. Peut être relancé sans risque.
 --
 -- Avant : Supabase > Storage > New bucket

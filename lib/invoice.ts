@@ -79,7 +79,7 @@ export async function downloadInvoice(requestId: string): Promise<void> {
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(22);
-    doc.text("GP VOYAGE", 16, 16);
+    doc.text("SAMA-GP", 16, 16);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text("Maroc - Sénégal : voyagez, envoyez, connectez-vous", 16, 24);
@@ -163,7 +163,7 @@ export async function downloadInvoice(requestId: string): Promise<void> {
   doc.text(`Transport : ${r.weight_kg} kg x ${fmt(unit, r.currency)} / kg (tarif fixé par le GP)`, 19, y);
   doc.text(fmt(transport, r.currency), W - 19, y, { align: "right" });
   y += 7;
-  doc.text("Frais de service GP Voyage", 19, y);
+  doc.text("Frais de service SAMA-GP", 19, y);
   doc.text(fmt(fee, r.currency), W - 19, y, { align: "right" });
   y += 4;
   doc.setDrawColor(10, 85, 53);
@@ -180,8 +180,8 @@ export async function downloadInvoice(requestId: string): Promise<void> {
   doc.setFont("helvetica", "normal");
   doc.setTextColor(95, 110, 102);
   const notes = [
-    "Paiement : GP VOYAGE n'encaisse aucun paiement. Le règlement se fait directement entre le client et le voyageur GP, à la remise validée.",
-    "GP VOYAGE est un intermédiaire : ce document est généré à partir des informations de la demande et ne remplace pas une facture fiscale.",
+    "Paiement : SAMA-GP n'encaisse aucun paiement. Le règlement se fait directement entre le client et le voyageur GP, à la remise validée.",
+    "SAMA-GP est un intermédiaire : ce document est généré à partir des informations de la demande et ne remplace pas une facture fiscale.",
     "Annulation, remise et réclamations : voir la page « Annulation, remise et réclamations » de l'application.",
   ];
   for (const n of notes) {

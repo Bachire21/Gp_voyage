@@ -306,7 +306,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
     const { error } = await supabase().rpc("report_incident", { p_request: id, p_reason: `[${reportCat}] ${reportReason.trim()}` });
     if (error) setInfo({ type: "error", text: error.message });
     else {
-      setInfo({ type: "ok", text: "Signalement enregistré. L'autre personne est prévenue et l'équipe GP VOYAGE peut le consulter." });
+      setInfo({ type: "ok", text: "Signalement enregistré. L'autre personne est prévenue et l'équipe SAMA-GP peut le consulter." });
       setShowReport(false);
       setReportCat("");
       setReportReason("");
@@ -521,7 +521,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
               kind="d" requestId={id} code={code} title="Remise 2 : le GP → votre destinataire"
               done={["delivered", "closed"].includes(req.status)}
               text="Donnez ce QR code ou ce code au destinataire. Il le remet au GP à la réception pour confirmer la livraison. Ne le donnez jamais avant d'avoir reçu le colis."
-              shareText={`GP VOYAGE : voici le code à remettre au voyageur quand vous recevrez le colis ${req.from_city} → ${req.to_city}.`}
+              shareText={`SAMA-GP : voici le code à remettre au voyageur quand vous recevrez le colis ${req.from_city} → ${req.to_city}.`}
             />
           )}
         </>
@@ -581,7 +581,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
       {req.trips && (isSender || isTraveler) && (
       <section className="card stack">
         <h2>Messages et facture</h2>
-        <div className="notice">Gardez vos échanges sur GP VOYAGE. Ne donnez jamais un code de remise avant d'avoir remis ou reçu le colis.</div>
+        <div className="notice">Gardez vos échanges sur SAMA-GP. Ne donnez jamais un code de remise avant d'avoir remis ou reçu le colis.</div>
         <Link href={`/messages/${id}`} className="btn"><MessageCircle size={18} aria-hidden="true" />&nbsp;Ouvrir la discussion{msgs.length > 0 ? ` (${msgs.length})` : ""}</Link>
         {req.transport_price !== null && INVOICE_STATUSES.includes(req.status) && <InvoiceButton requestId={id} />}
       </section>

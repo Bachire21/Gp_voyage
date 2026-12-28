@@ -1,4 +1,4 @@
--- GP VOYAGE · 014 : sections Administration (Utilisateurs, Annonces GP, Demandes de colis, Paramètres)
+-- SAMA-GP · 014 : sections Administration (Utilisateurs, Annonces GP, Demandes de colis, Paramètres)
 -- Dépend de 008 et 009. Peut être exécuté plusieurs fois sans danger. Toutes les fonctions sont réservées aux administrateurs.
 
 create or replace function admin_users_list(p_q text default null, p_type text default null, p_limit int default 100)

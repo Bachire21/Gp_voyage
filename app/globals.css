@@ -422,7 +422,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .logo { display: inline-flex; align-items: center; gap: 10px; }
 .logo-mark { display: inline-grid; place-items: center; background: linear-gradient(145deg, #12734a, #0b5d3b 60%, #07442b); color: #fff; box-shadow: 0 6px 18px rgba(7, 68, 43, 0.35), inset 0 1px 0 rgba(255,255,255,.25); }
 .logo-name { font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
-.logo-name span { font-weight: 600; letter-spacing: 0.18em; opacity: .85; }
+.logo-name span { font-weight: 800; letter-spacing: 0.04em; opacity: .85; }
 
 /* Pages d'accès administrateur */
 .gate { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
@@ -677,7 +677,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .res-foot > span:first-child { white-space: nowrap; font-size: 13px; }
 .res-foot .price { font-size: 18px; }
 
-/* Logo GP VOYAGE en arrière-plan de la carte de profil */
+/* Logo SAMA-GP en arrière-plan de la carte de profil */
 .profile-card { background: linear-gradient(180deg, #eaf5ef 0%, #ffffff 70%); position: relative; overflow: hidden; isolation: isolate; }
 .profile-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/logo-watermark.svg) center 18px / 300px auto no-repeat; opacity: .09; pointer-events: none; }
 .profile-card.gp-prof { background: linear-gradient(160deg, #0a5535 0%, #0e7a4d 100%); }

@@ -1,4 +1,4 @@
--- GP VOYAGE – 019 : adresses géolocalisées (facultatives) et numéro du correspondant pour appeler.
+-- SAMA-GP – 019 : adresses géolocalisées (facultatives) et numéro du correspondant pour appeler.
 -- À coller dans Supabase > SQL Editor (traduction du navigateur désactivée), après 017. Relançable sans risque.
 
 alter table request_contacts add column if not exists pickup_lat numeric(9,6) check (pickup_lat between -90 and 90);

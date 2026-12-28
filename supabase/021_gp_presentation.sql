@@ -1,4 +1,4 @@
--- GP VOYAGE – 021 : le GP modifie sa présentation professionnelle sans redéposer son dossier.
+-- SAMA-GP – 021 : le GP modifie sa présentation professionnelle sans redéposer son dossier.
 -- À coller dans Supabase > SQL Editor (traduction du navigateur désactivée). Relançable sans risque.
 -- Le statut de vérification ne change pas : seule la présentation (bio_pro) est mise à jour.
 

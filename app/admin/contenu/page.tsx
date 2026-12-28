@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabase";
 
 type Draft = { id: string | null; title: string; subtitle: string; cta_label: string; cta_href: string; active: boolean; file: File | null; preview: string | null };
 // Textes proposés par défaut pour une nouvelle diapositive (ceux de la maquette) ; à vider pour une image sans texte.
-const EMPTY: Draft = { id: null, title: "Voyagez sereinement avec GP Voyage", subtitle: "Trouvez un GP fiable pour vos colis en toute confiance.", cta_label: "Découvrir", cta_href: "/trajets", active: true, file: null, preview: null };
+const EMPTY: Draft = { id: null, title: "Voyagez sereinement avec SAMA-GP", subtitle: "Trouvez un GP fiable pour vos colis en toute confiance.", cta_label: "Découvrir", cta_href: "/trajets", active: true, file: null, preview: null };
 const DURATIONS = [10, 12, 15];
 
 // Gestion du contenu : bannière défilante de l'accueil client. Les droits sont vérifiés dans la base (fonctions admin_slide_*).
