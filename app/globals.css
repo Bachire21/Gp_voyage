@@ -903,6 +903,33 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 @keyframes evt-marquee-rtl { 0%, 15% { transform: translateX(0); } 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .evt, .evt-emoji, .evt-slide { animation: none; } .evt-text.run { animation: none; } .evt-view { overflow-x: auto; } }
 
+/* Profil public */
+.pp-hero { padding: 0; overflow: hidden; align-items: stretch; text-align: center; gap: 0; background: var(--card); }
+.pp-hero::before { display: none; }
+.pp-cover { height: 120px; background: linear-gradient(160deg, #0a5535 0%, #0e7a4d 100%); overflow: hidden; }
+.pp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .95; }
+.pp-avatar { margin: -52px auto 0; width: 112px; height: 112px; border-radius: 50%; background: #fff; padding: 4px; box-shadow: var(--shadow); position: relative; }
+.pp-avatar .avatar-round { width: 104px !important; height: 104px !important; }
+.pp-id { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 18px 18px; }
+.pp-id .profile-name { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 24px; }
+.pp-id .verified { color: #1877f2; }
+.pp-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.pp-badges .badge { display: inline-flex; align-items: center; gap: 5px; }
+.pp-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.pp-actions .btn { width: auto; padding: 0 18px; }
+.stars-row { display: inline-flex; gap: 1px; color: #e0a100; }
+.pp-rating { display: grid; gap: 16px; grid-template-columns: auto 1fr; align-items: center; }
+.pp-score { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-inline-end: 6px; }
+.pp-score strong { font-size: 40px; line-height: 1; color: var(--green); }
+.pp-bars { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pp-bar { display: grid; grid-template-columns: 14px 1fr 24px; gap: 8px; align-items: center; font-size: 13px; }
+.pp-track { height: 8px; border-radius: 4px; background: #e6ece8; overflow: hidden; display: block; }
+.pp-track span { display: block; height: 100%; background: #e0a100; border-radius: 4px; }
+.pp-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pp-who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.pp-init { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-weight: 700; flex: none; }
+@media (min-width: 700px) { .pp-cover { height: 160px; } }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -994,4 +1021,6 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 [data-theme="dark"] .ev-alert { background: #442618; border-color: #714432; }
 [data-theme="dark"] .noticebar { background: #62541d; color:  #ead98a; }
 [data-theme="dark"] .evt-info { background-image: linear-gradient(100deg, #8dbdf2 0%, #1e3650 35%, #8dbdf2 70%, #1e3650 100%); color:  #86b3ea; }
+[data-theme="dark"] .pp-avatar { background: #17211c; }
+[data-theme="dark"] .pp-track { background: #323b35; }
 /* === FIN THEME SOMBRE === */

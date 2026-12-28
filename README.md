@@ -205,3 +205,6 @@ Barre latérale foncée groupée (Pilotage, Comptes, Opérations, Plateforme) av
 
 ## 021 — Le GP modifie sa présentation (`supabase/021_gp_presentation.sql`)
 À coller dans Supabase > SQL Editor (traduction du navigateur désactivée). Relançable sans risque. Sur l'accueil GP, « Modifier ma présentation » met à jour `gp_profiles.bio_pro` (20 à 1000 caractères) **sans redéposer le dossier et sans toucher au statut de vérification**. Chacun ne modifie que le sien.
+
+## Profil public amélioré (`/profil/[id]`)
+Couverture et avatar, badge « Identité contrôlée par GP VOYAGE » (seulement si le GP est validé), statistiques réelles (note, avis, annonces ouvertes), **annonces à venir du GP** (cartes cliquables), **avis détaillés** (moyenne, répartition 5→1, auteur, date, étoiles, « Voir plus »), bouton **Partager** (feuille de partage ou copie du lien). Aucun SQL ; la ville et la date d'inscription n'apparaissent que si la personne les a autorisées.
