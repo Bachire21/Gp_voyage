@@ -242,3 +242,6 @@ Le GP fixe, modifie ou retire le tarif document d'une annonce ouverte depuis **A
 
 ### Mes performances (GP) refait
 Bandeau note + taux d'acceptation (barre), 6 tuiles avec icônes (voyages, demandes, livrés, clients, kg, **gains** par devise = prix du transport des colis livrés, sans les frais de service), répartition des demandes (en attente / en cours / livrés / refusées ou annulées). Tout est calculé à partir des vraies demandes ; état vide avec bouton « Publier un trajet ». Le taux d'acceptation se calcule sur les demandes déjà traitées.
+
+### Accueil GP refait
+Identité propre (nom en majuscules initiales, un seul badge « GP vérifié », type et ville en pastilles), bande de 4 chiffres réels (annonces actives, clients, colis livrés, note), bloc **« demandes à traiter »** mis en avant (ou « Tout est à jour »), carte **« Prochain départ »** (dans N jours, kilos réservés / total en barre, prix au kilo).

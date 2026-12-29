@@ -996,6 +996,26 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .perf-legend li span { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .perf-legend strong { margin-inline-start: auto; }
 
+/* Accueil GP */
+.gp-name { text-transform: capitalize; }
+.gp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.chip-soft { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #eef3f0; color: #4a5a52; font-size: 12.5px; font-weight: 600; }
+.gp-strip { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 14px 4px; }
+.gp-strip > div { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; padding: 0 4px; border-inline-end: 1px solid #e8eeea; }
+.gp-strip > div:last-child { border-inline-end: 0; }
+.gp-strip strong { display: inline-flex; align-items: center; gap: 3px; font-size: 22px; color: #0b5d3b; line-height: 1.1; }
+.gp-strip span { font-size: 12px; color: var(--muted); line-height: 1.2; }
+.gp-todo-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: #fff4de; color: #5c3b00; border: 1px solid #f2d9a0; }
+.gp-todo-card > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; gap: 2px; }
+.gp-todo-card small { font-size: 12.5px; opacity: .85; }
+.gp-todo-num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #f2a900; color: #fff; font-size: 20px; font-weight: 800; flex: none; }
+.gp-ok { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: #e6f1eb; color: #0b5d3b; font-weight: 600; font-size: 14px; }
+.gp-next { display: flex; flex-direction: column; gap: 6px; }
+.gp-next > strong { font-size: 20px; }
+.gp-fill { background: #e3ebe6 !important; margin-top: 4px; }
+.gp-fill i { background: #0b5d3b !important; }
+[dir="rtl"] .gp-todo-card svg { transform: scaleX(-1); }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -1105,4 +1125,10 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 [data-theme="dark"] .doc-chip { background: #2b3b33; color:  #85e9c0; }
 [data-theme="dark"] .perf-bar i { background: #17211c; }
 [data-theme="dark"] .perf-split { background: #303833; }
+[data-theme="dark"] .chip-soft { background: #29322d; color:  #a0b1a8; }
+[data-theme="dark"] .gp-strip { background: #17211c; }
+[data-theme="dark"] .gp-strip > div { border-inline-end: 1px solid #303833; }
+[data-theme="dark"] .gp-todo-card { background: #4a3916; border: 1px solid #846c36; color:  #eac88a; }
+[data-theme="dark"] .gp-ok { background: #2b3b33; color:  #85e9c0; }
+[data-theme="dark"] .gp-fill { background: #343e38 !important; }
 /* === FIN THEME SOMBRE === */

@@ -180,6 +180,32 @@ Object.assign(AR, {
   "Taux d'acceptation": "نسبة القبول",
   "Les chiffres apparaîtront dès que vous recevrez des demandes de colis.": "ستظهر الأرقام فور استلامك طلبات طرود.",
 });
+Object.assign(EN, {
+  "Annonces actives": "Active listings",
+  "demandes de colis à traiter": "parcel requests to handle",
+  "demande de colis à traiter": "parcel request to handle",
+  "Répondez sous 48 h, sinon elle est annulée automatiquement.": "Reply within 48 h, otherwise it is cancelled automatically.",
+  "Tout est à jour : aucune demande en attente.": "All up to date: no pending requests.",
+  "Prochain départ": "Next departure",
+  "aujourd'hui": "today",
+  "demain": "tomorrow",
+  "dans": "in",
+  "jours": "days",
+  "réservés": "booked",
+});
+Object.assign(AR, {
+  "Annonces actives": "إعلانات نشطة",
+  "demandes de colis à traiter": "طلبات طرود للمعالجة",
+  "demande de colis à traiter": "طلب طرد للمعالجة",
+  "Répondez sous 48 h, sinon elle est annulée automatiquement.": "ردّ خلال 48 ساعة وإلا يُلغى الطلب تلقائيًا.",
+  "Tout est à jour : aucune demande en attente.": "كل شيء محدّث: لا توجد طلبات معلّقة.",
+  "Prochain départ": "الرحلة القادمة",
+  "aujourd'hui": "اليوم",
+  "demain": "غدًا",
+  "dans": "بعد",
+  "jours": "أيام",
+  "réservés": "محجوزة",
+});
 const DICT: Record<Lang, Record<string, string>> = { fr: {}, en: EN, ar: AR };
 
 // Traduit un texte français dans la langue active (inchangé s'il n'a pas de traduction).

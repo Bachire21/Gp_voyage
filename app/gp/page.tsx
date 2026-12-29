@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, BarChart3, Camera, Loader2, PencilLine, Clock, FilePen, MapPin, Package, Plane, Send, Star, Users, XCircle, CalendarDays, Weight } from "lucide-react";
+import { ArrowRight, BadgeCheck, BarChart3, Camera, Loader2, PencilLine, Clock, FilePen, MapPin, Package, Plane, Send, Star, Users, XCircle, CalendarDays, Weight } from "lucide-react";
 import Header from "@/components/Header";
 import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
@@ -11,10 +11,12 @@ import { useAuthGate } from "@/components/AuthGate";
 import { GP_KIND_LABEL, GP_STATUS_LABEL, GpStatus } from "@/lib/admin";
 import { money } from "@/lib/format";
 import { tripPhotoUrl } from "@/lib/trips";
+import { tr } from "@/lib/i18n";
 
 type Dossier = { status: GpStatus; admin_message: string | null; kind: string; bio_pro: string };
 type Me = { full_name: string; avatar_path: string | null; avatar_url: string | null; verification: string };
 type Stats = { trips_total: number; trips_open: number; clients: number; delivered: number; rating_avg: number | null; reviews_count: number };
+type Next = { id: string; from_city: string; to_city: string; flight_date: string; kg_left: number; kg_total: number; price_per_kg: number; currency: string };
 type Trip = { id: string; from_city: string; to_city: string; flight_date: string; kg_left: number; price_per_kg: number; currency: string; status: string; trip_photos: { path: string }[] | null };
 
 // Accueil de l'espace Travailleur GP : profil, chiffres réels, raccourcis et dernières annonces.
@@ -27,6 +29,7 @@ export default function GpHome() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [todo, setTodo] = useState(0);
   const [trips, setTrips] = useState<Trip[]>([]);
+  const [next, setNext] = useState<Next | null>(null);
   const [failed, setFailed] = useState(false);
   const [statsFailed, setStatsFailed] = useState(false);
   const [editBio, setEditBio] = useState<string | null>(null);
@@ -61,6 +64,9 @@ export default function GpHome() {
       if (tr.error) setFailed(true);
       else setTrips((tr.data as unknown as Trip[]) ?? []);
       setTodo(r.count ?? 0);
+      // Prochain départ : trajet ouvert dont la date est la plus proche.
+      const nx = await sb.from("trips").select("id, from_city, to_city, flight_date, kg_left, kg_total, price_per_kg, currency").eq("traveler_id", uid).eq("status", "open").gte("flight_date", new Date().toISOString().slice(0, 10)).order("flight_date").limit(1).maybeSingle();
+      if (!nx.error) setNext((nx.data as Next | null) ?? null);
     })();
   }, [uid]);
 
@@ -96,9 +102,12 @@ export default function GpHome() {
             <Link href="/profil/modifier" className="gp-camera" aria-label="Changer ma photo de profil"><Camera size={16} aria-hidden="true" /></Link>
           </div>
           <div className="gp-id">
-            <h1>{me?.full_name ?? "…"} {me?.verification === "approved" && <BadgeCheck size={22} className="verified" aria-label="GP vérifié" />}</h1>
-            {approved && <span className="badge"><BadgeCheck size={14} aria-hidden="true" /> GP vérifié</span>}
-            <p className="muted">{d ? GP_KIND_LABEL[d.kind] ?? d.kind : "Voyageur GP"}{city ? ` · ${city}` : ""}</p>
+            <h1 className="gp-name">{me?.full_name ?? "…"} {me?.verification === "approved" && <BadgeCheck size={22} className="verified" aria-label={tr("GP vérifié")} />}</h1>
+            <div className="gp-chips">
+              {approved && <span className="badge"><BadgeCheck size={14} aria-hidden="true" /> {tr("GP vérifié")}</span>}
+              <span className="chip-soft">{d ? GP_KIND_LABEL[d.kind] ?? d.kind : "Voyageur GP"}</span>
+              {city && <span className="chip-soft"><MapPin size={13} aria-hidden="true" /> {city}</span>}
+            </div>
             {editBio === null ? (
               <>
                 {d?.bio_pro && <p className="gp-bio">{d.bio_pro}</p>}
@@ -140,16 +149,38 @@ export default function GpHome() {
 
         {statsFailed && <p className="muted" style={{ margin: 0, textAlign: "center" }}>Statistiques momentanément indisponibles.</p>}
         {stats && (
-          <div className="gp-stats">
-            <Link href="/gp/trajets" className="card gp-stat"><Plane size={26} aria-hidden="true" /><strong>{stats.trips_total}</strong><span>Voyages</span></Link>
-            <Link href="/gp/clients" className="card gp-stat"><Users size={26} aria-hidden="true" /><strong>{stats.clients}</strong><span>Clients</span></Link>
-            <Link href="/gp/performances" className="card gp-stat"><Star size={26} aria-hidden="true" color="#f2a900" fill="#f2a900" /><strong>{stats.rating_avg ?? "—"}</strong><span>{stats.reviews_count > 0 ? `Avis (${stats.reviews_count})` : "Avis"}</span></Link>
+          <div className="gp-strip" role="group" aria-label="Mes chiffres">
+            <div><strong>{stats.trips_open}</strong><span>{tr("Annonces actives")}</span></div>
+            <div><strong>{stats.clients}</strong><span>{tr("Clients")}</span></div>
+            <div><strong>{stats.delivered}</strong><span>{tr("Colis livrés")}</span></div>
+            <div><strong>{stats.rating_avg ? <>{stats.rating_avg}<Star size={14} fill="#f2a900" color="#f2a900" aria-hidden="true" /></> : "—"}</strong><span>{stats.reviews_count > 0 ? `${stats.reviews_count} ${tr("avis")}` : tr("Aucun avis")}</span></div>
           </div>
         )}
 
-        {todo > 0 && (
-          <Link href="/missions" className="notice gp-todo"><Send size={16} aria-hidden="true" /> {todo} demande{todo > 1 ? "s" : ""} de colis à traiter</Link>
-        )}
+        {approved && (todo > 0 ? (
+          <Link href="/missions" className="gp-todo-card">
+            <span className="gp-todo-num">{todo}</span>
+            <span><strong>{todo > 1 ? tr("demandes de colis à traiter") : tr("demande de colis à traiter")}</strong><small>{tr("Répondez sous 48 h, sinon elle est annulée automatiquement.")}</small></span>
+            <ArrowRight size={20} aria-hidden="true" />
+          </Link>
+        ) : (
+          <div className="gp-ok"><BadgeCheck size={18} aria-hidden="true" /> {tr("Tout est à jour : aucune demande en attente.")}</div>
+        ))}
+
+        {next && (() => {
+          const days = Math.round((new Date(next.flight_date + "T12:00:00").getTime() - Date.now()) / 86400000);
+          const used = Math.max(0, Number(next.kg_total) - Number(next.kg_left));
+          const pctUsed = next.kg_total ? Math.min(100, Math.round((used / Number(next.kg_total)) * 100)) : 0;
+          return (
+            <Link href={`/trajets/${next.id}`} className="card gp-next">
+              <span className="muted">{tr("Prochain départ")} · {days <= 0 ? tr("aujourd'hui") : days === 1 ? tr("demain") : `${tr("dans")} ${days} ${tr("jours")}`}</span>
+              <strong>{next.from_city} → {next.to_city}</strong>
+              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> {new Date(next.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
+              <span className="perf-bar gp-fill" role="img" aria-label={`${used} kg réservés sur ${next.kg_total}`}><i style={{ width: `${pctUsed}%` }} /></span>
+              <span className="row"><span className="muted">{used} / {Number(next.kg_total)} kg {tr("réservés")}</span><span className="price">{money(next.price_per_kg, next.currency)}/kg</span></span>
+            </Link>
+          );
+        })()}
 
         <div className="gp-shortcuts">
           <Link href="/gp/trajets" className="card gp-short"><Plane size={26} aria-hidden="true" /><span>Mes voyages</span></Link>
