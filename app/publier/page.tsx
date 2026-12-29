@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { money } from "@/lib/format";
-import { ImagePlus, X } from "lucide-react";
+import { dateFr, money } from "@/lib/format";
+import { CalendarDays, FileText, ImagePlus, MapPin, Scale, X } from "lucide-react";
 import { MAX_TRIP_PHOTOS, uploadTripPhotos } from "@/lib/trips";
 import { validateImage } from "@/lib/image";
 
@@ -25,6 +25,7 @@ export default function Publier() {
   const [verified, setVerified] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [last, setLast] = useState<null | { direction: string; kg: number; price: number; currency: string; notes: string | null; doc: number | null }>(null);
 
   useEffect(() => {
     (async () => {
@@ -35,6 +36,13 @@ export default function Publier() {
       }
       const { data } = await supabase().from("profiles").select("verification").eq("id", u.user.id).single();
       setVerified(data?.verification === "approved");
+      // Dernière annonce du GP : proposée comme modèle (données réelles, à vérifier avant de publier).
+      const t = await supabase().from("trips").select("id, from_city, to_city, kg_total, price_per_kg, currency, pickup_notes").eq("traveler_id", u.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (t.data) {
+        const row = t.data as { id: string; from_city: string; to_city: string; kg_total: number; price_per_kg: number; currency: string; pickup_notes: string | null };
+        const d = await supabase().from("trips").select("doc_price").eq("id", row.id).maybeSingle();
+        setLast({ direction: `${row.from_city}-${row.to_city}`, kg: Number(row.kg_total), price: Number(row.price_per_kg), currency: row.currency, notes: row.pickup_notes, doc: d.error ? null : (d.data as { doc_price: number | null } | null)?.doc_price ?? null });
+      }
     })();
   }, [router]);
 
@@ -102,10 +110,36 @@ export default function Publier() {
   }
 
   const total = (Number(kg) || 0) * (Number(price) || 0);
+  const [pf, pt] = direction.split("-");
+  function reuseLast() {
+    if (!last) return;
+    setDirection(last.direction); setKg(String(last.kg)); setPrice(String(last.price)); setCurrency(last.currency);
+    setNotes(last.notes ?? ""); setDocPrice(last.doc ? String(last.doc) : ""); setDate("");
+  }
 
   return (
     <main className="stack">
       <h1>Publier un trajet</h1>
+      {last && (
+        <button type="button" className="btn secondary" onClick={reuseLast}>
+          Reprendre ma dernière annonce ({last.direction.replace("-", " → ")}, {last.kg} kg)
+        </button>
+      )}
+
+      <section aria-label="Aperçu de l'annonce" className="stack" style={{ gap: 10 }}>
+        <span className="muted">Aperçu : voici ce que verront les clients. Il se met à jour pendant que vous remplissez le formulaire.</span>
+        <div className="fiche-hero">
+          <span className="fiche-route"><MapPin size={18} aria-hidden="true" /> {pf} <span aria-hidden="true">→</span> {pt}</span>
+          <span className="fiche-date"><CalendarDays size={16} aria-hidden="true" /> {date ? dateFr(date) : "Date du vol à choisir"}</span>
+        </div>
+        <div className="fiche-grid">
+          <div><Scale size={20} aria-hidden="true" /><strong>{Number(kg) || 0} kg</strong><span className="muted">disponibles</span></div>
+          <div><span className="fiche-ico-txt" aria-hidden="true">{currency === "MAD" ? "DH" : "F"}</span><strong>{money(Number(price) || 0, currency)}</strong><span className="muted">par kilo</span></div>
+          {Number(docPrice) > 0 ? <div><FileText size={20} aria-hidden="true" /><strong>{money(Number(docPrice), currency)}</strong><span className="muted">par document</span></div> : null}
+        </div>
+        {notes.trim() && <div className="card stack"><strong>Remise du colis</strong><span>{notes.trim()}</span></div>}
+      </section>
+
       <form className="card stack" onSubmit={submit}>
         <label className="field">
           Trajet

@@ -235,3 +235,6 @@ Le GP fixe, modifie ou retire le tarif document d'une annonce ouverte depuis **A
 
 ### 024 : annonces prêtes à l'emploi
 `supabase/024_annonces_depart.sql` (après 020) crée deux annonces dans le bandeau de l'en-tête : « Bienvenue sur SAMA-GP » (tous) et « Nouveau : documents à prix fixe » (clients), actives 60 jours. Modifiables ou supprimables dans Administration > Événements, où deux nouveaux modèles (« Annonce / nouveauté », « Bienvenue ») sont aussi proposés.
+
+### Publier un trajet : aperçu et modèle
+`/publier` affiche un **aperçu en direct** de l'annonce (ce que verront les clients) et propose **« Reprendre ma dernière annonce »** (trajet, kilos, prix, devise, tarif document, lieux de remise ; la date est toujours à rechoisir). Rien n'est publié sans que le GP clique sur « Publier mon trajet ».
