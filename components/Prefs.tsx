@@ -5,7 +5,7 @@ import { Lang, LANGS, setCurrentLang, tr } from "@/lib/i18n";
 
 export type Theme = "system" | "light" | "dark";
 type Ctx = { theme: Theme; lang: Lang; setTheme: (t: Theme) => void; setLang: (l: Lang) => void };
-const PrefsCtx = createContext<Ctx>({ theme: "system", lang: "fr", setTheme: () => {}, setLang: () => {} });
+const PrefsCtx = createContext<Ctx>({ theme: "light", lang: "fr", setTheme: () => {}, setLang: () => {} });
 export const usePrefs = () => useContext(PrefsCtx);
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -20,7 +20,7 @@ function applyTheme(t: Theme) {
 // Thème et langue : réglages de l'appareil (communs aux comptes Client, GP et Admin).
 // Changer de langue recrée l'arbre (key) : tous les textes se relisent dans la nouvelle langue.
 export default function PrefsProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
+  const [theme, setThemeState] = useState<Theme>("light");
   const [lang, setLangState] = useState<Lang>("fr");
   setCurrentLang(lang);
 

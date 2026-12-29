@@ -248,3 +248,6 @@ Identité propre (nom en majuscules initiales, un seul badge « GP vérifié »,
 
 ### Connexion administrateur améliorée
 Logo plus grand sur fond d'administration, titre + consigne, avertissement « Verrouillage des majuscules », message dédié en cas de trop de tentatives, trois cartes d'information (valider les GP, historique, accès réservé), thème clair/sombre vérifié, textes traduits.
+
+### Thème par défaut : clair
+Sans réglage enregistré, l'application s'affiche en **clair**, même si le téléphone est en mode sombre. « Sombre » et « Automatique » (suit le téléphone) restent disponibles dans l'en-tête et dans Paramètres.
