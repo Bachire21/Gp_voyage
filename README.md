@@ -224,3 +224,4 @@ Sections (Trajet, Mon colis, Détails, Photos et date), sens du trajet en deux g
 
 ### 023 : documents administratifs à prix fixe
 `supabase/023_documents_tarif_fixe.sql` : colonne facultative `trips.doc_price` (tarif par document, dans la devise du trajet). Les documents (enveloppe, casier, extrait…) ne sont jamais facturés au kilo : prix = nombre de documents × tarif du GP (+ 10 % de frais), poids technique 0,1 kg par document. Demande directe : refusée si le GP n'a pas de tarif document. Demande ouverte : la proposition du GP est un prix par document. Le GP renseigne le tarif en publiant une annonce. **À exécuter avant d'utiliser cette fonction** (sinon les documents restent indisponibles).
+Le GP fixe, modifie ou retire le tarif document d'une annonce ouverte depuis **Annonces** (fonction `gp_set_doc_price`, dans le même script 023).

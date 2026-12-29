@@ -100,3 +100,16 @@ begin
 end;
 $$;
 
+
+-- Le GP fixe ou retire le tarif « document » d'une de ses annonces ouvertes (prix vide = n'accepte pas les documents).
+create or replace function gp_set_doc_price(p_trip uuid, p_price numeric) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Connexion requise'; end if;
+  if p_price is not null and (p_price <= 0 or p_price > 100000) then raise exception 'Tarif invalide'; end if;
+  update trips set doc_price = p_price where id = p_trip and traveler_id = auth.uid();
+  if not found then raise exception 'Annonce introuvable'; end if;
+end;
+$$;
+revoke execute on function gp_set_doc_price(uuid, numeric) from public, anon;
+grant execute on function gp_set_doc_price(uuid, numeric) to authenticated;
