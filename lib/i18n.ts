@@ -206,6 +206,30 @@ Object.assign(AR, {
   "jours": "أيام",
   "réservés": "محجوزة",
 });
+Object.assign(EN, {
+  "Espace Administration": "Administration area",
+  "Connexion administrateur": "Administrator login",
+  "Connectez-vous avec votre compte administrateur.": "Sign in with your administrator account.",
+  "Verrouillage des majuscules activé": "Caps Lock is on",
+  "Valider les voyageurs GP": "Approve GP travelers",
+  "Dossiers, documents et décisions": "Files, documents and decisions",
+  "Historique des actions": "Action history",
+  "Chaque décision est enregistrée": "Every decision is recorded",
+  "Accès réservé": "Restricted access",
+  "Les comptes sans droit administrateur sont refusés": "Accounts without administrator rights are refused",
+});
+Object.assign(AR, {
+  "Espace Administration": "فضاء الإدارة",
+  "Connexion administrateur": "دخول المسؤول",
+  "Connectez-vous avec votre compte administrateur.": "سجّل الدخول بحساب المسؤول.",
+  "Verrouillage des majuscules activé": "مفتاح الأحرف الكبيرة مفعّل",
+  "Valider les voyageurs GP": "اعتماد مسافري GP",
+  "Dossiers, documents et décisions": "الملفات والوثائق والقرارات",
+  "Historique des actions": "سجل الإجراءات",
+  "Chaque décision est enregistrée": "يتم تسجيل كل قرار",
+  "Accès réservé": "دخول مقيّد",
+  "Les comptes sans droit administrateur sont refusés": "تُرفض الحسابات غير المخوّلة",
+});
 const DICT: Record<Lang, Record<string, string>> = { fr: {}, en: EN, ar: AR };
 
 // Traduit un texte français dans la langue active (inchangé s'il n'a pas de traduction).

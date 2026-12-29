@@ -245,3 +245,6 @@ Bandeau note + taux d'acceptation (barre), 6 tuiles avec icônes (voyages, deman
 
 ### Accueil GP refait
 Identité propre (nom en majuscules initiales, un seul badge « GP vérifié », type et ville en pastilles), bande de 4 chiffres réels (annonces actives, clients, colis livrés, note), bloc **« demandes à traiter »** mis en avant (ou « Tout est à jour »), carte **« Prochain départ »** (dans N jours, kilos réservés / total en barre, prix au kilo).
+
+### Connexion administrateur améliorée
+Logo plus grand sur fond d'administration, titre + consigne, avertissement « Verrouillage des majuscules », message dédié en cas de trop de tentatives, trois cartes d'information (valider les GP, historique, accès réservé), thème clair/sombre vérifié, textes traduits.
