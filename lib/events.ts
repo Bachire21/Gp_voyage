@@ -23,6 +23,8 @@ export async function fetchPublicSettings(): Promise<PublicSettings> {
 
 // Modèles d'événements fréquents : texte seulement. Les fêtes religieuses changent de date chaque année : l'administrateur choisit les dates.
 export const EVENT_TEMPLATES: { label: string; emoji: string; title: string; message: string }[] = [
+  { label: "Annonce / nouveauté", emoji: "📣", title: "Nouveauté sur SAMA-GP", message: "Décrivez ici la nouveauté en une ou deux phrases." },
+  { label: "Bienvenue", emoji: "✈️", title: "Bienvenue sur SAMA-GP", message: "Envoyez vos colis entre le Maroc et le Sénégal avec un voyageur GP. Le tarif est annoncé à l'avance et réglé directement avec le voyageur." },
   { label: "Noël", emoji: "🎄", title: "Joyeux Noël !", message: "SAMA-GP vous souhaite un joyeux Noël. Envoyez vos cadeaux à vos proches par un voyageur GP de confiance." },
   { label: "Nouvel An", emoji: "🎆", title: "Bonne année !", message: "Toute l'équipe SAMA-GP vous souhaite une bonne et heureuse année." },
   { label: "Magal de Touba", emoji: "🕌", title: "Grand Magal de Touba", message: "Bon Magal à tous les pèlerins. Pensez à publier ou réserver votre trajet tôt : la demande est forte." },

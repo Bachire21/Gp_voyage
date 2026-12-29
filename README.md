@@ -232,3 +232,6 @@ Le GP fixe, modifie ou retire le tarif document d'une annonce ouverte depuis **A
 - **Messages** : état vide clair avec bouton « Trouver un GP ».
 - **Documents** partout : « n documents » (GP Missions, factures, fiche colis, facture PDF sans ligne « Poids »), puce « Documents : X / doc. » dans le fil et les résultats.
 - **Traduction** anglais/arabe de ces écrans (`lib/i18n.ts`).
+
+### 024 : annonces prêtes à l'emploi
+`supabase/024_annonces_depart.sql` (après 020) crée deux annonces dans le bandeau de l'en-tête : « Bienvenue sur SAMA-GP » (tous) et « Nouveau : documents à prix fixe » (clients), actives 60 jours. Modifiables ou supprimables dans Administration > Événements, où deux nouveaux modèles (« Annonce / nouveauté », « Bienvenue ») sont aussi proposés.
