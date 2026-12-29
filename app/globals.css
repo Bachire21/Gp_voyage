@@ -977,6 +977,25 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; white-space: nowrap; padding: 0 12px; }
 
+/* Performances GP */
+.perf-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px; border-radius: 20px; color: #fff; background: linear-gradient(150deg, #0a5535, #0e7a4d); box-shadow: 0 6px 18px rgba(7,68,43,.25); }
+.perf-rating, .perf-rate { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.perf-big { font-size: 38px; font-weight: 800; line-height: 1; }
+.perf-stars { display: inline-flex; gap: 2px; }
+.perf-rate strong { font-size: 30px; line-height: 1; }
+.perf-bar { display: block; height: 8px; border-radius: 99px; background: rgba(255,255,255,.28); overflow: hidden; margin-top: 4px; }
+.perf-bar i { display: block; height: 100%; background: #fff; border-radius: 99px; }
+.perf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.perf-tile { display: flex; flex-direction: column; gap: 3px; margin: 0; color: #0b5d3b; }
+.perf-tile strong { font-size: 21px; white-space: nowrap; color: #1d2b25; line-height: 1.15; }
+.perf-tile .muted { font-size: 13px; }
+.perf-split { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: #e8eeea; }
+.perf-split i { display: block; height: 100%; }
+.perf-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 14px; }
+.perf-legend li { display: flex; align-items: center; gap: 8px; }
+.perf-legend li span { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.perf-legend strong { margin-inline-start: auto; }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -1084,4 +1103,6 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 [data-theme="dark"] .empty-ico { background: #2b3b33; color:  #85e9c0; }
 [data-theme="dark"] .fiche-grid > div { background: #17211c; color:  #85e9c0; }
 [data-theme="dark"] .doc-chip { background: #2b3b33; color:  #85e9c0; }
+[data-theme="dark"] .perf-bar i { background: #17211c; }
+[data-theme="dark"] .perf-split { background: #303833; }
 /* === FIN THEME SOMBRE === */

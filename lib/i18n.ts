@@ -144,6 +144,42 @@ Object.assign(AR, {
   "Un échange s'ouvre dès qu'une demande de colis est envoyée à un voyageur.": "تُفتح المحادثة فور إرسال طلب طرد إلى مسافر.",
   "Membre depuis": "عضو منذ",
 });
+Object.assign(EN, {
+  "Mes performances": "My performance",
+  "Impossible de charger vos performances pour le moment.": "Unable to load your performance right now.",
+  "Pas encore de statistiques": "No statistics yet",
+  "Publiez un trajet : vos chiffres apparaîtront dès les premières demandes de colis.": "Post a trip: your figures will appear with the first parcel requests.",
+  "Publier un trajet": "Post a trip",
+  "Aucune demande traitée": "No request handled yet",
+  "Voyages publiés": "Trips posted",
+  "Demandes reçues": "Requests received",
+  "Colis livrés": "Parcels delivered",
+  "Clients": "Clients",
+  "kg livrés": "kg delivered",
+  "Gains (colis livrés)": "Earnings (delivered parcels)",
+  "Répartition des demandes": "Requests breakdown",
+  "Refusées ou annulées": "Refused or cancelled",
+  "Taux d'acceptation": "Acceptance rate",
+  "Les chiffres apparaîtront dès que vous recevrez des demandes de colis.": "Figures will appear as soon as you receive parcel requests.",
+});
+Object.assign(AR, {
+  "Mes performances": "أدائي",
+  "Impossible de charger vos performances pour le moment.": "تعذّر تحميل أدائك حاليًا.",
+  "Pas encore de statistiques": "لا توجد إحصائيات بعد",
+  "Publiez un trajet : vos chiffres apparaîtront dès les premières demandes de colis.": "انشر رحلة: ستظهر أرقامك مع أول طلبات الطرود.",
+  "Publier un trajet": "انشر رحلة",
+  "Aucune demande traitée": "لا طلبات معالجة بعد",
+  "Voyages publiés": "الرحلات المنشورة",
+  "Demandes reçues": "الطلبات المستلمة",
+  "Colis livrés": "الطرود المسلّمة",
+  "Clients": "العملاء",
+  "kg livrés": "كغ مسلّمة",
+  "Gains (colis livrés)": "الأرباح (الطرود المسلّمة)",
+  "Répartition des demandes": "توزيع الطلبات",
+  "Refusées ou annulées": "مرفوضة أو ملغاة",
+  "Taux d'acceptation": "نسبة القبول",
+  "Les chiffres apparaîtront dès que vous recevrez des demandes de colis.": "ستظهر الأرقام فور استلامك طلبات طرود.",
+});
 const DICT: Record<Lang, Record<string, string>> = { fr: {}, en: EN, ar: AR };
 
 // Traduit un texte français dans la langue active (inchangé s'il n'a pas de traduction).
