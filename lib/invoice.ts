@@ -144,7 +144,7 @@ export async function downloadInvoice(requestId: string): Promise<void> {
   line("Type", r.parcel_type);
   line("Description", r.description);
   line("Quantité", r.quantity ? String(r.quantity) : null);
-  line("Poids", `${r.weight_kg} kg`);
+  if (r.parcel_type !== "documents") line("Poids", `${r.weight_kg} kg`);
   line("Dimensions", r.dimensions);
   line("Valeur déclarée", r.declared_value_eur !== null && Number(r.declared_value_eur) > 0 ? `${r.declared_value_eur} ${decCur}` : null);
 

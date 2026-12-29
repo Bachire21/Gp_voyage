@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bookmark, BadgeCheck, CalendarDays, Flag, MapPin, Share2, Star, Truck, UserRound, Send } from "lucide-react";
+import { Bookmark, BadgeCheck, CalendarDays, FileText, Flag, MapPin, Share2, Star, Truck, UserRound, Send } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import ReportTripDialog from "@/components/ReportTripDialog";
 import { useAuthGate } from "@/components/AuthGate";
 import { money } from "@/lib/format";
 import { setSaved, shareTrip } from "@/lib/tripActions";
 import { tripPhotoUrl } from "@/lib/trips";
+import { tr } from "@/lib/i18n";
 
 export type Post = {
   id: string;
@@ -19,6 +20,7 @@ export type Post = {
   flight_date: string;
   kg_left: number;
   price_per_kg: number;
+  doc_price?: number | null;
   currency: string;
   pickup_notes: string | null;
   created_at: string;
@@ -99,6 +101,7 @@ export default function TripPost({ post, saved, onSavedChange }: { post: Post; s
         )}
         <span className="tpost-price">{money(post.price_per_kg, post.currency)}/kg</span>
       </Link>
+      {post.doc_price ? <span className="doc-chip"><FileText size={14} aria-hidden="true" /> {tr("Documents")} : {money(post.doc_price, post.currency)} / doc.</span> : null}
       {post.pickup_notes && <p className="post-notes">{post.pickup_notes}</p>}
       {p?.verification === "approved" && (
         <div className="tpost-badges"><span className="badge"><BadgeCheck size={14} aria-hidden="true" /> GP vérifié</span></div>

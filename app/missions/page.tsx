@@ -8,12 +8,13 @@ import PageBar from "@/components/PageBar";
 import { useAuthGate } from "@/components/AuthGate";
 import { supabase } from "@/lib/supabase";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
-import { expireStaleRequests, parcelTypeLabel } from "@/lib/requests";
+import { expireStaleRequests, parcelTypeLabel, sizeLabel } from "@/lib/requests";
 
 type Mission = {
   id: string;
   status: string;
   weight_kg: number;
+  quantity?: number | null;
   parcel_type: string | null;
   transport_price: number;
   currency: string;
@@ -25,6 +26,7 @@ type OpenReq = {
   id: string;
   status: string;
   weight_kg: number;
+  quantity?: number | null;
   parcel_type: string | null;
   from_city: string;
   to_city: string;
@@ -62,14 +64,14 @@ export default function Missions() {
     const [m, t, o] = await Promise.all([
       sb
         .from("shipment_requests")
-        .select("id, status, weight_kg, parcel_type, transport_price, currency, created_at, sender:profiles!sender_id(full_name), trips!inner(id, from_city, to_city, flight_date, kg_left, traveler_id)")
+        .select("id, status, weight_kg, parcel_type, quantity, transport_price, currency, created_at, sender:profiles!sender_id(full_name), trips!inner(id, from_city, to_city, flight_date, kg_left, traveler_id)")
         .eq("trips.traveler_id", uid)
         .order("created_at", { ascending: false }),
       sb.from("trips").select("id, from_city, to_city, flight_date, kg_total, kg_left, status").eq("traveler_id", uid).order("flight_date", { ascending: false }),
       // Demandes ouvertes : la base ne renvoie que celles compatibles avec mes trajets (sens, date, kilos).
       sb
         .from("shipment_requests")
-        .select("id, status, weight_kg, parcel_type, from_city, to_city, desired_date, sender:profiles!sender_id(full_name), proposals(traveler_id, status)")
+        .select("id, status, weight_kg, parcel_type, quantity, from_city, to_city, desired_date, sender:profiles!sender_id(full_name), proposals(traveler_id, status)")
         .eq("mode", "open")
         .in("status", ["awaiting_gp", "proposals_received"])
         .neq("sender_id", uid)
@@ -154,7 +156,7 @@ export default function Missions() {
                     <Link href={`/mes-colis/${o.id}`} className="mission-link">
                       <span className="mission-main">
                         <strong>{o.from_city} → {o.to_city}</strong>
-                        <span className="muted">{o.sender?.full_name ?? "Client"} · {parcelTypeLabel(o.parcel_type)} · {o.weight_kg} kg</span>
+                        <span className="muted">{o.sender?.full_name ?? "Client"} · {parcelTypeLabel(o.parcel_type)} · {sizeLabel(o)}</span>
                         {o.desired_date && <span className="muted">Souhaité avant le {dateFr(o.desired_date)}</span>}
                         <span className="badge-soft">{mine ? "Proposition envoyée" : STATUS_LABEL[o.status]}</span>
                       </span>
@@ -179,7 +181,7 @@ export default function Missions() {
                     <strong>{m.trips.from_city} → {m.trips.to_city}</strong>
                     <span className="muted">{dateFr(m.trips.flight_date)}</span>
                     <span className="muted">
-                      {m.sender?.full_name ?? "Client"} · {parcelTypeLabel(m.parcel_type)} · {m.weight_kg} kg · {money(m.transport_price, m.currency)}
+                      {m.sender?.full_name ?? "Client"} · {parcelTypeLabel(m.parcel_type)} · {sizeLabel(m)} · {money(m.transport_price, m.currency)}
                     </span>
                     <span className="badge-soft">{STATUS_LABEL[m.status] ?? m.status}</span>
                   </span>

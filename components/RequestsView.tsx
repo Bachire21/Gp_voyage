@@ -1,5 +1,6 @@
 "use client";
 
+import { sizeLabel } from "@/lib/requests";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -9,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
 
 type Req = {
-  id: string; status: string; weight_kg: number; transport_price: number | null; service_fee: number | null; currency: string | null;
+  id: string; status: string; weight_kg: number; parcel_type: string | null; quantity: number | null; transport_price: number | null; service_fee: number | null; currency: string | null;
   from_city: string; to_city: string;
   trips: { flight_date: string } | null;
 };
@@ -31,7 +32,7 @@ export default function RequestsView({ title, intro, statuses, empty }: { title:
     (async () => {
       const { data, error } = await supabase()
         .from("shipment_requests")
-        .select("id, status, weight_kg, transport_price, service_fee, currency, from_city, to_city, trips(flight_date)")
+        .select("id, status, weight_kg, parcel_type, quantity, transport_price, service_fee, currency, from_city, to_city, trips(flight_date)")
         .eq("sender_id", uid)
         .in("status", statuses)
         .order("created_at", { ascending: false });
@@ -56,7 +57,7 @@ export default function RequestsView({ title, intro, statuses, empty }: { title:
             <strong>{r.from_city} → {r.to_city}</strong>
             <span className="badge">{STATUS_LABEL[r.status] ?? r.status}</span>
           </div>
-          <span className="muted">{r.trips ? `${dateFr(r.trips.flight_date)} · ` : ""}{r.weight_kg} kg</span>
+          <span className="muted">{r.trips ? `${dateFr(r.trips.flight_date)} · ` : ""}{sizeLabel(r)}</span>
           <strong>{r.transport_price !== null && r.currency ? money(Number(r.transport_price) + Number(r.service_fee), r.currency) : "Prix à définir"}</strong>
         </Link>
       ))}

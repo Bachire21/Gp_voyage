@@ -7,7 +7,7 @@ import TripPost, { Post } from "@/components/TripPost";
 import { useAuthGate } from "@/components/AuthGate";
 import { fetchSavedIds } from "@/lib/tripActions";
 import { supabase } from "@/lib/supabase";
-import { withPhotos } from "@/lib/trips";
+import { withPhotos, TripRow, attachDocPrices } from "@/lib/trips";
 import { tr } from "@/lib/i18n";
 
 const PAGE = 5;
@@ -32,7 +32,8 @@ export default function Feed() {
         .order("created_at", { ascending: false })
         .range(offset, offset + PAGE - 1)
     );
-    return { rows: Array.isArray(data) ? (data as unknown as Post[]) : [], error };
+    const rows = Array.isArray(data) ? (data as unknown as Post[]) : [];
+    return { rows: (await attachDocPrices(rows as unknown as TripRow[])) as unknown as Post[], error };
   }
 
   useEffect(() => {

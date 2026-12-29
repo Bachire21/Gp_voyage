@@ -6,13 +6,17 @@ import { useRouter } from "next/navigation";
 import { Check, ChevronRight, Package, Truck } from "lucide-react";
 import PageBar from "@/components/PageBar";
 import { supabase } from "@/lib/supabase";
-import { expireStaleRequests } from "@/lib/requests";
+import { expireStaleRequests, parcelTypeLabel, sizeLabel } from "@/lib/requests";
+import EmptyState from "@/components/EmptyState";
+import { tr } from "@/lib/i18n";
 import { STATUS_LABEL, money } from "@/lib/format";
 
 type Req = {
   id: string;
   status: string;
   weight_kg: number;
+  parcel_type: string | null;
+  quantity: number | null;
   transport_price: number | null;
   service_fee: number | null;
   currency: string | null;
@@ -55,7 +59,7 @@ export default function MesColis() {
       await expireStaleRequests(); // annule les demandes restées 48 h sans réponse
       const { data, error } = await supabase()
         .from("shipment_requests")
-        .select("id, status, weight_kg, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, created_at, trips(flight_date, traveler_id)")
+        .select("id, status, weight_kg, parcel_type, quantity, transport_price, service_fee, currency, sender_id, from_city, to_city, mode, created_at, trips(flight_date, traveler_id)")
         .order("created_at", { ascending: false });
       if (error) setFailed(true);
       else setReqs(Array.isArray(data) ? (data as unknown as Req[]) : []);
@@ -74,25 +78,22 @@ export default function MesColis() {
   if (failed) return <><PageBar title="Mes colis" Icon={Package} back="/" /><main><div className="error" role="alert">Impossible de charger vos colis pour le moment.</div></main></>;
   if (!reqs || !uid) return <><PageBar title="Mes colis" Icon={Package} back="/" /><main className="muted">Chargement…</main></>;
 
+  const count = (k: Filter) => (k === "all" ? reqs.length : reqs.filter((r) => kindOf(r.status) === k).length);
   const FILTERS: [Filter, string][] = [["all", "Tous"], ["wait", "En attente"], ["move", "En cours"], ["done", "Livrés"]];
 
   return (
     <>
-      <PageBar title="Mes colis" Icon={Package} back="/" />
+      <PageBar title={tr("Mes colis")} Icon={Package} back="/" />
       <main className="stack">
         <div className="chips" role="group" aria-label="Filtrer les colis">
           {FILTERS.map(([k, l]) => (
-            <button key={k} type="button" className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
+            <button key={k} type="button" className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{tr(l)}{count(k) > 0 ? ` (${count(k)})` : ""}</button>
           ))}
         </div>
 
-        {reqs.length === 0 && (
-          <div className="notice stack">
-            <span>Aucun colis pour le moment.</span>
-            <Link href="/envoyer" className="btn">Envoyer un colis</Link>
-          </div>
-        )}
-        {reqs.length > 0 && shown.length === 0 && <div className="notice">Aucun colis dans cette catégorie.</div>}
+        {reqs.length === 0 && <EmptyState Icon={Package} title={tr("Aucun colis pour le moment")} text={tr("Envoyez votre premier colis : choisissez un voyageur GP, il vous répond sous 48 h.")} href="/envoyer" action={tr("Envoyer un colis")} />}
+        {reqs.length > 0 && shown.length === 0 && <div className="notice">{tr("Aucun colis dans cette catégorie.")}</div>}
+        {reqs.length > 0 && <Link href="/envoyer" className="btn secondary">{tr("+ Nouveau colis")}</Link>}
 
         {shown.map((r) => {
           const k = kindOf(r.status);
@@ -104,9 +105,9 @@ export default function MesColis() {
                 {k === "done" && <span className="parcel-ok"><Check size={14} strokeWidth={3} /></span>}
               </span>
               <span className="parcel-body">
-                <span className={`pill pill-${k}`}>{KIND_LABEL[k]}</span>
-                <strong>Colis #GPV-{r.id.slice(0, 8).toUpperCase()}</strong>
-                <span className="muted">{r.from_city} → {r.to_city} · {r.weight_kg} kg</span>
+                <span className={`pill pill-${k}`}>{tr(KIND_LABEL[k])}</span>
+                <strong>{parcelTypeLabel(r.parcel_type)} · {r.from_city} → {r.to_city}</strong>
+                <span className="muted">{sizeLabel(r)} · #GPV-{r.id.slice(0, 8).toUpperCase()}</span>
                 <span className="muted">
                   {k === "done" ? `Livré · vol du ${r.trips ? shortDate(r.trips.flight_date) : "—"}` : k === "move" && r.trips ? `Arrivée prévue : ${shortDate(r.trips.flight_date)}` : `Soumis le ${shortDate(r.created_at)}`}
                 </span>
@@ -123,7 +124,7 @@ export default function MesColis() {
         {tracked && (
           <Link href={`/mes-colis/${tracked.id}`} className="track-card">
             <Truck size={30} aria-hidden="true" />
-            <span><strong>Suivre votre colis</strong><small>Colis #GPV-{tracked.id.slice(0, 8).toUpperCase()} · {STATUS_LABEL[tracked.status] ?? tracked.status}</small></span>
+            <span><strong>{tr("Suivre votre colis")}</strong><small>Colis #GPV-{tracked.id.slice(0, 8).toUpperCase()} · {STATUS_LABEL[tracked.status] ?? tracked.status}</small></span>
             <ChevronRight size={20} aria-hidden="true" />
           </Link>
         )}

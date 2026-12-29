@@ -21,6 +21,15 @@ export function estimateReq(r: { parcel_type: string | null; quantity: number | 
   return r.parcel_type === "documents" ? estimateFlat(r.quantity ?? 1, unit) : estimate(r.weight_kg, unit);
 }
 
+// Taille affichée d'un colis : « 3 documents » pour les documents administratifs, « 5 kg » sinon.
+export function sizeLabel(r: { parcel_type?: string | null; quantity?: number | null; weight_kg: number | string }) {
+  if (r.parcel_type === "documents") {
+    const q = Number(r.quantity ?? 1);
+    return `${q} document${q > 1 ? "s" : ""}`;
+  }
+  return `${Number(r.weight_kg)} kg`;
+}
+
 export const PARCEL_TYPES: [string, string][] = [
   ["vetements", "Vêtements"],
   ["alimentaire", "Alimentaire"],

@@ -7,11 +7,12 @@ import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
 import { STATUS_LABEL, dateFr, money } from "@/lib/format";
+import { sizeLabel } from "@/lib/requests";
 import { INVOICE_STATUSES } from "@/lib/invoice";
 import InvoiceButton from "@/components/InvoiceButton";
 
 type Req = {
-  id: string; status: string; weight_kg: number; transport_price: number | null; service_fee: number | null; currency: string | null;
+  id: string; status: string; weight_kg: number; parcel_type: string | null; quantity: number | null; transport_price: number | null; service_fee: number | null; currency: string | null;
   from_city: string; to_city: string; created_at: string;
 };
 
@@ -29,7 +30,7 @@ export default function Factures() {
     (async () => {
       const { data, error } = await supabase()
         .from("shipment_requests")
-        .select("id, status, weight_kg, transport_price, service_fee, currency, from_city, to_city, created_at")
+        .select("id, status, weight_kg, parcel_type, quantity, transport_price, service_fee, currency, from_city, to_city, created_at")
         .eq("sender_id", uid)
         .in("status", INVOICE_STATUSES)
         .not("transport_price", "is", null)
@@ -55,7 +56,7 @@ export default function Factures() {
             <strong>{r.from_city} → {r.to_city}</strong>
             <span className="badge">{STATUS_LABEL[r.status] ?? r.status}</span>
           </div>
-          <span className="muted">Facture GPV-{r.id.slice(0, 8).toUpperCase()} · {dateFr(r.created_at)} · {r.weight_kg} kg</span>
+          <span className="muted">Facture GPV-{r.id.slice(0, 8).toUpperCase()} · {dateFr(r.created_at)} · {sizeLabel(r)}</span>
           <strong>{money(Number(r.transport_price) + Number(r.service_fee ?? 0), r.currency ?? "MAD")}</strong>
           <InvoiceButton requestId={r.id} />
           <Link href={`/mes-colis/${r.id}`} className="text-link">Voir le colis</Link>

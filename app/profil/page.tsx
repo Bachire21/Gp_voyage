@@ -84,7 +84,7 @@ export default function Profil() {
         ) : (
           <Link href="/profil/modifier" className="inline-link">{tr("Ajouter une présentation")}</Link>
         )}
-        <span className="muted">Membre depuis {monthYear(profile.created_at)}</span>
+        {profile.created_at && !Number.isNaN(new Date(profile.created_at).getTime()) && <span className="muted">{tr("Membre depuis")} {monthYear(profile.created_at)}</span>}
         <div className="profile-actions">
           <Link href="/profil/modifier" className="btn"><PencilLine size={18} aria-hidden="true" />&nbsp;{tr("Modifier mon profil")}</Link>
           <Link href={`/profil/${profile.id}`} className="btn secondary">{tr("Voir mon profil public")}</Link>

@@ -3,11 +3,12 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BadgeCheck, CalendarDays, MapPin, RotateCcw, Search, Star } from "lucide-react";
+import { BadgeCheck, CalendarDays, MapPin, RotateCcw, Scale, Search, Star } from "lucide-react";
 import PageBar from "@/components/PageBar";
 import Avatar from "@/components/Avatar";
 import TripResult, { ResultTrip } from "@/components/TripResult";
 import { supabase } from "@/lib/supabase";
+import { TripRow, attachDocPrices } from "@/lib/trips";
 
 const CITIES = ["Casablanca", "Dakar"];
 type Sort = "date" | "prix" | "places" | "note";
@@ -54,7 +55,7 @@ function Results() {
       let r = await run(true);
       if (r.error) r = await run(false); // les photos d'annonces (script 010) peuvent ne pas être installées
       if (r.error) setError(`Impossible de charger les résultats pour le moment. (${r.error.message})`);
-      else setTrips((r.data as unknown as ResultTrip[]) ?? []);
+      else setTrips((await attachDocPrices((r.data as unknown as TripRow[]) ?? [])) as unknown as ResultTrip[]);
     })();
   }, [tab, sf, st, date, kg]);
 
@@ -134,7 +135,7 @@ function Results() {
                 <input id="s-date" type="date" value={d} onChange={(e) => setD(e.target.value)} />
               </div>
               <div className="sfield">
-                <label htmlFor="s-kg"><span className="kg-ico" aria-hidden="true">kg</span> Poids</label>
+                <label htmlFor="s-kg"><Scale size={14} aria-hidden="true" /> Poids (kg)</label>
                 <input id="s-kg" type="number" min="1" step="0.5" inputMode="decimal" value={w} onChange={(e) => setW(e.target.value)} placeholder="Ex. 8" />
               </div>
             </>

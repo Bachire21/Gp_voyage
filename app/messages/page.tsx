@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
+import { tr } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -92,9 +94,7 @@ export default function Messages() {
         {failed && <div className="error" role="alert">Impossible de charger vos conversations pour le moment. ({failed})</div>}
         {!failed && convos === null && <span className="muted">Chargement…</span>}
         {convos?.length === 0 && (
-          <div className="notice">
-            Aucune conversation pour le moment. Un échange s&apos;ouvre dès qu&apos;une demande de colis est envoyée à un voyageur.
-          </div>
+          <EmptyState Icon={MessageCircle} title={tr("Aucune conversation pour le moment")} text={tr("Un échange s'ouvre dès qu'une demande de colis est envoyée à un voyageur.")} href="/trajets" action={tr("Trouver un GP")} />
         )}
         {convos && convos.length > 0 && (
           <ul className="convo-list">

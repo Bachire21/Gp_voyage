@@ -12,7 +12,7 @@ import { INVOICE_STATUSES } from "@/lib/invoice";
 import { MessageCircle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HistoryRow, fetchHistory, nextAction } from "@/lib/transport";
-import { estimateReq, expireStaleRequests, handoverLabel, parcelTypeLabel, RESPONSE_HOURS, responseDeadline } from "@/lib/requests";
+import { estimateReq, sizeLabel, expireStaleRequests, handoverLabel, parcelTypeLabel, RESPONSE_HOURS, responseDeadline } from "@/lib/requests";
 import DeliveryDetailsForm from "@/components/DeliveryDetailsForm";
 import HandoverCard, { Agreement } from "@/components/HandoverCard";
 import CodeEntry from "@/components/CodeEntry";
@@ -330,7 +330,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
       <section className="card stack">
         <div className="row"><span className="muted">Statut</span><strong>{STATUS_LABEL[req.status] ?? req.status}</strong></div>
         <div className="row"><span className="muted">Vol</span><span>{req.trips ? dateFr(req.trips.flight_date) : "Selon le GP choisi"}</span></div>
-        <div className="row"><span className="muted">Colis</span><span>{req.weight_kg} kg · {req.description}</span></div>
+        <div className="row"><span className="muted">Colis</span><span>{sizeLabel(req)} · {req.description}</span></div>
         <div className="row"><span className="muted">Total</span>{total !== null && req.currency ? <span className="price">{money(total, req.currency)}</span> : <span className="muted">À définir selon la proposition choisie</span>}</div>
       </section>
 
