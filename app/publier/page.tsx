@@ -9,6 +9,12 @@ import { CalendarDays, FileText, ImagePlus, MapPin, Scale, X } from "lucide-reac
 import { MAX_TRIP_PHOTOS, uploadTripPhotos } from "@/lib/trips";
 import { validateImage } from "@/lib/image";
 
+// Annonces prêtes à l'emploi : le GP choisit un modèle, puis n'a qu'à régler la date, le prix et les kilos.
+const MODELES = [
+  { key: "dkr", label: "Dakar → Casablanca", direction: "Dakar-Casablanca", currency: "XOF", kg: 20, price: 5000, doc: 3000, notes: "Remise à Dakar, centre-ville ou près de l'aéroport (à préciser)" },
+  { key: "cas", label: "Casablanca → Dakar", direction: "Casablanca-Dakar", currency: "MAD", kg: 20, price: 70, doc: 50, notes: "Remise à Casablanca, centre-ville ou près de l'aéroport (à préciser)" },
+];
+
 export default function Publier() {
   const router = useRouter();
   const [direction, setDirection] = useState("Dakar-Casablanca");
@@ -25,6 +31,7 @@ export default function Publier() {
   const [verified, setVerified] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [modele, setModele] = useState<string | null>(null);
   const [last, setLast] = useState<null | { direction: string; kg: number; price: number; currency: string; notes: string | null; doc: number | null }>(null);
 
   useEffect(() => {
@@ -111,6 +118,12 @@ export default function Publier() {
 
   const total = (Number(kg) || 0) * (Number(price) || 0);
   const [pf, pt] = direction.split("-");
+  function useModele(k: string) {
+    const m = MODELES.find((x) => x.key === k);
+    if (!m) return;
+    setModele(k); setDirection(m.direction); setCurrency(m.currency); setKg(String(m.kg)); setPrice(String(m.price));
+    setDocPrice(String(m.doc)); setNotes(m.notes); setDate("");
+  }
   function reuseLast() {
     if (!last) return;
     setDirection(last.direction); setKg(String(last.kg)); setPrice(String(last.price)); setCurrency(last.currency);
@@ -120,6 +133,16 @@ export default function Publier() {
   return (
     <main className="stack">
       <h1>Publier un trajet</h1>
+      <section className="card stack" aria-label="Modèles d'annonce">
+        <strong>Annonces prêtes à l&apos;emploi</strong>
+        <span className="muted">Choisissez un modèle : il remplit l&apos;annonce pour vous. Vous n&apos;avez plus qu&apos;à changer la date, le prix et les kilos.</span>
+        <div className="dir-pick">
+          {MODELES.map((m) => (
+            <button key={m.key} type="button" className={modele === m.key ? "on" : ""} aria-pressed={modele === m.key} onClick={() => useModele(m.key)}>{m.label}</button>
+          ))}
+        </div>
+        {modele && <div className="notice">Modèle chargé : les prix et les kilos sont des valeurs de départ. <strong>Choisissez la date du vol et vérifiez le prix avant de publier.</strong></div>}
+      </section>
       {last && (
         <button type="button" className="btn secondary" onClick={reuseLast}>
           Reprendre ma dernière annonce ({last.direction.replace("-", " → ")}, {last.kg} kg)

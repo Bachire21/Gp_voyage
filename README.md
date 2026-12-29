@@ -238,3 +238,4 @@ Le GP fixe, modifie ou retire le tarif document d'une annonce ouverte depuis **A
 
 ### Publier un trajet : aperçu et modèle
 `/publier` affiche un **aperçu en direct** de l'annonce (ce que verront les clients) et propose **« Reprendre ma dernière annonce »** (trajet, kilos, prix, devise, tarif document, lieux de remise ; la date est toujours à rechoisir). Rien n'est publié sans que le GP clique sur « Publier mon trajet ».
+`/publier` propose aussi deux **annonces prêtes à l'emploi** (Dakar → Casablanca en FCFA, Casablanca → Dakar en DH) : kilos, prix, tarif document et lieu de remise sont préremplis comme valeurs de départ ; le GP choisit la date (jamais préremplie) et ajuste le reste avant de publier.
