@@ -1067,8 +1067,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .admin-top-logo { display: inline-flex; flex: none; }
 @media (min-width: 900px) { .admin-top-logo { display: none; } }
 .admin-main { position: relative; }
-.admin-main::before { content: ""; position: fixed; right: 24px; bottom: 24px; width: 220px; height: 220px; background: url("/logo-mark-transparent.png") center / contain no-repeat; opacity: .06; pointer-events: none; z-index: 0; }
-.admin-main > * { position: relative; z-index: 1; }
+.admin-main::before { content: ""; position: fixed; right: 24px; bottom: 24px; width: 360px; height: 360px; background: url("/logo-mark-transparent.png") center / contain no-repeat; opacity: .09; pointer-events: none; z-index: 20; }
 
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
