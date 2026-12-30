@@ -5,7 +5,7 @@ import BrandMark from "@/components/BrandMark";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BadgeCheck, CalendarDays, FileText, LayoutDashboard, LogOut, Megaphone, Menu, Package, Settings, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
+import { BadgeCheck, CalendarDays, FileText, LayoutDashboard, LogOut, Megaphone, Menu, Package, LifeBuoy, Settings, ShieldAlert, ShieldCheck, Users, X } from "lucide-react";
 import { useAuthGate } from "@/components/AuthGate";
 import { fetchIsAdmin, rpcAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
@@ -26,6 +26,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     { href: "/admin/evenements", label: "Événements", Icon: CalendarDays },
     { href: "/admin/contenu", label: "Gestion du contenu", Icon: FileText },
     { href: "/admin/parametres", label: "Paramètres", Icon: Settings },
+    { href: "/admin/aide", label: "Aide et à propos", Icon: LifeBuoy },
   ] },
 ];
 const ALL = GROUPS.flatMap((g) => g.items);

@@ -270,3 +270,6 @@ Les données viennent de la base (aucune notification inventée) ; « Tout est �
 
 ## Admin : logo
 Le logo SAMA-GP apparaît dans la barre du haut de l'administration (sur mobile, où le menu latéral est replié) et en filigrane discret sur le fond des pages. Sur ordinateur, il reste dans le menu latéral.
+
+## Admin : aide et à propos
+Nouvelle page `/admin/aide` (menu « Aide et à propos » + entrées « Besoin d'aide ? » et « À propos de SAMA-GP » dans le menu profil de la barre du haut) : raccourcis commentés des tâches fréquentes, contact d'assistance lu dans les Paramètres (jamais inventé), présentation de la plateforme et liens vers Conditions, Confidentialité et l'aide vue par les utilisateurs. Les espaces Client et GP avaient déjà « Aide & Support » et « À propos » dans Profil.

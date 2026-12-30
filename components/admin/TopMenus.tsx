@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, ExternalLink, Languages, LogOut, Moon, Settings, ShieldAlert, Sun, BadgeCheck } from "lucide-react";
+import { Bell, ExternalLink, Info, Languages, LifeBuoy, LogOut, Moon, Settings, ShieldAlert, Sun, BadgeCheck } from "lucide-react";
 import { GP_KIND_LABEL, GP_STATUS_LABEL, GpListItem, rpcAdmin } from "@/lib/admin";
 import { ago } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
@@ -84,6 +84,8 @@ export default function TopMenus({ gpCount, reportCount, name, email, initial, p
         <div className="tm-panel tm-panel-me" role="dialog" aria-label="Mon profil">
           <div className="tm-who"><span className="admin-avatar" aria-hidden="true">{initial}</span><span><strong>{name || "Administrateur"}</strong><small>{email}</small></span></div>
           <Link href="/admin/parametres" className="tm-link"><Settings size={18} aria-hidden="true" /> Paramètres</Link>
+          <Link href="/admin/aide" className="tm-link"><LifeBuoy size={18} aria-hidden="true" /> Besoin d&apos;aide ?</Link>
+          <Link href="/admin/aide#apropos" className="tm-link"><Info size={18} aria-hidden="true" /> À propos de SAMA-GP</Link>
           <a href="/" target="_blank" rel="noopener" className="tm-link"><ExternalLink size={18} aria-hidden="true" /> Voir le site</a>
           <button type="button" className="tm-link" onClick={() => setTheme(isDark ? "light" : "dark")}>
             {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />} {isDark ? "Passer en thème clair" : "Passer en thème sombre"}
