@@ -267,3 +267,6 @@ Dans l'espace Administration, la barre du haut contient :
 - une **cloche** avec pastille rouge (dossiers GP à valider + réclamations ouvertes) ; le panneau « À traiter » liste les 5 premiers dossiers GP (clic → fiche du dossier) et les 5 premières réclamations, avec des liens « Voir tous… » ;
 - un **menu profil** (avatar) : nom, e-mail, Paramètres, Voir le site, thème clair/sombre, langue, Déconnexion.
 Les données viennent de la base (aucune notification inventée) ; « Tout est à jour » s'affiche quand il n'y a rien à traiter.
+
+## Admin : logo
+Le logo SAMA-GP apparaît dans la barre du haut de l'administration (sur mobile, où le menu latéral est replié) et en filigrane discret sur le fond des pages. Sur ordinateur, il reste dans le menu latéral.
