@@ -1,5 +1,6 @@
 "use client";
 
+import BrandMark from "@/components/BrandMark";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -114,7 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </span>
       </header>
       <aside className="admin-side" data-open={open}>
-        <div className="admin-brandbox"><ShieldCheck size={30} aria-hidden="true" /><span><strong>SAMA-GP</strong><small>Administration</small></span></div>
+        <div className="admin-brandbox"><BrandMark size={40} /><span><strong>SAMA-GP</strong><small>Administration</small></span><button type="button" className="admin-close" aria-label="Fermer le menu" onClick={() => setOpen(false)}><X size={22} aria-hidden="true" /></button></div>
         {nav}
         <div className="admin-foot">
           <div className="admin-who"><span className="admin-avatar" aria-hidden="true">{initial}</span><span><strong>{me || "Administrateur"}</strong><small>{user?.email ?? ""}</small></span></div>

@@ -254,3 +254,6 @@ Sans réglage enregistré, l'application s'affiche en **clair**, même si le té
 
 ### Logo en arrière-plan du profil
 La carte de profil affiche le nouveau logo SAMA-GP en filigrane : en couleurs sur la carte claire du client (`logo-mark-transparent.png`), en blanc sur la carte verte du GP (`logo-watermark.png`). L'ancien filigrane SVG est supprimé.
+
+### Correctif : menu administration sur mobile
+Le fond sombre du menu recouvrait le menu lui-même (z-index) : les boutons n'étaient pas cliquables. Le menu passe au-dessus du fond, un bouton « Fermer » (✕) est ajouté, et le logo SAMA-GP remplace l'ancien bouclier. Test : ouverture, clic sur un lien, navigation, fermeture.
