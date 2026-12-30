@@ -251,3 +251,6 @@ Logo plus grand sur fond d'administration, titre + consigne, avertissement « Ve
 
 ### Thème par défaut : clair
 Sans réglage enregistré, l'application s'affiche en **clair**, même si le téléphone est en mode sombre. « Sombre » et « Automatique » (suit le téléphone) restent disponibles dans l'en-tête et dans Paramètres.
+
+### Logo en arrière-plan du profil
+La carte de profil affiche le nouveau logo SAMA-GP en filigrane : en couleurs sur la carte claire du client (`logo-mark-transparent.png`), en blanc sur la carte verte du GP (`logo-watermark.png`). L'ancien filigrane SVG est supprimé.
