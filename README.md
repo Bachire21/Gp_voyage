@@ -257,3 +257,6 @@ La carte de profil affiche le nouveau logo SAMA-GP en filigrane : en couleurs su
 
 ### Correctif : menu administration sur mobile
 Le fond sombre du menu recouvrait le menu lui-même (z-index) : les boutons n'étaient pas cliquables. Le menu passe au-dessus du fond, un bouton « Fermer » (✕) est ajouté, et le logo SAMA-GP remplace l'ancien bouclier. Test : ouverture, clic sur un lien, navigation, fermeture.
+
+### Billet d'avion retiré
+Le justificatif « billet d'avion » n'est plus demandé (ni à l'inscription GP ni dans « Mon dossier GP ») : il n'était jamais exigé pour publier un trajet. Seuls la pièce d'identité et le selfie restent (facultatifs en phase de test). Les billets déjà envoyés restent visibles pour l'administrateur.

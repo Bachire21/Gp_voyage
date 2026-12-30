@@ -20,7 +20,7 @@ type Values = {
   kind: "independent" | "company_member"; business: string; company: string; manager: string; bio: string;
   terms: boolean; privacy: boolean; truth: boolean;
 };
-type Errors = Partial<Record<keyof Values | "idDoc" | "selfie" | "ticket", string>>;
+type Errors = Partial<Record<keyof Values | "idDoc" | "selfie", string>>;
 
 const INITIAL: Values = {
   first: "", last: "", email: "", phone: "", country: "Sénégal", city: "", password: "", confirm: "",
@@ -36,7 +36,6 @@ export default function InscriptionGp() {
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [idDoc, setIdDoc] = useState<File | null>(null);
   const [selfie, setSelfie] = useState<File | null>(null);
-  const [ticket, setTicket] = useState<File | null>(null);
   const [tried, setTried] = useState<Record<number, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -77,7 +76,6 @@ export default function InscriptionGp() {
     if (s === 2) {
       const a = docError(idDoc, false, "Pièce d'identité"); if (a) e.idDoc = a;
       const b = docError(selfie, false, "Selfie"); if (b) e.selfie = b;
-      const c = docError(ticket, false, "Billet d'avion"); if (c) e.ticket = c;
     }
     if (s === 3) {
       if (!v.terms) e.terms = "Vous devez accepter les conditions d'utilisation.";
@@ -155,12 +153,11 @@ export default function InscriptionGp() {
       };
       const pId = idDoc ? await up(idDoc, "identite") : null;
       const pSelfie = selfie ? await up(selfie, "selfie") : null;
-      const pTicket = ticket ? await up(ticket, "billet") : null;
       const { error } = await sb.rpc("gp_submit", {
         p_kind: v.kind, p_business: v.business.trim() || null,
         p_company: v.kind === "company_member" ? v.company.trim() : null,
         p_manager_email: v.kind === "company_member" ? v.manager.trim() : null,
-        p_bio: v.bio.trim(), p_id_path: pId, p_selfie_path: pSelfie, p_ticket_path: pTicket,
+        p_bio: v.bio.trim(), p_id_path: pId, p_selfie_path: pSelfie, p_ticket_path: null,
       });
       if (error) throw new Error(error.message);
     } catch (e) {
@@ -280,12 +277,6 @@ export default function InscriptionGp() {
               {selfie && <span className="muted">{selfie.name}</span>}
               {show("selfie") && <span className="ff-err" role="alert">{show("selfie")}</span>}
             </div>
-            <div className="ff">
-              <label htmlFor="ticket">Billet d&apos;avion (facultatif, utile pour publier un trajet)</label>
-              <input id="ticket" name="ticket" type="file" accept="image/*,application/pdf" onChange={(e) => setTicket(e.target.files?.[0] ?? null)} />
-              {ticket && <span className="muted">{ticket.name}</span>}
-              {show("ticket") && <span className="ff-err" role="alert">{show("ticket")}</span>}
-            </div>
           </>
         )}
 
@@ -298,7 +289,7 @@ export default function InscriptionGp() {
               <dt>Téléphone</dt><dd>{normalizePhone(v.phone, v.country)}</dd>
               <dt>Ville</dt><dd>{v.city.trim()}, {v.country}</dd>
               <dt>Type de GP</dt><dd>{v.kind === "independent" ? "GP indépendant" : `Membre de ${v.company.trim()}`}</dd>
-              <dt>Documents</dt><dd>Identité : {idDoc?.name ?? "non fournie"}<br />Selfie : {selfie?.name ?? "non fourni"}<br />Billet : {ticket?.name ?? "non fourni"}</dd>
+              <dt>Documents</dt><dd>Identité : {idDoc?.name ?? "non fournie"}<br />Selfie : {selfie?.name ?? "non fourni"}</dd>
             </dl>
             <button type="button" className="btn secondary" onClick={() => setStep(0)}>Modifier mes informations</button>
             {([

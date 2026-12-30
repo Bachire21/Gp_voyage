@@ -21,7 +21,6 @@ export default function DossierGp() {
   const [bio, setBio] = useState("");
   const [idDoc, setIdDoc] = useState<File | null>(null);
   const [selfie, setSelfie] = useState<File | null>(null);
-  const [ticket, setTicket] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -69,11 +68,11 @@ export default function DossierGp() {
         if (error) throw new Error(`Envoi du document impossible : ${error.message}`);
         return path;
       };
-      const [pId, pSelfie, pTicket] = [await up(idDoc, "identite"), await up(selfie, "selfie"), await up(ticket, "billet")];
+      const [pId, pSelfie] = [await up(idDoc, "identite"), await up(selfie, "selfie")];
       const { error } = await sb.rpc("gp_submit", {
         p_kind: kind, p_business: business.trim() || null, p_company: company_ ? company.trim() : null,
         p_manager_email: company_ ? manager.trim() : null, p_bio: bio.trim(),
-        p_id_path: pId, p_selfie_path: pSelfie, p_ticket_path: pTicket,
+        p_id_path: pId, p_selfie_path: pSelfie, p_ticket_path: null,
       });
       if (error) throw new Error(error.message);
       await load(uid);
@@ -129,9 +128,6 @@ export default function DossierGp() {
           </label>
           <label className="field">Selfie (facultatif pendant la phase de test)
             <input type="file" accept="image/*" capture="user" onChange={(e) => setSelfie(e.target.files?.[0] ?? null)} />
-          </label>
-          <label className="field">Billet d&apos;avion (facultatif)
-            <input type="file" accept="image/*,application/pdf" onChange={(e) => setTicket(e.target.files?.[0] ?? null)} />
           </label>
           <span className="muted">Vos documents restent privés : seuls les administrateurs peuvent les consulter.</span>
           {error && <div className="error" role="alert">{error}</div>}
