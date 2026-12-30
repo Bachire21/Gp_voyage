@@ -260,3 +260,10 @@ Le fond sombre du menu recouvrait le menu lui-même (z-index) : les boutons n'é
 
 ### Billet d'avion retiré
 Le justificatif « billet d'avion » n'est plus demandé (ni à l'inscription GP ni dans « Mon dossier GP ») : il n'était jamais exigé pour publier un trajet. Seuls la pièce d'identité et le selfie restent (facultatifs en phase de test). Les billets déjà envoyés restent visibles pour l'administrateur.
+
+## Admin : notifications et menu profil dans la barre du haut
+
+Dans l'espace Administration, la barre du haut contient :
+- une **cloche** avec pastille rouge (dossiers GP à valider + réclamations ouvertes) ; le panneau « À traiter » liste les 5 premiers dossiers GP (clic → fiche du dossier) et les 5 premières réclamations, avec des liens « Voir tous… » ;
+- un **menu profil** (avatar) : nom, e-mail, Paramètres, Voir le site, thème clair/sombre, langue, Déconnexion.
+Les données viennent de la base (aucune notification inventée) ; « Tout est à jour » s'affiche quand il n'y a rien à traiter.

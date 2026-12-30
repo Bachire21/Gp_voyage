@@ -1,5 +1,6 @@
 "use client";
 
+import TopMenus from "@/components/admin/TopMenus";
 import BrandMark from "@/components/BrandMark";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -111,7 +112,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <span className="admin-crumb"><span className="crumb-root">Administration<span aria-hidden="true"> / </span></span><strong>{current?.label ?? ""}</strong></span>
         <span className="admin-top-right">
           <Link href="/" className="admin-site" target="_blank" rel="noopener">Voir le site</Link>
-          <span className="admin-avatar" aria-hidden="true">{initial}</span>
+          <TopMenus gpCount={counts.gp} reportCount={counts.reports} name={me} email={user?.email ?? ""} initial={initial} pathname={pathname} />
         </span>
       </header>
       <aside className="admin-side" data-open={open}>
