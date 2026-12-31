@@ -1081,7 +1081,6 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .tab-fab:active { transform: scale(.96); }
 .tab-fab[aria-current="page"] { box-shadow: 0 0 0 3px rgba(14, 122, 77, .25), 0 6px 16px rgba(14, 111, 71, .38); }
 .tab[aria-current="page"]::before { display: none; }
-.tab-l { flex: 1.5; }
 @media (max-width: 380px) { .tab { font-size: 10px; } .tab-center { width: 62px; } }
 
 .gate-topbar { display: flex; justify-content: flex-end; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 0; }

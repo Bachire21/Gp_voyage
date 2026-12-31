@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { House, MessageCircle, Plane, User } from "lucide-react";
+import { House, MessageCircle, Plane } from "lucide-react";
 import { Package, PackagePlus, PlaneTakeoff, Search } from "lucide-react";
 import { useSpace } from "@/lib/useSpace";
 import { Fragment, useEffect, useState } from "react";
@@ -36,18 +36,8 @@ const TABS: Tab[] = [
     active: (p) => p.startsWith("/messages"),
     needsLogin: "Connectez-vous pour accéder à vos conversations.",
   },
-  {
-    href: "/profil",
-    label: "Profil",
-    Icon: User,
-    active: (p) =>
-      ["/profil", "/connexion", "/inscription", "/verification", "/admin", "/parametres", "/reservations", "/favoris", "/historique", "/notifications", "/aide", "/a-propos"].some(
-        (x) => p.startsWith(x)
-      ),
-  },
 ];
 
-const PROFIL_PATHS = ["/profil", "/connexion", "/inscription", "/verification", "/dossier-gp", "/admin", "/parametres", "/reservations", "/favoris", "/historique", "/notifications", "/aide", "/a-propos"];
 
 // Barre du bas de l'espace Travailleur GP : différente de celle du client.
 const GP_TABS: Tab[] = [
@@ -55,7 +45,6 @@ const GP_TABS: Tab[] = [
   { href: "/gp/trajets", label: "Annonces", Icon: Plane, active: (p) => p.startsWith("/gp/trajets") || p.startsWith("/publier") },
   { href: "/missions", label: "Mes colis", Icon: Package, active: (p) => p.startsWith("/missions") || p.startsWith("/mes-colis") },
   { href: "/messages", label: "Messages", Icon: MessageCircle, active: (p) => p.startsWith("/messages") },
-  { href: "/profil", label: "Profil", Icon: User, active: (p) => PROFIL_PATHS.some((x) => p.startsWith(x)) },
 ];
 
 // Bouton d'action central (en relief au milieu de la barre) : l'action principale de chaque espace.
@@ -101,8 +90,8 @@ export default function TabBar() {
                 </div>
               )}
             <Link
-              href={tab.href === "/profil" && !user ? "/connexion" : tab.href}
-              className={i < 2 ? "tab tab-l" : "tab"}
+              href={tab.href}
+              className="tab"
               aria-current={current ? "page" : undefined}
               onClick={tab.needsLogin ? (e) => onProtected(e, tab) : undefined}
             >

@@ -279,3 +279,6 @@ Nouvelle page `/admin/aide` (menu « Aide et à propos » + entrées « Besoin d
 - **Connexion** (`/connexion`) : page sur fond clair, carte arrondie avec logo, champs à libellé flottant (œil pour le mot de passe), « Mot de passe oublié ? » à droite, bouton principal, séparateur « OU », Google (Client) puis « Je crée mon compte » en bouton contour. Sélecteur thème/langue en haut à droite.
 - **Slider d'accueil** : carte arrondie, image sans voile, bulle de texte verte en bas à gauche, points de navigation sur l'image.
 - Volontairement absents : case « Rester connecté » et bouton d'empreinte (non implémentés, donc pas affichés). Identité inwi non reprise : seule la structure l'est, avec les couleurs et le logo SAMA-GP.
+
+## Menu du bas sans « Profil »
+L'onglet Profil est retiré du menu du bas (Client : Accueil, Recherche, [bouton central], Mes colis, Messages ; GP : Accueil, Annonces, [Publier], Mes colis, Messages). Le profil reste accessible par la photo en haut à droite de l'en-tête.
