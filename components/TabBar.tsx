@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { House, MessageCircle, Plane, User } from "lucide-react";
-import { Package, Search } from "lucide-react";
+import { Package, PackagePlus, PlaneTakeoff, Search } from "lucide-react";
 import { useSpace } from "@/lib/useSpace";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/components/AuthGate";
 import { tr } from "@/lib/i18n";
@@ -58,12 +58,18 @@ const GP_TABS: Tab[] = [
   { href: "/profil", label: "Profil", Icon: User, active: (p) => PROFIL_PATHS.some((x) => p.startsWith(x)) },
 ];
 
+// Bouton d'action central (en relief au milieu de la barre) : l'action principale de chaque espace.
+type Fab = { href: string; label: string; Icon: typeof House };
+const CLIENT_FAB: Fab = { href: "/envoyer", label: "Envoyer un colis", Icon: PackagePlus };
+const GP_FAB: Fab = { href: "/publier", label: "Publier une annonce", Icon: PlaneTakeoff };
+
 export default function TabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const { guard, user } = useAuthGate();
   const { space } = useSpace();
   const tabs = space === "gp" ? GP_TABS : TABS;
+  const fab = space === "gp" ? GP_FAB : CLIENT_FAB;
   const [unread, setUnread] = useState(0);
   const uid = user?.id;
   useEffect(() => {
@@ -80,13 +86,23 @@ export default function TabBar() {
   return (
     <nav className="tabbar" aria-label={tr("Navigation principale")}>
       <div className="tabbar-inner">
-        {tabs.map((tab) => {
+        {tabs.map((tab, i) => {
           const current = tab.active(pathname);
           return (
+            <Fragment key={tab.href}>
+              {i === 2 && (
+                <div className="tab-center">
+                  <span className="tab-bump" aria-hidden="true" />
+                  <span className="tab-fillet l" aria-hidden="true" />
+                  <span className="tab-fillet r" aria-hidden="true" />
+                  <Link href={fab.href} className="tab-fab" aria-label={tr(fab.label)} aria-current={pathname.startsWith(fab.href) ? "page" : undefined}>
+                    <fab.Icon size={26} strokeWidth={2.2} aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
             <Link
-              key={tab.href}
               href={tab.href === "/profil" && !user ? "/connexion" : tab.href}
-              className="tab"
+              className={i < 2 ? "tab tab-l" : "tab"}
               aria-current={current ? "page" : undefined}
               onClick={tab.needsLogin ? (e) => onProtected(e, tab) : undefined}
             >
@@ -96,6 +112,7 @@ export default function TabBar() {
               </span>
               <span>{tr(tab.label)}</span>
             </Link>
+            </Fragment>
           );
         })}
       </div>

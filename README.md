@@ -273,3 +273,9 @@ Le logo SAMA-GP apparaît dans la barre du haut de l'administration (sur mobile,
 
 ## Admin : aide et à propos
 Nouvelle page `/admin/aide` (menu « Aide et à propos » + entrées « Besoin d'aide ? » et « À propos de SAMA-GP » dans le menu profil de la barre du haut) : raccourcis commentés des tâches fréquentes, contact d'assistance lu dans les Paramètres (jamais inventé), présentation de la plateforme et liens vers Conditions, Confidentialité et l'aide vue par les utilisateurs. Les espaces Client et GP avaient déjà « Aide & Support » et « À propos » dans Profil.
+
+## Format « application » : menu du bas, connexion, slider
+- **Menu du bas** : barre en creux avec bouton rond central en relief (Client : « Envoyer un colis » → /envoyer ; GP : « Publier une annonce » → /publier). Les 5 onglets existants sont conservés, répartis de part et d'autre.
+- **Connexion** (`/connexion`) : page sur fond clair, carte arrondie avec logo, champs à libellé flottant (œil pour le mot de passe), « Mot de passe oublié ? » à droite, bouton principal, séparateur « OU », Google (Client) puis « Je crée mon compte » en bouton contour. Sélecteur thème/langue en haut à droite.
+- **Slider d'accueil** : carte arrondie, image sans voile, bulle de texte verte en bas à gauche, points de navigation sur l'image.
+- Volontairement absents : case « Rester connecté » et bouton d'empreinte (non implémentés, donc pas affichés). Identité inwi non reprise : seule la structure l'est, avec les couleurs et le logo SAMA-GP.

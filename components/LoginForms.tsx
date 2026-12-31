@@ -8,7 +8,6 @@ import { supabase } from "@/lib/supabase";
 import { emailOk } from "@/lib/validation";
 import FormField from "@/components/FormField";
 import PasswordField from "@/components/PasswordField";
-import GoogleButton from "@/components/GoogleButton";
 
 function useLoginFields() {
   const [email, setEmail] = useState("");
@@ -81,14 +80,12 @@ export function ClientLoginForm() {
       <form className="stack" onSubmit={submit} noValidate>
         <FormField id="email" label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={f.email} onChange={(e) => f.setEmail(e.target.value)} error={f.errs.email} />
         <PasswordField id="password" label="Mot de passe" autoComplete="current-password" value={f.password} onChange={f.setPassword} error={f.errs.password} />
+        <div className="forgot-row"><Link href="/mot-de-passe-oublie" className="forgot-link">Mot de passe oublié ?</Link></div>
         {msg && <div className="error" role="alert">{msg}</div>}
         <button className="btn" disabled={busy}>
           {busy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Connexion…</> : "Se connecter"}
         </button>
-        <Link href="/mot-de-passe-oublie" className="text-link">Mot de passe oublié ?</Link>
       </form>
-      <div className="or" role="separator"><span>ou</span></div>
-      <GoogleButton />
     </>
   );
 }
@@ -127,11 +124,11 @@ export function GpLoginForm() {
       <form className="stack" onSubmit={submit} noValidate>
         <FormField id="email" label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={f.email} onChange={(e) => f.setEmail(e.target.value)} error={f.errs.email} />
         <PasswordField id="password" label="Mot de passe" autoComplete="current-password" value={f.password} onChange={f.setPassword} error={f.errs.password} />
+        <div className="forgot-row"><Link href="/mot-de-passe-oublie" className="forgot-link">Mot de passe oublié ?</Link></div>
         {error && <div className="error" role="alert">{error}</div>}
         <button className="btn" disabled={busy}>
           {busy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Connexion…</> : "Se connecter"}
         </button>
-        <Link href="/mot-de-passe-oublie" className="text-link">Mot de passe oublié ?</Link>
       </form>
     </>
   );

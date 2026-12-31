@@ -230,6 +230,8 @@ Object.assign(AR, {
   "Accès réservé": "دخول مقيّد",
   "Les comptes sans droit administrateur sont refusés": "تُرفض الحسابات غير المخوّلة",
 });
+Object.assign(EN, { "Je crée mon compte": "Create my account", "ou": "or", "Mot de passe oublié ?": "Forgot password?" });
+Object.assign(AR, { "Je crée mon compte": "أنشئ حسابي", "ou": "أو", "Mot de passe oublié ?": "نسيت كلمة المرور؟" });
 const DICT: Record<Lang, Record<string, string>> = { fr: {}, en: EN, ar: AR };
 
 // Traduit un texte français dans la langue active (inchangé s'il n'a pas de traduction).
