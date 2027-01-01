@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import AuthPrompt from "@/components/AuthPrompt";
+import AppLock from "@/components/AppLock";
 
 type GateContext = {
   user: User | null;
@@ -62,6 +63,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={{ user, ready, guard }}>
       {children}
+      <AppLock uid={user?.id} />
       {reason && <AuthPrompt reason={reason} onClose={close} />}
     </Ctx.Provider>
   );

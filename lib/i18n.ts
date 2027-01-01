@@ -232,6 +232,8 @@ Object.assign(AR, {
 });
 Object.assign(EN, { "Je crée mon compte": "Create my account", "ou": "or", "Mot de passe oublié ?": "Forgot password?" });
 Object.assign(AR, { "Je crée mon compte": "أنشئ حسابي", "ou": "أو", "Mot de passe oublié ?": "نسيت كلمة المرور؟" });
+Object.assign(EN, {"Application verrouillée": "App locked", "Utilisez votre empreinte ou le code de votre téléphone pour continuer.": "Use your fingerprint or phone passcode to continue.", "Déverrouiller": "Unlock", "Déverrouillage impossible. Réessayez.": "Could not unlock. Try again.", "Verrouillage de l'application": "App lock", "Verrouiller avec l'empreinte": "Lock with fingerprint", "À chaque ouverture, l'empreinte ou le code du téléphone est demandé. Valable sur cet appareil uniquement.": "Your fingerprint or phone passcode is asked each time you open the app. This device only.", "Verrouillage activé sur cet appareil.": "Lock enabled on this device."});
+Object.assign(AR, {"Application verrouillée": "التطبيق مقفل", "Utilisez votre empreinte ou le code de votre téléphone pour continuer.": "استخدم بصمتك أو رمز هاتفك للمتابعة.", "Déverrouiller": "فتح القفل", "Déverrouillage impossible. Réessayez.": "تعذّر فتح القفل. حاول مرة أخرى.", "Verrouillage de l'application": "قفل التطبيق", "Verrouiller avec l'empreinte": "القفل بالبصمة", "À chaque ouverture, l'empreinte ou le code du téléphone est demandé. Valable sur cet appareil uniquement.": "تُطلب بصمتك أو رمز هاتفك عند كل فتح. على هذا الجهاز فقط.", "Verrouillage activé sur cet appareil.": "تم تفعيل القفل على هذا الجهاز."});
 const DICT: Record<Lang, Record<string, string>> = { fr: {}, en: EN, ar: AR };
 
 // Traduit un texte français dans la langue active (inchangé s'il n'a pas de traduction).

@@ -1109,6 +1109,11 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .hero-dot span { background: rgba(255, 255, 255, .7); box-shadow: 0 0 3px rgba(0, 0, 0, .35); }
 .hero-dot span.on { width: 8px; background: var(--green); box-shadow: 0 0 0 2px #fff; }
 
+.applock { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: var(--bg); }
+.applock h1 { margin: 0; font-size: 22px; }
+.applock p { margin: 0; max-width: 300px; }
+.applock-btn { width: 100%; max-width: 320px; min-height: 56px; border-radius: 16px; }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;

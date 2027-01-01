@@ -282,3 +282,9 @@ Nouvelle page `/admin/aide` (menu « Aide et à propos » + entrées « Besoin d
 
 ## Menu du bas sans « Profil »
 L'onglet Profil est retiré du menu du bas (Client : Accueil, Recherche, [bouton central], Mes colis, Messages ; GP : Accueil, Annonces, [Publier], Mes colis, Messages). Le profil reste accessible par la photo en haut à droite de l'en-tête.
+
+## Verrouillage par empreinte (Paramètres → Sécurité)
+Option « Verrouiller avec l'empreinte » (Client et GP), affichée seulement si le téléphone le permet. Elle utilise WebAuthn (empreinte, visage ou code du téléphone) : à chaque ouverture de l'appli, ou après plus de 2 minutes en arrière-plan, un écran « Application verrouillée » demande l'empreinte. Fichiers : `lib/applock.ts`, `components/AppLock.tsx`.
+- Sécurité **locale à l'appareil** : elle protège l'accès à un compte déjà connecté. Ce n'est pas une connexion sans mot de passe ; rien n'est envoyé ni stocké côté serveur.
+- Sortie de secours : « Me déconnecter » sur l'écran de verrouillage. Délai maximal de 15 s si le téléphone ne répond pas.
+- Test : `applock.js` (authentificateur virtuel Chrome).

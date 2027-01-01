@@ -8,6 +8,7 @@ import { useMyProfile, MyPrivate } from "@/lib/useMyProfile";
 import { passwordOk } from "@/lib/validation";
 import PasswordField from "@/components/PasswordField";
 import Toggle from "@/components/Toggle";
+import { disableLock, enableLock, getLock, lockSupported } from "@/lib/applock";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { tr } from "@/lib/i18n";
 import { PrefsPicker } from "@/components/Prefs";
@@ -30,6 +31,10 @@ export default function Parametres() {
   // sessions
   const [confirm, setConfirm] = useState<null | "all" | "others" | "here">(null);
   const [outBusy, setOutBusy] = useState(false);
+  const [lockOk, setLockOk] = useState(false);
+  const [lockOn, setLockOn] = useState(false);
+  const [lockMsg, setLockMsg] = useState<string | null>(null);
+  useEffect(() => { lockSupported().then(setLockOk); setLockOn(!!getLock()); }, []);
 
   useEffect(() => {
     // Atteindre directement une section (#securite, #notifications…) une fois la page chargée.
@@ -158,6 +163,21 @@ export default function Parametres() {
             {pwBusy ? <><Loader2 size={20} className="spin" aria-hidden="true" />&nbsp;Enregistrement…</> : tr("Enregistrer le mot de passe")}
           </button>
         </form>
+        <h3>{tr("Verrouillage de l'application")}</h3>
+        {lockOk ? (
+          <>
+            <Toggle id="applock" label={tr("Verrouiller avec l'empreinte")} hint={tr("À chaque ouverture, l'empreinte ou le code du téléphone est demandé. Valable sur cet appareil uniquement.")} checked={lockOn}
+              onChange={async (v) => {
+                setLockMsg(null);
+                if (!v) { disableLock(); setLockOn(false); return; }
+                try { await enableLock(user.id, user.email ?? ""); setLockOn(true); setLockMsg(tr("Verrouillage activé sur cet appareil.")); }
+                catch { setLockOn(false); setLockMsg(tr("Activation annulée ou impossible. Vérifiez que l'empreinte ou un code est configuré sur le téléphone.")); }
+              }} />
+            {lockMsg && <span className="muted" role="status">{lockMsg}</span>}
+          </>
+        ) : (
+          <span className="muted">{tr("Le verrouillage par empreinte n'est pas disponible sur cet appareil ou ce navigateur.")}</span>
+        )}
         <h3>{tr("Appareils connectés")}</h3>
         <span className="muted">La liste détaillée des appareils n&apos;est pas disponible. Vous pouvez en revanche vous déconnecter ailleurs.</span>
         <button type="button" className="btn secondary" onClick={() => setConfirm("others")}>{tr("Déconnecter mes autres appareils")}</button>
