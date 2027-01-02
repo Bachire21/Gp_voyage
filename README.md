@@ -288,3 +288,6 @@ Option « Verrouiller avec l'empreinte » (Client et GP), affichée seulement si
 - Sécurité **locale à l'appareil** : elle protège l'accès à un compte déjà connecté. Ce n'est pas une connexion sans mot de passe ; rien n'est envoyé ni stocké côté serveur.
 - Sortie de secours : « Me déconnecter » sur l'écran de verrouillage. Délai maximal de 15 s si le téléphone ne répond pas.
 - Test : `applock.js` (authentificateur virtuel Chrome).
+
+## Bouton central animé
+Le bouton rond du menu du bas « flotte » avec un battement de cœur (montée + pulsation douce) et porte son nom dessous : « Envoyer » (Client) / « Publier » (GP). L'animation est coupée si le téléphone est réglé sur « réduire les animations ».

@@ -48,9 +48,9 @@ const GP_TABS: Tab[] = [
 ];
 
 // Bouton d'action central (en relief au milieu de la barre) : l'action principale de chaque espace.
-type Fab = { href: string; label: string; Icon: typeof House };
-const CLIENT_FAB: Fab = { href: "/envoyer", label: "Envoyer un colis", Icon: PackagePlus };
-const GP_FAB: Fab = { href: "/publier", label: "Publier une annonce", Icon: PlaneTakeoff };
+type Fab = { href: string; label: string; short: string; Icon: typeof House };
+const CLIENT_FAB: Fab = { href: "/envoyer", label: "Envoyer un colis", short: "Envoyer", Icon: PackagePlus };
+const GP_FAB: Fab = { href: "/publier", label: "Publier une annonce", short: "Publier", Icon: PlaneTakeoff };
 
 export default function TabBar() {
   const pathname = usePathname();
@@ -87,6 +87,7 @@ export default function TabBar() {
                   <Link href={fab.href} className="tab-fab" aria-label={tr(fab.label)} aria-current={pathname.startsWith(fab.href) ? "page" : undefined}>
                     <fab.Icon size={26} strokeWidth={2.2} aria-hidden="true" />
                   </Link>
+                  <span className="tab-fab-label" data-on={pathname.startsWith(fab.href)}>{tr(fab.short)}</span>
                 </div>
               )}
             <Link

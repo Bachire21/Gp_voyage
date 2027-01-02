@@ -1114,6 +1114,19 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-directio
 .applock p { margin: 0; max-width: 300px; }
 .applock-btn { width: 100%; max-width: 320px; min-height: 56px; border-radius: 16px; }
 
+.tab-fab { animation: fab-beat 1.6s ease-in-out infinite; }
+.tab-fab:active { animation: none; transform: scale(.94); }
+.tab-fab-label { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--green); white-space: nowrap; pointer-events: none; }
+@keyframes fab-beat {
+  0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 6px 16px rgba(14, 111, 71, .38), 0 0 0 0 rgba(14, 122, 77, .35); }
+  15% { transform: translateY(-4px) scale(1.09); }
+  30% { transform: translateY(-2px) scale(1.02); }
+  45% { transform: translateY(-5px) scale(1.11); box-shadow: 0 10px 20px rgba(14, 111, 71, .4), 0 0 0 10px rgba(14, 122, 77, 0); }
+  70% { transform: translateY(-1px) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .tab-fab { animation: none; } }
+@media (max-width: 380px) { .tab-fab-label { font-size: 10px; } }
+
 /* === THEME SOMBRE (généré par scripts/gen-dark-css.py, ne pas modifier à la main) === */
 [data-theme="dark"] {
   color-scheme: dark;
