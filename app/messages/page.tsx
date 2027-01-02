@@ -1,7 +1,7 @@
 "use client";
 
 import EmptyState from "@/components/EmptyState";
-import { tr } from "@/lib/i18n";
+import { tr, loc } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,10 +31,10 @@ function when(iso: string): string {
   const now = new Date();
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day(now) - day(d)) / 86400000);
-  if (diff <= 0) return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  if (diff <= 0) return d.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
   if (diff === 1) return "Hier";
-  if (diff < 7) return d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  if (diff < 7) return d.toLocaleDateString(loc(), { weekday: "short" }).replace(".", "");
+  return d.toLocaleDateString(loc(), { day: "numeric", month: "short" });
 }
 
 export default function Messages() {

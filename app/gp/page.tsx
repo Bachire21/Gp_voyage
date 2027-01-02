@@ -11,7 +11,7 @@ import { useAuthGate } from "@/components/AuthGate";
 import { GP_KIND_LABEL, GP_STATUS_LABEL, GpStatus } from "@/lib/admin";
 import { money } from "@/lib/format";
 import { tripPhotoUrl } from "@/lib/trips";
-import { tr } from "@/lib/i18n";
+import { tr, loc } from "@/lib/i18n";
 
 type Dossier = { status: GpStatus; admin_message: string | null; kind: string; bio_pro: string };
 type Me = { full_name: string; avatar_path: string | null; avatar_url: string | null; verification: string };
@@ -175,7 +175,7 @@ export default function GpHome() {
             <Link href={`/trajets/${next.id}`} className="card gp-next">
               <span className="muted">{tr("Prochain départ")} · {days <= 0 ? tr("aujourd'hui") : days === 1 ? tr("demain") : `${tr("dans")} ${days} ${tr("jours")}`}</span>
               <strong>{next.from_city} → {next.to_city}</strong>
-              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> {new Date(next.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
+              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> {new Date(next.flight_date + "T12:00:00").toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" })}</span>
               <span className="perf-bar gp-fill" role="img" aria-label={`${used} kg réservés sur ${next.kg_total}`}><i style={{ width: `${pctUsed}%` }} /></span>
               <span className="row"><span className="muted">{used} / {Number(next.kg_total)} kg {tr("réservés")}</span><span className="price">{money(next.price_per_kg, next.currency)}/kg</span></span>
             </Link>
@@ -207,7 +207,7 @@ export default function GpHome() {
             )}
             <span className="gp-trip-body">
               <strong>{t.from_city} → {t.to_city}</strong>
-              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> {new Date(t.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</span>
+              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> {new Date(t.flight_date + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" })}</span>
               <span className="muted"><Weight size={14} aria-hidden="true" /> {t.kg_left} kg disponibles</span>
               <span className="price">{money(t.price_per_kg, t.currency)}/kg</span>
             </span>

@@ -1,9 +1,10 @@
 import { Check } from "lucide-react";
+import { loc } from "@/lib/i18n";
 import { STATUS_LABEL } from "@/lib/format";
 import { HistoryRow, STEPS, stepIndex } from "@/lib/transport";
 
 const fmt = (iso: string) =>
-  new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 // Frise des étapes + historique réel. Les mises à jour sont déclarées par le GP : ce n'est pas un suivi GPS.
 export default function StatusTimeline({ status, history }: { status: string; history: HistoryRow[] }) {

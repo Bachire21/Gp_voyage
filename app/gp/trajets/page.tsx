@@ -1,5 +1,6 @@
 "use client";
 
+import { loc } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Megaphone, Plane, Plus, Weight } from "lucide-react";
@@ -115,7 +116,7 @@ export default function MesTrajets() {
             <span className="ann-body">
               <span className={`pill ${t.status === "open" ? "pill-done" : "pill-other"}`}>{LABEL[t.status] ?? t.status}</span>
               <strong>{t.from_city} → {t.to_city}</strong>
-              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> Départ : {new Date(t.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</span>
+              <span className="muted"><CalendarDays size={14} aria-hidden="true" /> Départ : {new Date(t.flight_date + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" })}</span>
               <span className="muted"><Weight size={14} aria-hidden="true" /> Capacité : {t.kg_left} / {t.kg_total} kg</span>
               <strong className="price ann-price">{money(Number(t.price_per_kg), t.currency)}/kg</strong>
             </span>

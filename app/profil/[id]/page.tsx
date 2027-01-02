@@ -1,5 +1,6 @@
 "use client";
 
+import { loc } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -17,7 +18,7 @@ type Pub = {
 };
 type Review = { id: string; rating: number; comment: string | null; created_at: string; author: { full_name: string } | null };
 const PAGE = 5;
-const when = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const when = (iso: string) => new Date(iso).toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" });
 
 function Stars({ n }: { n: number }) {
   return <span className="stars-row" aria-label={`${n} sur 5`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={15} aria-hidden="true" fill={i <= n ? "currentColor" : "none"} />)}</span>;
@@ -113,7 +114,7 @@ export default function ProfilPublic() {
           {p.bio && <p className="profile-bio">{p.bio}</p>}
           <ul className="profile-facts">
             {(p.city || p.country) && <li><MapPin size={18} aria-hidden="true" />{[p.city, p.country].filter(Boolean).join(", ")}</li>}
-            {p.member_since && <li><CalendarDays size={18} aria-hidden="true" />Membre depuis {new Date(p.member_since).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</li>}
+            {p.member_since && <li><CalendarDays size={18} aria-hidden="true" />Membre depuis {new Date(p.member_since).toLocaleDateString(loc(), { month: "long", year: "numeric" })}</li>}
           </ul>
           <div className="pp-actions">
             {mine && <Link href="/profil/modifier" className="btn">Modifier mon profil</Link>}

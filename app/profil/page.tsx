@@ -10,11 +10,11 @@ import { useMyProfile } from "@/lib/useMyProfile";
 import Avatar from "@/components/Avatar";
 import PageBar from "@/components/PageBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { tr } from "@/lib/i18n";
+import { tr, loc } from "@/lib/i18n";
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string; author: { full_name: string } | null };
 
-const monthYear = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+const monthYear = (iso: string) => new Date(iso).toLocaleDateString(loc(), { month: "long", year: "numeric" });
 
 export default function Profil() {
   const { user, profile, error, loading } = useMyProfile();

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, FileText, Star, Truck } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { money } from "@/lib/format";
-import { tr } from "@/lib/i18n";
+import { tr, loc } from "@/lib/i18n";
 import { tripPhotoUrl } from "@/lib/trips";
 
 export type ResultTrip = {
@@ -34,7 +34,7 @@ export default function TripResult({ trip: t }: { trip: ResultTrip }) {
           {p?.rating_avg ? <><Star size={13} fill="#f2a900" color="#f2a900" aria-hidden="true" /> {p.rating_avg} ({p.deliveries_count} avis)</> : "Nouveau voyageur"}
         </span>
         <span className="res-route">{t.from_city} → {t.to_city}</span>
-        <span className="muted">{new Date(t.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</span>
+        <span className="muted">{new Date(t.flight_date + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" })}</span>
       </div>
       <div className="res-photo">
         {photo ? (

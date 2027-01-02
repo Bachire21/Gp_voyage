@@ -1,5 +1,6 @@
 "use client";
 
+import { loc } from "@/lib/i18n";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -433,7 +434,7 @@ export default function Suivi({ params }: { params: Promise<{ id: string }> }) {
         <section className="card stack" role="status">
           <h2>En attente de la réponse du GP</h2>
           <span>
-            Le GP a reçu votre demande. Réponse attendue avant le <strong>{responseDeadline(req.created_at).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</strong> ({RESPONSE_HOURS} h).
+            Le GP a reçu votre demande. Réponse attendue avant le <strong>{responseDeadline(req.created_at).toLocaleString(loc(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</strong> ({RESPONSE_HOURS} h).
             Passé ce délai, la demande est annulée automatiquement et vous pourrez choisir un autre GP.
           </span>
           <span className="muted">En attendant, vous pouvez discuter avec lui pour préciser votre colis ou convenir de la remise.</span>

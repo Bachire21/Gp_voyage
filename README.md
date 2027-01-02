@@ -291,3 +291,10 @@ Option « Verrouiller avec l'empreinte » (Client et GP), affichée seulement si
 
 ## Bouton central animé
 Le bouton rond du menu du bas « flotte » avec un battement de cœur (montée + pulsation douce) et porte son nom dessous : « Envoyer » (Client) / « Publier » (GP). L'animation est coupée si le téléphone est réglé sur « réduire les animations ».
+
+## Traduction complète (français / anglais / arabe)
+- `components/Prefs.tsx` contient un **traducteur automatique de l'écran** : quand la langue n'est pas le français, chaque texte affiché (et les attributs placeholder, aria-label, title, alt) est cherché dans le dictionnaire et remplacé. Un texte sans traduction reste en français (jamais de texte inventé). Il suit aussi les changements d'écran (MutationObserver).
+- Dictionnaire : `lib/i18n.ts` (écrans principaux) + `lib/i18n-extra.ts` (~780 textes : erreurs, formulaires, pages Aide, Conditions, Politique colis, etc.). Les textes avec nombres (« 1 sur 3 », « Résultats (4) ») utilisent des modèles (`PATTERNS`). Les dates suivent la langue (`loc()`).
+- **Pour ajouter un texte** : ajouter la phrase française exacte + sa traduction dans `lib/i18n-extra.ts`.
+- Non traduits volontairement : l'espace Administration, la facture PDF et les noms de villes.
+- Test : `langsmoke.js`.

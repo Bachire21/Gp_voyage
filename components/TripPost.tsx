@@ -10,7 +10,7 @@ import { useAuthGate } from "@/components/AuthGate";
 import { money } from "@/lib/format";
 import { setSaved, shareTrip } from "@/lib/tripActions";
 import { tripPhotoUrl } from "@/lib/trips";
-import { tr } from "@/lib/i18n";
+import { tr, loc } from "@/lib/i18n";
 
 export type Post = {
   id: string;
@@ -90,7 +90,7 @@ export default function TripPost({ post, saved, onSavedChange }: { post: Post; s
       </div>
       <ul className="tpost-facts">
         <li><MapPin size={18} aria-hidden="true" /><b>{post.from_city} → {post.to_city}</b></li>
-        <li><CalendarDays size={18} aria-hidden="true" /><span>Départ : {new Date(post.flight_date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })} <span className="muted">· Places : {post.kg_left} kg</span></span></li>
+        <li><CalendarDays size={18} aria-hidden="true" /><span>Départ : {new Date(post.flight_date + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" })} <span className="muted">· Places : {post.kg_left} kg</span></span></li>
       </ul>
       <Link href={`/trajets/${post.id}`} className="tpost-media" aria-label={`Voir l'annonce ${title}`}>
         {photo ? (

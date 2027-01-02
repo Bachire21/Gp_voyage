@@ -236,9 +236,35 @@ Object.assign(EN, {"Application verrouillée": "App locked", "Utilisez votre emp
 Object.assign(AR, {"Application verrouillée": "التطبيق مقفل", "Utilisez votre empreinte ou le code de votre téléphone pour continuer.": "استخدم بصمتك أو رمز هاتفك للمتابعة.", "Déverrouiller": "فتح القفل", "Déverrouillage impossible. Réessayez.": "تعذّر فتح القفل. حاول مرة أخرى.", "Verrouillage de l'application": "قفل التطبيق", "Verrouiller avec l'empreinte": "القفل بالبصمة", "À chaque ouverture, l'empreinte ou le code du téléphone est demandé. Valable sur cet appareil uniquement.": "تُطلب بصمتك أو رمز هاتفك عند كل فتح. على هذا الجهاز فقط.", "Verrouillage activé sur cet appareil.": "تم تفعيل القفل على هذا الجهاز."});
 Object.assign(EN, { "Envoyer": "Send", "Publier": "Post" });
 Object.assign(AR, { "Envoyer": "إرسال", "Publier": "نشر" });
+import { EXTRA_EN, EXTRA_AR } from "@/lib/i18n-extra";
+for (const [k, v] of Object.entries(EXTRA_EN)) if (!(k in EN)) EN[k] = v;
+for (const [k, v] of Object.entries(EXTRA_AR)) if (!(k in AR)) AR[k] = v;
 const DICT: Record<Lang, Record<string, string>> = { fr: {}, en: EN, ar: AR };
 
 // Traduit un texte français dans la langue active (inchangé s'il n'a pas de traduction).
 export function tr(fr: string): string {
   return DICT[current][fr] ?? fr;
 }
+
+// Traduction d'un texte déjà affiché (utilisée par le traducteur automatique de l'écran). Renvoie null si inconnu.
+// Textes à nombres (« 1 sur 3 », « Résultats (4) »…) : modèles traduits avec leurs valeurs.
+const PATTERNS: { re: RegExp; en: string; ar: string }[] = [
+  { re: /^(\d+) sur (\d+)$/, en: "$1 of $2", ar: "$1 من $2" },
+  { re: /^Résultats \((\d+)\)$/, en: "Results ($1)", ar: "النتائج ($1)" },
+  { re: /^Soumis le (.+)$/, en: "Submitted on $1", ar: "قُدِّم في $1" },
+  { re: /^Arrivée prévue : (.+)$/, en: "Expected arrival: $1", ar: "الوصول المتوقع: $1" },
+  { re: /^Départ : (.+)$/, en: "Departure: $1", ar: "المغادرة: $1" },
+  { re: /^Valeur déclarée \((FCFA|DH), maximum ([\d\s\u202f\u00a0]+ ?(?:FCFA|DH))\)$/, en: "Declared value ($1, maximum $2)", ar: "القيمة المصرّح بها ($1، الحد الأقصى $2)" },
+  { re: /^Diapositive (\d+)$/, en: "Slide $1", ar: "الشريحة $1" },
+  { re: /^Étape (\d+) sur (\d+)$/, en: "Step $1 of $2", ar: "المرحلة $1 من $2" },
+];
+export function lookup(fr: string): string | null {
+  const d = DICT[current][fr];
+  if (d) return d;
+  if (current === "fr") return null;
+  for (const p of PATTERNS) if (p.re.test(fr)) return fr.replace(p.re, current === "en" ? p.en : p.ar);
+  return null;
+}
+
+// Locale des dates selon la langue choisie (fr-FR, en-GB, ar-MA).
+export const loc = () => (({ fr: "fr-FR", en: "en-GB", ar: "ar-MA" }) as const)[current];

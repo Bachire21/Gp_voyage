@@ -1,5 +1,6 @@
 "use client";
 
+import { loc } from "@/lib/i18n";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,7 +23,7 @@ type Req = {
 };
 type Msg = { id: string; author_id: string; body: string; created_at: string; state?: "sending" | "failed" };
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const time = (iso: string) => new Date(iso).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
 function dayLabel(iso: string): string {
   const d = new Date(iso);
   const n = new Date();
@@ -30,7 +31,7 @@ function dayLabel(iso: string): string {
   const diff = Math.round((k(n) - k(d)) / 86400000);
   if (diff === 0) return "Aujourd'hui";
   if (diff === 1) return "Hier";
-  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return d.toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" });
 }
 
 // Conversation d'une demande de colis, façon messagerie : bulles, heures, séparateurs de jours, envoi confirmé par le serveur.

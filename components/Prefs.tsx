@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { Lang, LANGS, setCurrentLang, tr } from "@/lib/i18n";
+import { Lang, LANGS, lookup, setCurrentLang, tr } from "@/lib/i18n";
 
 export type Theme = "system" | "light" | "dark";
 type Ctx = { theme: Theme; lang: Lang; setTheme: (t: Theme) => void; setLang: (l: Lang) => void };
@@ -15,6 +15,53 @@ function applyTheme(t: Theme) {
   const dark = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1a13" : "#0B5D3B");
+}
+
+// Traducteur automatique : les écrans qui n'appellent pas tr() sont traduits à l'affichage, texte par texte,
+// à partir du même dictionnaire. Un texte sans traduction reste en français (jamais de texte inventé).
+const ATTRS = ["placeholder", "aria-label", "title", "alt"];
+function trText(raw: string): string | null {
+  const t = raw.replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  const out = lookup(t);
+  if (!out || out === t) return null;
+  const lead = raw.match(/^\s*/)?.[0] ?? "";
+  const trail = raw.match(/\s*$/)?.[0] ?? "";
+  return lead + out + trail;
+}
+function trNode(n: Node) {
+  if (n.nodeType === Node.TEXT_NODE) {
+    const p = n.parentElement;
+    if (!p || /^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.tagName) || p.closest("[data-notr]")) return;
+    const v = n.nodeValue ?? "";
+    const o = trText(v);
+    if (o !== null && o !== v) n.nodeValue = o;
+    return;
+  }
+  if (n.nodeType !== Node.ELEMENT_NODE) return;
+  const el = n as Element;
+  if (el.closest("[data-notr]")) return;
+  for (const a of ATTRS) {
+    const v = el.getAttribute(a);
+    if (v) { const o = trText(v); if (o !== null && o !== v) el.setAttribute(a, o); }
+  }
+  if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+  el.childNodes.forEach(trNode);
+}
+function useAutoTranslate(lang: Lang) {
+  useEffect(() => {
+    if (lang === "fr") return;
+    trNode(document.body);
+    const mo = new MutationObserver((recs) => {
+      for (const r of recs) {
+        if (r.type === "childList") r.addedNodes.forEach(trNode);
+        else if (r.type === "characterData") trNode(r.target);
+        else if (r.type === "attributes") trNode(r.target);
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    return () => mo.disconnect();
+  }, [lang]);
 }
 
 // Thème et langue : réglages de l'appareil (communs aux comptes Client, GP et Admin).
@@ -43,6 +90,7 @@ export default function PrefsProvider({ children }: { children: React.ReactNode 
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
+  useAutoTranslate(lang);
   const setTheme = (t: Theme) => { write("gpv-theme", t); setThemeState(t); };
   const setLang = (l: Lang) => { write("gpv-lang", l); setCurrentLang(l); setLangState(l); };
   return <PrefsCtx.Provider value={{ theme, lang, setTheme, setLang }}><div key={lang} style={{ display: "contents" }}>{children}</div></PrefsCtx.Provider>;

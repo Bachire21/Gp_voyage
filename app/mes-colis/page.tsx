@@ -8,7 +8,7 @@ import PageBar from "@/components/PageBar";
 import { supabase } from "@/lib/supabase";
 import { expireStaleRequests, parcelTypeLabel, sizeLabel } from "@/lib/requests";
 import EmptyState from "@/components/EmptyState";
-import { tr } from "@/lib/i18n";
+import { tr, loc } from "@/lib/i18n";
 import { STATUS_LABEL, money } from "@/lib/format";
 
 type Req = {
@@ -36,7 +36,7 @@ const MOVING = ["handed_over", "picked_up", "in_transit", "arrived"];
 const DONE = ["delivered", "closed"];
 type Kind = "wait" | "move" | "done" | "other";
 const kindOf = (s: string): Kind => (WAITING.includes(s) ? "wait" : MOVING.includes(s) ? "move" : DONE.includes(s) ? "done" : "other");
-const shortDate = (iso: string) => new Date(iso.slice(0, 10) + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const shortDate = (iso: string) => new Date(iso.slice(0, 10) + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
 const KIND_LABEL: Record<Kind, string> = { wait: "En attente", move: "En cours", done: "Livré", other: "Autre" };
 type Filter = "all" | Kind;
 

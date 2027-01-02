@@ -1,5 +1,6 @@
 "use client";
 
+import { loc } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
@@ -31,7 +32,7 @@ export default function MesClients() {
           <span className="grow">
             <strong>{c.full_name}</strong>
             <span className="muted">{c.requests} colis · {c.delivered} livré{c.delivered > 1 ? "s" : ""}</span>
-            <span className="muted">Dernière demande : {new Date(c.last_at).toLocaleDateString("fr-FR")}</span>
+            <span className="muted">Dernière demande : {new Date(c.last_at).toLocaleDateString(loc())}</span>
           </span>
         </Link>
       ))}
